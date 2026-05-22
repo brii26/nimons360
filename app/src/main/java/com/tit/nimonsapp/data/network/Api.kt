@@ -13,10 +13,13 @@ import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
+import retrofit2.http.Part
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -36,6 +39,38 @@ interface AuthApi {
         @Header("Authorization") authorization: String,
         @Body request: UpdateMeRequestDto,
     ): ApiResponse<UpdateMeResponseDto>
+
+    @Multipart
+    @POST("api/me/photo")
+    suspend fun updateMyPhoto(
+        @Header("Authorization") authorization: String,
+        @Part photo: MultipartBody.Part,
+    ): ApiResponse<UpdateMyPhotoResponseDto>
+}
+
+interface NotificationApi {
+    @POST("api/notifications/subscribe")
+    suspend fun subscribeNotification(
+        @Header("Authorization") authorization: String,
+        @Body request: SubscribeNotificationRequestDto,
+    ): ApiResponse<SubscribeNotificationResponseDto>
+
+    @POST("api/notifications/unsubscribe")
+    suspend fun unsubscribeNotification(
+        @Header("Authorization") authorization: String,
+    ): ApiResponse<UnsubscribeNotificationResponseDto>
+
+    @POST("api/notifications/send")
+    suspend fun sendNotification(
+        @Header("Authorization") authorization: String,
+        @Body request: SendNotificationRequestDto,
+    ): ApiResponse<SendNotificationResponseDto>
+
+    @POST("api/notifications/greeting")
+    suspend fun sendGreetingNotification(
+        @Header("Authorization") authorization: String,
+        @Body request: SendGreetingNotificationRequestDto,
+    ): ApiResponse<SendGreetingNotificationResponseDto>
 }
 
 interface FamilyApi {
@@ -152,4 +187,5 @@ object Api {
 
     val auth: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
     val family: FamilyApi by lazy { retrofit.create(FamilyApi::class.java) }
+    val notification: NotificationApi by lazy { retrofit.create(NotificationApi::class.java) }
 }
