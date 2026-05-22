@@ -3,17 +3,16 @@ package com.tit.nimonsapp.model
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import com.tit.nimonsapp.model.PinnedFamily
 
-class MyDatabaseHelper(
+class DatabaseHelper(
     context: Context,
 ) : SQLiteOpenHelper(context, "database_pinned.db", null, 1) {
     companion object {
-        private var instance: MyDatabaseHelper? = null
+        private var instance: DatabaseHelper? = null
 
-        fun getInstance(context: Context): MyDatabaseHelper {
+        fun getInstance(context: Context): DatabaseHelper {
             if (instance == null) {
-                instance = MyDatabaseHelper(context.applicationContext)
+                instance = DatabaseHelper(context.applicationContext)
             }
             return instance!!
         }
@@ -118,5 +117,5 @@ class MyDatabaseHelper(
     }
 }
 
-val Context.database: MyDatabaseHelper
-    get() = MyDatabaseHelper.getInstance(applicationContext)
+val Context.database: DatabaseHelper
+    get() = DatabaseHelper.getInstance(applicationContext)
