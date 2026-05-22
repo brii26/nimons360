@@ -1,12 +1,14 @@
 package com.tit.nimonsapp.model
 
+import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 class DatabaseHelper(
     context: Context,
-) : SQLiteOpenHelper(context, "database_pinned.db", null, 1) {
+) : SQLiteOpenHelper(context, "database_pinned.db", null, 2) {
     companion object {
         private var instance: DatabaseHelper? = null
 
@@ -27,6 +29,31 @@ class DatabaseHelper(
             )
             """.trimIndent(),
         )
+
+        db.execSQL(
+            """
+            CREATE TABLE ${MarkedLocation.TABLE} (
+                ${MarkedLocation.ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+                ${MarkedLocation.NAME} TEXT NOT NULL,
+                ${MarkedLocation.DESCRIPTION} TEXT NOT NULL DEFAULT '',
+                ${MarkedLocation.LATITUDE} REAL NOT NULL,
+                ${MarkedLocation.LONGITUDE} REAL NOT NULL,
+                ${MarkedLocation.CREATED_AT} TEXT NOT NULL,
+                ${MarkedLocation.UPDATED_AT} TEXT NOT NULL
+            )
+            """.trimIndent(),
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE ${LocationPhoto.TABLE} (
+                ${LocationPhoto.ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+                ${LocationPhoto.LOCATION_ID} INTEGER NOT NULL,
+                ${LocationPhoto.FILE_PATH} TEXT NOT NULL,
+                FOREIGN KEY (${LocationPhoto.LOCATION_ID}) REFERENCES ${MarkedLocation.TABLE}(${MarkedLocation.ID})
+            )
+            """.trimIndent(),
+        )
     }
 
     override fun onUpgrade(
@@ -34,14 +61,20 @@ class DatabaseHelper(
         oldVersion: Int,
         newVersion: Int,
     ) {
+        db.execSQL("DROP TABLE IF EXISTS ${LocationPhoto.TABLE}")
+        db.execSQL("DROP TABLE IF EXISTS ${MarkedLocation.TABLE}")
         db.execSQL("DROP TABLE IF EXISTS ${PinnedFamily.TABLE_PINNED}")
         onCreate(db)
     }
 
+    // ==============================
+    // PinnedFamily
+    // ==============================
+
     fun insertPinned(familyId: Int) {
         val db = writableDatabase
         val values =
-            android.content.ContentValues().apply {
+            ContentValues().apply {
                 put(PinnedFamily.FAMILY_ID, familyId)
             }
         db.insert(PinnedFamily.TABLE_PINNED, null, values)
@@ -50,15 +83,12 @@ class DatabaseHelper(
     fun getAllPinned(): List<PinnedFamily> {
         val db = readableDatabase
         val result = mutableListOf<PinnedFamily>()
-
         val cursor = db.rawQuery("SELECT * FROM ${PinnedFamily.TABLE_PINNED}", null)
-
         while (cursor.moveToNext()) {
             val id = cursor.getLong(cursor.getColumnIndexOrThrow(PinnedFamily.ID))
             val familyId = cursor.getInt(cursor.getColumnIndexOrThrow(PinnedFamily.FAMILY_ID))
             result.add(PinnedFamily(id, familyId))
         }
-
         cursor.close()
         return result
     }
@@ -75,7 +105,6 @@ class DatabaseHelper(
                 "SELECT 1 FROM ${PinnedFamily.TABLE_PINNED} WHERE ${PinnedFamily.FAMILY_ID} = ? LIMIT 1",
                 arrayOf(familyId.toString()),
             )
-
         val exists = cursor.moveToFirst()
         cursor.close()
         return exists
@@ -99,22 +128,146 @@ class DatabaseHelper(
     fun getPinnedFamilyIds(): List<Int> {
         val db = readableDatabase
         val result = mutableListOf<Int>()
-
         val cursor =
             db.rawQuery(
                 "SELECT ${PinnedFamily.FAMILY_ID} FROM ${PinnedFamily.TABLE_PINNED}",
                 null,
             )
-
         while (cursor.moveToNext()) {
-            result.add(
-                cursor.getInt(cursor.getColumnIndexOrThrow(PinnedFamily.FAMILY_ID)),
-            )
+            result.add(cursor.getInt(cursor.getColumnIndexOrThrow(PinnedFamily.FAMILY_ID)))
         }
-
         cursor.close()
         return result
     }
+
+    // ==============================
+    // MarkedLocation
+    // ==============================
+
+    fun insertMarkedLocation(location: MarkedLocation): Long {
+        val db = writableDatabase
+        val values =
+            ContentValues().apply {
+                put(MarkedLocation.NAME, location.name)
+                put(MarkedLocation.DESCRIPTION, location.description)
+                put(MarkedLocation.LATITUDE, location.latitude)
+                put(MarkedLocation.LONGITUDE, location.longitude)
+                put(MarkedLocation.CREATED_AT, location.createdAt)
+                put(MarkedLocation.UPDATED_AT, location.updatedAt)
+            }
+        return db.insert(MarkedLocation.TABLE, null, values)
+    }
+
+    fun getAllMarkedLocations(): List<MarkedLocation> {
+        val db = readableDatabase
+        val result = mutableListOf<MarkedLocation>()
+        val cursor = db.rawQuery("SELECT * FROM ${MarkedLocation.TABLE}", null)
+        while (cursor.moveToNext()) {
+            result.add(cursorToMarkedLocation(cursor))
+        }
+        cursor.close()
+        return result
+    }
+
+    fun getMarkedLocationById(id: Long): MarkedLocation? {
+        val db = readableDatabase
+        val cursor =
+            db.rawQuery(
+                "SELECT * FROM ${MarkedLocation.TABLE} WHERE ${MarkedLocation.ID} = ? LIMIT 1",
+                arrayOf(id.toString()),
+            )
+        val location = if (cursor.moveToFirst()) cursorToMarkedLocation(cursor) else null
+        cursor.close()
+        return location
+    }
+
+    fun updateMarkedLocation(location: MarkedLocation) {
+        val db = writableDatabase
+        val values =
+            ContentValues().apply {
+                put(MarkedLocation.NAME, location.name)
+                put(MarkedLocation.DESCRIPTION, location.description)
+                put(MarkedLocation.UPDATED_AT, location.updatedAt)
+            }
+        db.update(
+            MarkedLocation.TABLE,
+            values,
+            "${MarkedLocation.ID} = ?",
+            arrayOf(location.id.toString()),
+        )
+    }
+
+    fun deleteMarkedLocation(id: Long) {
+        val db = writableDatabase
+        db.delete(
+            LocationPhoto.TABLE,
+            "${LocationPhoto.LOCATION_ID} = ?",
+            arrayOf(id.toString()),
+        )
+        db.delete(
+            MarkedLocation.TABLE,
+            "${MarkedLocation.ID} = ?",
+            arrayOf(id.toString()),
+        )
+    }
+
+    private fun cursorToMarkedLocation(cursor: Cursor): MarkedLocation =
+        MarkedLocation(
+            id = cursor.getLong(cursor.getColumnIndexOrThrow(MarkedLocation.ID)),
+            name = cursor.getString(cursor.getColumnIndexOrThrow(MarkedLocation.NAME)),
+            description = cursor.getString(cursor.getColumnIndexOrThrow(MarkedLocation.DESCRIPTION)),
+            latitude = cursor.getDouble(cursor.getColumnIndexOrThrow(MarkedLocation.LATITUDE)),
+            longitude = cursor.getDouble(cursor.getColumnIndexOrThrow(MarkedLocation.LONGITUDE)),
+            createdAt = cursor.getString(cursor.getColumnIndexOrThrow(MarkedLocation.CREATED_AT)),
+            updatedAt = cursor.getString(cursor.getColumnIndexOrThrow(MarkedLocation.UPDATED_AT)),
+        )
+
+    // ==============================
+    // LocationPhoto
+    // ==============================
+
+    fun insertLocationPhoto(photo: LocationPhoto): Long {
+        val db = writableDatabase
+        val values =
+            ContentValues().apply {
+                put(LocationPhoto.LOCATION_ID, photo.locationId)
+                put(LocationPhoto.FILE_PATH, photo.filePath)
+            }
+        return db.insert(LocationPhoto.TABLE, null, values)
+    }
+
+    fun getPhotosByLocationId(locationId: Long): List<LocationPhoto> {
+        val db = readableDatabase
+        val result = mutableListOf<LocationPhoto>()
+        val cursor =
+            db.rawQuery(
+                "SELECT * FROM ${LocationPhoto.TABLE} WHERE ${LocationPhoto.LOCATION_ID} = ?",
+                arrayOf(locationId.toString()),
+            )
+        while (cursor.moveToNext()) {
+            result.add(
+                LocationPhoto(
+                    id = cursor.getLong(cursor.getColumnIndexOrThrow(LocationPhoto.ID)),
+                    locationId = cursor.getLong(cursor.getColumnIndexOrThrow(LocationPhoto.LOCATION_ID)),
+                    filePath = cursor.getString(cursor.getColumnIndexOrThrow(LocationPhoto.FILE_PATH)),
+                ),
+            )
+        }
+        cursor.close()
+        return result
+    }
+
+    fun deletePhotosByLocationId(locationId: Long): List<String> {
+        val filePaths = getPhotosByLocationId(locationId).map { it.filePath }
+        val db = writableDatabase
+        db.delete(
+            LocationPhoto.TABLE,
+            "${LocationPhoto.LOCATION_ID} = ?",
+            arrayOf(locationId.toString()),
+        )
+        return filePaths
+    }
+
 }
 
 val Context.database: DatabaseHelper
