@@ -2,6 +2,7 @@ package com.tit.nimonsapp.ui.profile
 
 import android.app.Application
 import androidx.lifecycle.viewModelScope
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.repository.AuthRepository
 import com.tit.nimonsapp.ui.common.AuthenticatedRefreshableViewModel
 import com.tit.nimonsapp.ui.common.UiResourceMeta
@@ -68,6 +69,11 @@ class ProfileViewModel(
 
     fun logout() {
         viewModelScope.launch {
+            val token = sessionRepository.getBearerToken()
+            if (token != null) {
+                runCatching { Api.notification.unsubscribeNotification(token) }
+            }
+            sessionRepository.clearFcmToken()
             sessionRepository.clearToken()
             updateState {
                 copy(isLoggedOut = true)
