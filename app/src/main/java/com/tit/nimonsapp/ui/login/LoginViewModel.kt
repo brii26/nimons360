@@ -2,11 +2,15 @@ package com.tit.nimonsapp.ui.login
 
 import android.app.Application
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
+import com.tit.nimonsapp.data.network.Api
+import com.tit.nimonsapp.data.network.SubscribeNotificationRequestDto
 import com.tit.nimonsapp.data.repository.AuthRepository
 import com.tit.nimonsapp.data.repository.SessionRepository
 import com.tit.nimonsapp.ui.common.BaseStateViewModel
 import com.tit.nimonsapp.ui.common.UiResourceMeta
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class LoginViewModel(
     application: Application,
@@ -90,6 +94,7 @@ class LoginViewModel(
             }.onSuccess { response ->
                 sessionRepository.saveToken(response.token)
                 attemptCount = 0 // Reset counter on success
+                subscribeNotification(response.token)
                 updateState {
                     copy(
                         meta = UiResourceMeta(),
@@ -123,6 +128,19 @@ class LoginViewModel(
                         isLoggedIn = false,
                     )
                 }
+            }
+        }
+    }
+
+    private fun subscribeNotification(authToken: String) {
+        viewModelScope.launch {
+            runCatching {
+                val fcmToken = FirebaseMessaging.getInstance().token.await()
+                sessionRepository.saveFcmToken(fcmToken)
+                Api.notification.subscribeNotification(
+                    authorization = "Bearer $authToken",
+                    request = SubscribeNotificationRequestDto(fcmToken = fcmToken),
+                )
             }
         }
     }
