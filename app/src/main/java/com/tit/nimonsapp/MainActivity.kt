@@ -15,7 +15,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import android.content.Intent
 import com.tit.nimonsapp.data.network.Api
+import com.tit.nimonsapp.service.LocationForegroundService
 import com.tit.nimonsapp.data.network.NetworkMonitor
 import com.tit.nimonsapp.data.network.WebSocketManager
 import com.tit.nimonsapp.data.network.WebSocketRepository
@@ -160,12 +162,24 @@ class MainActivity : AppCompatActivity() {
             sessionRepository.tokenFlow.collectLatest { token ->
                 if (token != null) {
                     webSocketRepository.connect(token)
+					startLocationService()
                 } else {
                     webSocketRepository.disconnect()
+					stopLocationService()
                 }
             }
         }
     }
+
+	private fun startLocationService() {
+		val intent = Intent(this, LocationForegroundService::class.java)
+		startForegroundService(intent)
+	}
+
+	private fun stopLocationService() {
+		val intent = Intent(this, LocationForegroundService::class.java)
+		stopService(intent)
+	}
 
     override fun onDestroy() {
         super.onDestroy()
