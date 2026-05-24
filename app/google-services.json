@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "347710659035",
+    "project_id": "nimons360-a432a",
+    "storage_bucket": "nimons360-a432a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:347710659035:android:f91fe7b11629762c4e6ffe",
+        "android_client_info": {
+          "package_name": "com.tit.nimonsapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDLbk9RK1ohXPhlpJg4gWMQkXoSgkMO4rI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
