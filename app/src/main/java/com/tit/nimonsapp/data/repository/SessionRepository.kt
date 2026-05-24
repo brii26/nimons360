@@ -16,6 +16,7 @@ class SessionRepository(
 ) {
     companion object {
         private const val TOKEN_KEY = "token"
+        private const val FCM_TOKEN_KEY = "fcm_token"
     }
 
     private val masterKey: MasterKey by lazy {
@@ -59,5 +60,15 @@ class SessionRepository(
     fun getBearerToken(): String? {
         val token = getToken() ?: return null
         return "Bearer $token"
+    }
+
+    fun saveFcmToken(token: String) {
+        encryptedSharedPreferences.edit().putString(FCM_TOKEN_KEY, token).apply()
+    }
+
+    fun getFcmToken(): String? = encryptedSharedPreferences.getString(FCM_TOKEN_KEY, null)
+
+    fun clearFcmToken() {
+        encryptedSharedPreferences.edit().remove(FCM_TOKEN_KEY).apply()
     }
 }

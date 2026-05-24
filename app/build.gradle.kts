@@ -6,6 +6,7 @@ plugins {
     id("kotlin-parcelize")
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -90,4 +91,7 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.androidx.compose.icons.extended)
     implementation(libs.coil.compose)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.jetbrains.kotlinx.coroutines.play.services)
 }
