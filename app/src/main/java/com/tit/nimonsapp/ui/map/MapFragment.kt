@@ -142,7 +142,15 @@ class MapFragment :
 
         viewModel.loadCurrentUserProfile()
         viewModel.loadFamilyMembers()
+        viewModel.loadMarkedLocations()
         viewModel.startObservingWebSocket()
+
+        childFragmentManager.setFragmentResultListener(
+            MarkLocationBottomSheetFragment.RESULT_KEY,
+            viewLifecycleOwner,
+        ) { _, _ ->
+            viewModel.loadMarkedLocations()
+        }
 
         requestLocationPermission()
     }
@@ -161,6 +169,13 @@ class MapFragment :
 
             map.uiSettings.setCompassGravity(Gravity.BOTTOM or Gravity.END)
             map.uiSettings.setCompassMargins(0, 0, 40, 240)
+
+            map.addOnMapLongClickListener { latLng ->
+                MarkLocationBottomSheetFragment
+                    .newInstance(latLng.latitude, latLng.longitude)
+                    .show(childFragmentManager, MarkLocationBottomSheetFragment.TAG)
+                true
+            }
 
             updateOtherUsersMarkers(viewModel.getFilteredUsers())
             val currentLocation = viewModel.uiState.value.currentLocation

@@ -7,8 +7,10 @@ import com.tit.nimonsapp.data.network.WebSocketMessageType
 import com.tit.nimonsapp.data.network.WebSocketRepository
 import com.tit.nimonsapp.data.repository.AuthRepository
 import com.tit.nimonsapp.data.repository.FamilyRepository
+import com.tit.nimonsapp.data.repository.MarkedLocationRepository
 import com.tit.nimonsapp.ui.common.AuthenticatedRefreshableViewModel
 import com.tit.nimonsapp.ui.common.UiResourceMeta
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -22,6 +24,7 @@ class MapViewModel(
 
     private val authRepository = AuthRepository()
     private val familyRepository = FamilyRepository()
+    private val markedLocationRepository = MarkedLocationRepository(application)
 
     private var hasGpsPermission = false
     private var isLocationSending = false
@@ -238,9 +241,17 @@ class MapViewModel(
         return result
     }
 
+    fun loadMarkedLocations() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val locations = markedLocationRepository.getAll()
+            updateState { copy(markedLocations = locations) }
+        }
+    }
+
     override fun refresh() {
         loadCurrentUserProfile()
         loadFamilyMembers()
+        loadMarkedLocations()
     }
 
     override fun onCleared() {
