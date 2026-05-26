@@ -154,6 +154,13 @@ class MapFragment :
             viewModel.loadMarkedLocations()
         }
 
+        childFragmentManager.setFragmentResultListener(
+            MarkedLocationDetailBottomSheetFragment.RESULT_KEY,
+            viewLifecycleOwner,
+        ) { _, _ ->
+            viewModel.loadMarkedLocations()
+        }
+
         requestLocationPermission()
     }
 
@@ -297,10 +304,9 @@ class MapFragment :
                     viewModel.selectUser(null)
                 }
                 state.selectedMarkedLocationId?.let { locationId ->
-                    val location = state.markedLocations.find { it.id == locationId }
-                    if (location != null) {
-                        // detail bottom sheet — coming next
-                    }
+                    MarkedLocationDetailBottomSheetFragment
+                        .newInstance(locationId)
+                        .show(childFragmentManager, MarkedLocationDetailBottomSheetFragment.TAG)
                     viewModel.consumeMarkedLocationSelection()
                 }
             }

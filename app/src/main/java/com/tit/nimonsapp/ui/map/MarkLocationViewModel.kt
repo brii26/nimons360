@@ -35,4 +35,27 @@ class MarkLocationViewModel(application: Application) : AndroidViewModel(applica
             isLoading.postValue(false)
         }
     }
+
+    fun update(
+        locationId: Long,
+        lat: Double,
+        lng: Double,
+        name: String,
+        description: String,
+        newPhotos: List<Uri>,
+        deletePhotoIds: List<Long> = emptyList(),
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isLoading.postValue(true)
+            runCatching {
+                val existing = repo.getById(locationId) ?: error("Location not found")
+                repo.update(existing.copy(name = name, description = description, latitude = lat, longitude = lng), newPhotos, deletePhotoIds)
+            }.onSuccess {
+                saveSuccess.postValue(true)
+            }.onFailure { e ->
+                errorMessage.postValue(e.message ?: "Failed to update location")
+            }
+            isLoading.postValue(false)
+        }
+    }
 }

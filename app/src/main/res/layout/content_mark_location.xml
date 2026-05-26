@@ -136,6 +136,21 @@
             android:letterSpacing="0.08"
             android:layout_marginBottom="6dp" />
 
+        <HorizontalScrollView
+            android:id="@+id/scroll_selected_photos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/selected_photos_container"
+                android:layout_width="wrap_content"
+                android:layout_height="80dp"
+                android:orientation="horizontal" />
+
+        </HorizontalScrollView>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -187,15 +202,6 @@
                     app:strokeColor="@color/chip_unselected_stroke" />
 
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_photo_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@color/nimons_green"
-                android:layout_marginTop="4dp"
-                android:visibility="gone" />
 
         </LinearLayout>
 
