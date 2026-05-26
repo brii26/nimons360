@@ -8,7 +8,9 @@
 	<!-- Map View -->
 	<org.maplibre.android.maps.MapView
 		android:id="@+id/mapView" android:layout_width="match_parent"
-		android:layout_height="match_parent" app:maplibre_cameraZoom="12.0" />
+		android:layout_height="match_parent"
+		app:maplibre_cameraZoom="12.0"
+		app:maplibre_renderTextureMode="true" />
 
 	<!-- Search Bar - overlay on top of map -->
 	<include layout="@layout/view_map_search_bar"
@@ -24,7 +26,9 @@
 		android:orientation="vertical"
 		android:paddingStart="16dp"
 		android:paddingEnd="16dp"
-		android:paddingBottom="16dp">
+		android:paddingBottom="16dp"
+		android:clipToPadding="false"
+		android:clipChildren="false">
 
 		<com.google.android.material.floatingactionbutton.FloatingActionButton
 			android:id="@+id/fab_recenter"

@@ -19,6 +19,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import coil.load
@@ -59,6 +60,9 @@ class MapFragment :
     private val markedLocationMarkers = mutableMapOf<Long, MarkerView>()
     private var currentUserMarker: MarkerView? = null
     private var currentUserMarkerView: MapMarkerView? = null
+
+    private var cachedPinUrl: String? = null
+    private var lastMarkedLocations: List<com.tit.nimonsapp.model.MarkedLocation> = emptyList()
 
     private var userInfoBottomSheet: UserInfoBottomSheet? = null
     private lateinit var mapSearchEditText: EditText
@@ -128,11 +132,16 @@ class MapFragment :
         locationRepository = LocationRepository(requireContext())
         locationRepository.initialize()
 
+        cachedPinUrl = com.tit.nimonsapp.ui.customizepin.CustomizePinViewModel.selectedPinUrl(requireContext())
+
         val factory = MapViewModelFactory(requireActivity().application, MainActivity.webSocketRepository)
         viewModel = ViewModelProvider(this, factory)[MapViewModel::class.java]
 
         val cardView = view.findViewById<View>(R.id.map_user_card)
         cardAvatar = cardView.findViewById(R.id.map_card_avatar)
+        cardView.findViewById<View>(R.id.card_avatar_container).setOnClickListener {
+            findNavController().navigate(R.id.action_mapFragment_to_customizePinFragment)
+        }
         cardName = cardView.findViewById(R.id.map_card_name)
         cardEmail = cardView.findViewById(R.id.map_card_email)
         cardBattery = cardView.findViewById(R.id.map_card_battery)
@@ -169,15 +178,14 @@ class MapFragment :
 
     override fun onMapReady(map: MapLibreMap) {
         mapLibreMap = map
+        map.uiSettings.isLogoEnabled = false
+        map.uiSettings.isAttributionEnabled = false
 
         map.setStyle(
             Style.Builder().fromUri("https://tiles.basemaps.cartocdn.com/gl/voyager-gl-style/style.json"),
         ) {
             markerViewManager = MarkerViewManager(mapView, map)
             isMapStyleReady = true
-
-            map.uiSettings.isLogoEnabled = false
-            map.uiSettings.isAttributionEnabled = false
 
             map.uiSettings.setCompassGravity(Gravity.BOTTOM or Gravity.END)
             map.uiSettings.setCompassMargins(0, 0, 40, 240)
@@ -225,15 +233,15 @@ class MapFragment :
             locationCollectionJob =
                 viewLifecycleOwner.lifecycleScope.launch {
                     locationRepository.currentLocation.collect { location ->
+                        viewModel.updateCurrentLocation(
+                            location.latitude,
+                            location.longitude,
+                            location.rotation,
+                            location.batteryLevel,
+                            location.isCharging,
+                            location.internetStatus,
+                        )
                         if (location.latitude != 0.0 && location.longitude != 0.0) {
-                            viewModel.updateCurrentLocation(
-                                location.latitude,
-                                location.longitude,
-                                location.rotation,
-                                location.batteryLevel,
-                                location.isCharging,
-                                location.internetStatus,
-                            )
                             updateCurrentUserMarker(location)
                         }
                     }
@@ -297,7 +305,10 @@ class MapFragment :
             viewModel.uiState.collect { state ->
                 if (isMapStyleReady) {
                     updateOtherUsersMarkers(viewModel.getFilteredUsers())
-                    updateMarkedLocationMarkers(state.markedLocations)
+                    if (state.markedLocations !== lastMarkedLocations) {
+                        lastMarkedLocations = state.markedLocations
+                        updateMarkedLocationMarkers(state.markedLocations)
+                    }
                 }
                 state.meta.errorMessage?.let { message ->
                     showSnackbar(message)
@@ -451,6 +462,16 @@ class MapFragment :
                         )
                     }
 
+                val iv = markerView.findViewById<ImageView>(R.id.iv_pin)
+                if (cachedPinUrl != null) {
+                    iv.load(cachedPinUrl) {
+                        placeholder(R.drawable.ic_marked_location_pin)
+                        error(R.drawable.ic_marked_location_pin)
+                    }
+                } else {
+                    iv.setImageResource(R.drawable.ic_marked_location_pin)
+                }
+
                 val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
                 markerViewManager.addMarker(marker)
                 markedLocationMarkers[id] = marker
@@ -586,6 +607,12 @@ class MapFragment :
     override fun onResume() {
         super.onResume()
         mapView.onResume()
+        val newPinUrl = com.tit.nimonsapp.ui.customizepin.CustomizePinViewModel
+            .selectedPinUrl(requireContext())
+        if (newPinUrl != cachedPinUrl) {
+            cachedPinUrl = newPinUrl
+            lastMarkedLocations = emptyList()
+        }
     }
 
     override fun onPause() {

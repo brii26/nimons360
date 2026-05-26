@@ -6,6 +6,7 @@
     android:clipChildren="false">
 
     <ImageView
+        android:id="@+id/iv_pin"
         android:layout_width="28dp"
         android:layout_height="36dp"
         android:src="@drawable/ic_marked_location_pin"
