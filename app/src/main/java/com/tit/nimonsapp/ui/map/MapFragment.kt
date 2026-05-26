@@ -139,6 +139,7 @@ class MapFragment :
 
         observeViewModel()
         setupSearchBar()
+        setupRecenterButton(view)
 
         viewModel.loadCurrentUserProfile()
         viewModel.loadFamilyMembers()
@@ -165,7 +166,7 @@ class MapFragment :
             isMapStyleReady = true
 
             map.uiSettings.isLogoEnabled = false
-            map.uiSettings.isAttributionEnabled = true
+            map.uiSettings.isAttributionEnabled = false
 
             map.uiSettings.setCompassGravity(Gravity.BOTTOM or Gravity.END)
             map.uiSettings.setCompassMargins(0, 0, 40, 240)
@@ -294,6 +295,22 @@ class MapFragment :
                 }
             }
         }
+    }
+
+    private fun setupRecenterButton(view: View) {
+        view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab_recenter)
+            ?.setOnClickListener {
+                if (!::mapLibreMap.isInitialized) return@setOnClickListener
+                val location = viewModel.uiState.value.currentLocation
+                if (location.latitude != 0.0 && location.longitude != 0.0) {
+                    mapLibreMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(location.latitude, location.longitude),
+                            15.0,
+                        ),
+                    )
+                }
+            }
     }
 
     private fun setupSearchBar() {
