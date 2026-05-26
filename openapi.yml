@@ -34,6 +34,10 @@ components:
                 fullName:
                     type: string
                     example: "Dhafin Fawwaz Ikramullah"
+                profileImageUrl:
+                    type: string
+                    nullable: true
+                    example: "https://mad.labpro.hmif.dev/uploads/profile_12.jpg"
                 createdAt:
                     type: string
                     format: date-time
@@ -55,6 +59,10 @@ components:
                 email:
                     type: string
                     example: "13522084@std.stei.itb.ac.id"
+                profileImageUrl:
+                    type: string
+                    nullable: true
+                    example: "https://mad.labpro.hmif.dev/uploads/profile_12.jpg"
                 joinedAt:
                     type: string
                     format: date-time
@@ -69,6 +77,10 @@ components:
                 email:
                     type: string
                     example: "********@std.stei.itb.ac.id"
+                profileImageUrl:
+                    type: string
+                    nullable: true
+                    example: "https://mad.labpro.hmif.dev/uploads/profile_12.jpg"
 
         FamilyBasic:
             type: object
@@ -550,6 +562,44 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
 
+    /api/me/photo:
+        post:
+            summary: Update Profile Photo
+            operationId: updateProfilePhoto
+            description: Upload a new profile photo for the currently logged-in user.
+            tags:
+                - User
+            security:
+                - BearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required:
+                                - photo
+                            properties:
+                                photo:
+                                    type: string
+                                    format: binary
+            responses:
+                "200":
+                    description: Profile photo updated successfully
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    data:
+                                        $ref: "#/components/schemas/User"
+                "401":
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
     /api/families/{familyId}:
         get:
             summary: Get Family Detail
@@ -587,6 +637,186 @@ paths:
                                 $ref: "#/components/schemas/ErrorResponse"
                 "404":
                     description: Family not found
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+    /api/notifications/subscribe:
+        post:
+            summary: Subscribe Device FCM Token
+            operationId: subscribeNotification
+            description: Register the device FCM token so this device can receive push notifications.
+            tags:
+                - Notifications
+            security:
+                - BearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - fcmToken
+                            properties:
+                                fcmToken:
+                                    type: string
+                                    example: "dXabc123..."
+            responses:
+                "200":
+                    description: Token subscribed successfully
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    data:
+                                        type: object
+                                        properties:
+                                            subscribed:
+                                                type: boolean
+                                                example: true
+                "401":
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+    /api/notifications/unsubscribe:
+        post:
+            summary: Unsubscribe Device FCM Token
+            operationId: unsubscribeNotification
+            description: Remove the device FCM token so this device stops receiving push notifications.
+            tags:
+                - Notifications
+            security:
+                - BearerAuth: []
+            responses:
+                "200":
+                    description: Token unsubscribed successfully
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    data:
+                                        type: object
+                                        properties:
+                                            unsubscribed:
+                                                type: boolean
+                                                example: true
+                "401":
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+    /api/notifications/send:
+        post:
+            summary: Send Family Notification (Broadcast)
+            operationId: sendNotification
+            description: Broadcast a push notification message to all members of a family.
+            tags:
+                - Notifications
+            security:
+                - BearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - familyId
+                                - message
+                            properties:
+                                familyId:
+                                    type: integer
+                                    example: 41
+                                message:
+                                    type: string
+                                    example: "Hey everyone!"
+            responses:
+                "200":
+                    description: Notification sent successfully
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    data:
+                                        type: object
+                                        properties:
+                                            sent:
+                                                type: boolean
+                                                example: true
+                "401":
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "404":
+                    description: Family not found
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+    /api/notifications/greeting:
+        post:
+            summary: Send Greeting to Family Member
+            operationId: sendGreetingNotification
+            description: Send a greeting push notification to a specific member within a family.
+            tags:
+                - Notifications
+            security:
+                - BearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - familyId
+                                - targetUserId
+                                - message
+                            properties:
+                                familyId:
+                                    type: integer
+                                    example: 41
+                                targetUserId:
+                                    type: integer
+                                    example: 12
+                                message:
+                                    type: string
+                                    example: "Good Morning!"
+            responses:
+                "200":
+                    description: Greeting delivered successfully
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    data:
+                                        type: object
+                                        properties:
+                                            delivered:
+                                                type: boolean
+                                                example: true
+                "401":
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "404":
+                    description: Family or target user not found
                     content:
                         application/json:
                             schema:
