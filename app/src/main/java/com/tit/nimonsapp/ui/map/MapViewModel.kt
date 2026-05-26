@@ -248,6 +248,14 @@ class MapViewModel(
         }
     }
 
+    fun selectMarkedLocation(id: Long) {
+        updateState { copy(selectedMarkedLocationId = id) }
+    }
+
+    fun consumeMarkedLocationSelection() {
+        updateState { copy(selectedMarkedLocationId = null) }
+    }
+
     override fun refresh() {
         loadCurrentUserProfile()
         loadFamilyMembers()
