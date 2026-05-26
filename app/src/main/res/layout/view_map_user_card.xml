@@ -7,7 +7,7 @@
 	android:layout_height="wrap_content"
 	app:cardBackgroundColor="@color/white"
 	app:cardCornerRadius="20dp"
-	app:cardElevation="8dp"
+	app:cardElevation="4dp"
 	app:strokeWidth="0dp">
 
 	<LinearLayout
@@ -66,17 +66,54 @@
 
 		</LinearLayout>
 
-		<!-- Stats row: 3 separate cards -->
+		<!-- Customize Pin row -->
 		<LinearLayout
+			android:id="@+id/card_avatar_container"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:gravity="center_vertical"
+			android:layout_marginTop="12dp"
+			android:paddingStart="12dp"
+			android:paddingEnd="12dp"
+			android:paddingTop="10dp"
+			android:paddingBottom="10dp"
+			android:background="@drawable/bg_chip_green"
+			android:clickable="true"
+			android:focusable="true"
+			android:foreground="?attr/selectableItemBackground">
+
+			<TextView
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:text="Customize Pin"
+				android:textSize="13sp"
+				android:textStyle="bold"
+				android:textColor="@color/nimons_on_green_container" />
+
+			<ImageView
+				android:layout_width="16dp"
+				android:layout_height="16dp"
+				android:src="@drawable/ic_chevron_right"
+				android:scaleType="fitCenter"
+				android:contentDescription="@null"
+				app:tint="@color/nimons_on_green_container" />
+
+		</LinearLayout>
+
+		<!-- Stats row -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="96dp"
 			android:layout_marginTop="14dp"
-			android:orientation="horizontal">
+			android:orientation="horizontal"
+			android:baselineAligned="false">
 
 			<!-- Battery card -->
 			<com.google.android.material.card.MaterialCardView
 				android:layout_width="0dp"
-				android:layout_height="wrap_content"
+				android:layout_height="match_parent"
 				android:layout_weight="1"
 				app:cardBackgroundColor="@color/nimons_bg"
 				app:cardCornerRadius="12dp"
@@ -142,7 +179,7 @@
 			<!-- Location card -->
 			<com.google.android.material.card.MaterialCardView
 				android:layout_width="0dp"
-				android:layout_height="wrap_content"
+				android:layout_height="match_parent"
 				android:layout_weight="1"
 				app:cardBackgroundColor="@color/nimons_bg"
 				app:cardCornerRadius="12dp"
@@ -192,7 +229,7 @@
 			<!-- Network card -->
 			<com.google.android.material.card.MaterialCardView
 				android:layout_width="0dp"
-				android:layout_height="wrap_content"
+				android:layout_height="match_parent"
 				android:layout_weight="1"
 				app:cardBackgroundColor="@color/nimons_bg"
 				app:cardCornerRadius="12dp"

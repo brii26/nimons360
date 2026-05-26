@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import coil.load
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.setFragmentResult
@@ -37,6 +38,18 @@ class MarkedLocationDetailBottomSheetFragment :
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val chipPin = view.findViewById<ImageView>(R.id.iv_detail_chip_pin)
+        val pinUrl = com.tit.nimonsapp.ui.customizepin.CustomizePinViewModel
+            .selectedPinUrl(requireContext())
+        if (pinUrl != null) {
+            chipPin.load(pinUrl) {
+                placeholder(R.drawable.ic_marked_location_pin)
+                error(R.drawable.ic_marked_location_pin)
+            }
+        } else {
+            chipPin.setImageResource(R.drawable.ic_marked_location_pin)
+        }
 
         val tvTitle = view.findViewById<TextView>(R.id.tv_detail_title)
         val tvLatLng = view.findViewById<TextView>(R.id.tv_detail_latlng)

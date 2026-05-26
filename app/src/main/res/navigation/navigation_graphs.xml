@@ -68,7 +68,16 @@
 	<!-- map route -->
 	<fragment android:id="@+id/mapFragment"
 		android:name="com.tit.nimonsapp.ui.map.MapFragment"
-		android:label="map" />
+		android:label="map">
+
+		<action
+			android:id="@+id/action_mapFragment_to_customizePinFragment"
+			app:destination="@id/customizePinFragment"
+			app:enterAnim="@anim/slide_in_right"
+			app:exitAnim="@anim/slide_out_left"
+			app:popEnterAnim="@anim/slide_in_left"
+			app:popExitAnim="@anim/slide_out_right" />
+	</fragment>
 
 	<!-- family detail route -->
 	<fragment android:id="@+id/familyDetailFragment"
@@ -96,7 +105,14 @@
 			android:id="@+id/action_profileFragment_to_loginFragment"
 			app:destination="@id/loginFragment"
 			app:popUpTo="@id/navigation_graphs" app:popUpToInclusive="true" />
+
 	</fragment>
+
+	<!-- customize pin route -->
+	<fragment android:id="@+id/customizePinFragment"
+		android:name="com.tit.nimonsapp.ui.customizepin.CustomizePinFragment"
+		android:label="customize_pin"
+		tools:layout="@layout/fragment_customize_pin" />
 
 	<!-- create family route -->
 	<fragment android:id="@+id/createFamilyFragment"
@@ -112,11 +128,5 @@
 			android:id="@+id/action_createFamilyFragment_to_familiesFragment"
 			app:destination="@id/familiesFragment" />
 	</fragment>
-
-	<!-- location test route -->
-	<fragment android:id="@+id/locationTestFragment"
-		android:name="com.tit.nimonsapp.ui.LocationTestFragment"
-		android:label="location_test"
-		tools:layout="@layout/fragment_location_test" />
 
 </navigation>
