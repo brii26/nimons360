@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="48">
+
+    <!-- Pin body (teardrop) -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M18,0 C8.06,0 0,8.06 0,18 C0,31.5 18,48 18,48 C18,48 36,31.5 36,18 C36,8.06 27.94,0 18,0 Z" />
+
+    <!-- Inner white circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,10 C13.58,10 10,13.58 10,18 C10,22.42 13.58,26 18,26 C22.42,26 26,22.42 26,18 C26,13.58 22.42,10 18,10 Z" />
+
+    <!-- Center dot -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M18,14 C15.79,14 14,15.79 14,18 C14,20.21 15.79,22 18,22 C20.21,22 22,20.21 22,18 C22,15.79 20.21,14 18,14 Z" />
+
+</vector>

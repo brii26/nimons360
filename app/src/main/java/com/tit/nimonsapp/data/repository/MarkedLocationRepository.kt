@@ -88,9 +88,8 @@ class MarkedLocationRepository(
         context.database.getPhotosByLocationId(locationId)
 
     fun deletePhoto(photoId: Long) {
-        val photos = context.database.getPhotosByLocationId(photoId)
-        photos.forEach { File(it.filePath).delete() }
-        context.database.deletePhotosByLocationId(photoId)
+        val filePath = context.database.deletePhotoById(photoId)
+        filePath?.let { File(it).delete() }
     }
 
     // ==============================

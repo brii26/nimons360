@@ -16,14 +16,34 @@
 		android:layout_height="wrap_content" android:layout_marginTop="16dp"
 		android:layout_marginStart="16dp" android:layout_marginEnd="16dp" />
 
-	<!-- Floating user info card -->
-	<include layout="@layout/view_map_user_card"
-		android:id="@+id/map_user_card"
+	<!-- Bottom container: FAB + user card stacked -->
+	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_gravity="bottom"
-		android:layout_marginStart="16dp"
-		android:layout_marginEnd="16dp"
-		android:layout_marginBottom="16dp" />
+		android:orientation="vertical"
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:paddingBottom="16dp">
+
+		<com.google.android.material.floatingactionbutton.FloatingActionButton
+			android:id="@+id/fab_recenter"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="end"
+			android:layout_marginBottom="8dp"
+			android:contentDescription="Recenter"
+			android:src="@drawable/ic_gps_recenter"
+			app:backgroundTint="@color/white"
+			app:fabSize="mini"
+			app:elevation="6dp" />
+
+		<include
+			layout="@layout/view_map_user_card"
+			android:id="@+id/map_user_card"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+
+	</LinearLayout>
 
 </FrameLayout>

@@ -2,6 +2,7 @@ package com.tit.nimonsapp.ui.map
 
 import com.tit.nimonsapp.data.network.GetMeResponseDto
 import com.tit.nimonsapp.data.repository.DeviceLocation
+import com.tit.nimonsapp.model.MarkedLocation
 import com.tit.nimonsapp.ui.common.RefreshableStatefulUi
 import com.tit.nimonsapp.ui.common.UiResourceMeta
 
@@ -15,6 +16,8 @@ data class MapUiState(
     val searchQuery: String = "",
     val currentUserProfile: GetMeResponseDto? = null,
     val myFamilyMemberIds: Set<Int> = emptySet(),
+    val markedLocations: List<MarkedLocation> = emptyList(),
+    val selectedMarkedLocationId: Long? = null,
 ) : RefreshableStatefulUi
 
 data class UserOnMap(

@@ -55,7 +55,8 @@ class MapFragment :
     private lateinit var locationRepository: LocationRepository
     private lateinit var viewModel: MapViewModel
 
-    private val markers = mutableMapOf<Int, Pair<MarkerView, MapMarkerView>>()
+    private val markers = mutableMapOf<Int, MarkerView>()
+    private val markedLocationMarkers = mutableMapOf<Long, MarkerView>()
     private var currentUserMarker: MarkerView? = null
     private var currentUserMarkerView: MapMarkerView? = null
 
@@ -142,10 +143,26 @@ class MapFragment :
 
         observeViewModel()
         setupSearchBar()
+        setupRecenterButton(view)
 
         viewModel.loadCurrentUserProfile()
         viewModel.loadFamilyMembers()
+        viewModel.loadMarkedLocations()
         viewModel.startObservingWebSocket()
+
+        childFragmentManager.setFragmentResultListener(
+            MarkLocationBottomSheetFragment.RESULT_KEY,
+            viewLifecycleOwner,
+        ) { _, _ ->
+            viewModel.loadMarkedLocations()
+        }
+
+        childFragmentManager.setFragmentResultListener(
+            MarkedLocationDetailBottomSheetFragment.RESULT_KEY,
+            viewLifecycleOwner,
+        ) { _, _ ->
+            viewModel.loadMarkedLocations()
+        }
 
         requestLocationPermission()
     }
@@ -160,12 +177,20 @@ class MapFragment :
             isMapStyleReady = true
 
             map.uiSettings.isLogoEnabled = false
-            map.uiSettings.isAttributionEnabled = true
+            map.uiSettings.isAttributionEnabled = false
 
             map.uiSettings.setCompassGravity(Gravity.BOTTOM or Gravity.END)
             map.uiSettings.setCompassMargins(0, 0, 40, 240)
 
+            map.addOnMapLongClickListener { latLng ->
+                MarkLocationBottomSheetFragment
+                    .newInstance(latLng.latitude, latLng.longitude)
+                    .show(childFragmentManager, MarkLocationBottomSheetFragment.TAG)
+                true
+            }
+
             updateOtherUsersMarkers(viewModel.getFilteredUsers())
+            updateMarkedLocationMarkers(viewModel.uiState.value.markedLocations)
             val currentLocation = viewModel.uiState.value.currentLocation
             if (currentLocation.latitude != 0.0 && currentLocation.longitude != 0.0) {
                 updateCurrentUserMarker(currentLocation)
@@ -272,6 +297,7 @@ class MapFragment :
             viewModel.uiState.collect { state ->
                 if (isMapStyleReady) {
                     updateOtherUsersMarkers(viewModel.getFilteredUsers())
+                    updateMarkedLocationMarkers(state.markedLocations)
                 }
                 state.meta.errorMessage?.let { message ->
                     showSnackbar(message)
@@ -288,8 +314,30 @@ class MapFragment :
                     }
                     viewModel.selectUser(null)
                 }
+                state.selectedMarkedLocationId?.let { locationId ->
+                    MarkedLocationDetailBottomSheetFragment
+                        .newInstance(locationId)
+                        .show(childFragmentManager, MarkedLocationDetailBottomSheetFragment.TAG)
+                    viewModel.consumeMarkedLocationSelection()
+                }
             }
         }
+    }
+
+    private fun setupRecenterButton(view: View) {
+        view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab_recenter)
+            ?.setOnClickListener {
+                if (!::mapLibreMap.isInitialized) return@setOnClickListener
+                val location = viewModel.uiState.value.currentLocation
+                if (location.latitude != 0.0 && location.longitude != 0.0) {
+                    mapLibreMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(location.latitude, location.longitude),
+                            15.0,
+                        ),
+                    )
+                }
+            }
     }
 
     private fun setupSearchBar() {
@@ -373,6 +421,42 @@ class MapFragment :
 
                 markerView.setOnClickListener {
                     viewModel.selectUser(userId)
+                }
+            }
+        }
+    }
+
+    private fun updateMarkedLocationMarkers(locations: List<com.tit.nimonsapp.model.MarkedLocation>) {
+        if (!::mapLibreMap.isInitialized || !::markerViewManager.isInitialized || !isMapStyleReady) return
+        if (!isAdded || view == null) return
+
+        val newIds = locations.mapNotNull { it.id }.toSet()
+
+        markedLocationMarkers.keys.toList().forEach { id ->
+            if (id !in newIds) {
+                markedLocationMarkers[id]?.let { markerViewManager.removeMarker(it) }
+                markedLocationMarkers.remove(id)
+            }
+        }
+
+        locations.forEach { location ->
+            val id = location.id ?: return@forEach
+            if (id !in markedLocationMarkers) {
+                val density = resources.displayMetrics.density
+                val markerView = LayoutInflater.from(requireContext())
+                    .inflate(R.layout.view_map_marker_marked_location, null).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            (28 * density).toInt(),
+                            (36 * density).toInt(),
+                        )
+                    }
+
+                val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
+                markerViewManager.addMarker(marker)
+                markedLocationMarkers[id] = marker
+
+                markerView.setOnClickListener {
+                    viewModel.selectMarkedLocation(id)
                 }
             }
         }
@@ -535,6 +619,7 @@ class MapFragment :
         offlineCleanupJob = null
 
         markers.clear()
+        markedLocationMarkers.clear()
         currentUserMarker = null
         currentUserMarkerView = null
         isMapStyleReady = false
