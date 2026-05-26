@@ -55,7 +55,7 @@ class MapFragment :
     private lateinit var locationRepository: LocationRepository
     private lateinit var viewModel: MapViewModel
 
-    private val markers = mutableMapOf<Int, MarkerView>()
+    private val markers = mutableMapOf<Int, Pair<MarkerView, MapMarkerView>>()
     private val markedLocationMarkers = mutableMapOf<Long, MarkerView>()
     private var currentUserMarker: MarkerView? = null
     private var currentUserMarkerView: MapMarkerView? = null
