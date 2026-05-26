@@ -67,6 +67,7 @@ class AvatarView
                     cornerRadius = radius
                 }
             background = drawable
+            clipToOutline = true
             if (this.shape == 0) {
                 addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
                     val size = minOf(right - left, bottom - top) / 2f

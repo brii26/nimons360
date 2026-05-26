@@ -28,4 +28,5 @@ data class UserOnMap(
     val isCharging: Boolean,
     val internetStatus: String,
     val lastUpdateTimestamp: Long,
+    val profileImageUrl: String? = null,
 )

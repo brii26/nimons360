@@ -17,6 +17,7 @@ class SessionRepository(
     companion object {
         private const val TOKEN_KEY = "token"
         private const val FCM_TOKEN_KEY = "fcm_token"
+        private const val LOCATION_SHARING_KEY = "location_sharing_enabled"
     }
 
     private val masterKey: MasterKey by lazy {
@@ -38,9 +39,13 @@ class SessionRepository(
     private val _tokenFlow = MutableStateFlow<String?>(null)
     val tokenFlow: Flow<String?> = _tokenFlow.asStateFlow()
 
+    private val _locationSharingFlow = MutableStateFlow(true)
+    val locationSharingFlow: Flow<Boolean> = _locationSharingFlow.asStateFlow()
+
     init {
-        // Initialize the flow with current token value
+        // Initialize the flow with current values
         _tokenFlow.value = getToken()
+        _locationSharingFlow.value = isLocationSharingEnabled()
     }
 
     fun saveToken(token: String) {
@@ -70,5 +75,12 @@ class SessionRepository(
 
     fun clearFcmToken() {
         encryptedSharedPreferences.edit().remove(FCM_TOKEN_KEY).apply()
+    }
+
+    fun isLocationSharingEnabled(): Boolean = encryptedSharedPreferences.getBoolean(LOCATION_SHARING_KEY, true)
+
+    fun saveLocationSharingEnabled(enabled: Boolean) {
+        encryptedSharedPreferences.edit().putBoolean(LOCATION_SHARING_KEY, enabled).apply()
+        _locationSharingFlow.value = enabled
     }
 }

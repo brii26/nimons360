@@ -8,6 +8,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
+import coil.load
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.ui.common.AvatarView
 
@@ -58,6 +60,14 @@ class MapMarkerView
             this.letter = letter.take(1).uppercase()
             this.avatarColor = color
             avatarView?.setLetter(this.letter, this.avatarColor)
+        }
+
+        fun setMarkerImage(imageUrl: String) {
+            avatarView?.setImage { imageView ->
+                imageView.load(Api.getFullUrl(imageUrl)) {
+                    crossfade(true)
+                }
+            }
         }
 
         fun setMarkerRotation(rotation: Float) {

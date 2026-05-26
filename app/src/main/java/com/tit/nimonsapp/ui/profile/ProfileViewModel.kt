@@ -13,6 +13,12 @@ class ProfileViewModel(
 ) : AuthenticatedRefreshableViewModel<ProfileUiState>(application, ProfileUiState()) {
     private val authRepository = AuthRepository()
 
+    init {
+        updateState {
+            copy(isLocationSharingEnabled = sessionRepository.isLocationSharingEnabled())
+        }
+    }
+
     override fun ProfileUiState.withMeta(meta: UiResourceMeta): ProfileUiState = copy(meta = meta)
 
     override fun ProfileUiState.withRefreshing(isRefreshing: Boolean): ProfileUiState = copy(isRefreshing = isRefreshing)
@@ -61,6 +67,7 @@ class ProfileViewModel(
                         profile?.copy(
                             fullName = updated.fullName,
                             updatedAt = updated.updatedAt,
+                            profileImageUrl = updated.profileImageUrl,
                         ),
                 )
             },
@@ -85,5 +92,40 @@ class ProfileViewModel(
         updateState {
             copy(isLoggedOut = false)
         }
+    }
+
+    fun toggleLocationSharing(enabled: Boolean) {
+        sessionRepository.saveLocationSharingEnabled(enabled)
+        updateState {
+            copy(isLocationSharingEnabled = enabled)
+        }
+    }
+
+    fun uploadProfilePhoto(
+        byteArray: ByteArray,
+        fileName: String,
+    ) {
+        executeAuthenticatedAction(
+            errorMessageFallback = "Failed to upload photo",
+            onStart = {
+                withMeta(UiResourceMeta(isLoading = true, errorMessage = null))
+            },
+            action = { token ->
+                authRepository.uploadProfilePhoto(token, byteArray, fileName)
+            },
+            onSuccess = { updated ->
+                copy(
+                    profile =
+                        profile?.copy(
+                            profileImageUrl = updated.profileImageUrl,
+                            updatedAt = updated.updatedAt,
+                            fullName = updated.fullName,
+                        ),
+                ).also {
+                    // Force refresh profile from server to ensure we have the absolute latest state
+                    loadProfile(isRefresh = false)
+                }
+            },
+        )
     }
 }
