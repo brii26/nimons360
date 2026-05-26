@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import coil.load
+import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.tit.nimonsapp.R
@@ -46,6 +47,7 @@ class UserInfoBottomSheet(
             avatarView.setImage { imageView ->
                 imageView.load(Api.getFullUrl(user.profileImageUrl)) {
                     crossfade(true)
+                    transformations(CircleCropTransformation())
                     placeholder(R.drawable.ic_person)
                     error(R.drawable.ic_person)
                 }

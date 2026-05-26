@@ -69,6 +69,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.fragment.findNavController
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.network.MaskedFamilyMemberDto
 import com.tit.nimonsapp.ui.common.iconImage
@@ -699,8 +701,13 @@ fun memberItem(
         ) {
             if (!isBlurred) {
                 if (member.profileImageUrl != null) {
+                    val context = LocalContext.current
                     AsyncImage(
-                        model = Api.getFullUrl(member.profileImageUrl),
+                        model = ImageRequest.Builder(context)
+                            .data(Api.getFullUrl(member.profileImageUrl))
+                            .transformations(CircleCropTransformation())
+                            .crossfade(true)
+                            .build(),
                         contentDescription = "Profile Photo",
                         modifier = Modifier.fillMaxSize(),
                     )

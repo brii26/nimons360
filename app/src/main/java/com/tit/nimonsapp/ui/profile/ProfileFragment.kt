@@ -1,11 +1,19 @@
 package com.tit.nimonsapp.ui.profile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -14,12 +22,17 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import coil.load
+import coil.transform.CircleCropTransformation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.databinding.FragmentProfileBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 
 class ProfileFragment : Fragment() {
     private var binding: FragmentProfileBinding? = null
@@ -42,13 +55,89 @@ class ProfileFragment : Fragment() {
             }
         }
 
-    private fun handleImageSelected(uri: Uri) {
-        val inputStream = requireContext().contentResolver.openInputStream(uri)
-        val bytes = inputStream?.readBytes()
-        if (bytes != null) {
-            viewModel.uploadProfilePhoto(bytes, "profile_photo.jpg")
+    private val requestCameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                openCamera()
+            } else {
+                Toast.makeText(requireContext(), "Camera permission denied", Toast.LENGTH_SHORT).show()
+            }
         }
-        inputStream?.close()
+
+    private fun handleImageSelected(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                val bytes = withContext(Dispatchers.IO) {
+                    val inputStream = requireContext().contentResolver.openInputStream(uri) ?: return@withContext null
+                    val originalBitmap = BitmapFactory.decodeStream(inputStream)
+                    inputStream.close()
+
+                    if (originalBitmap != null) {
+                        // Handle rotation
+                        val rotatedBitmap = try {
+                            val exifInputStream = requireContext().contentResolver.openInputStream(uri)
+                            val exif = if (exifInputStream != null) ExifInterface(exifInputStream) else null
+                            exifInputStream?.close()
+                            
+                            val orientation = exif?.getAttributeInt(
+                                ExifInterface.TAG_ORIENTATION,
+                                ExifInterface.ORIENTATION_NORMAL
+                            ) ?: ExifInterface.ORIENTATION_NORMAL
+                            
+                            val matrix = Matrix()
+                            when (orientation) {
+                                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                            }
+                            
+                            if (!matrix.isIdentity) {
+                                Bitmap.createBitmap(
+                                    originalBitmap, 0, 0,
+                                    originalBitmap.width, originalBitmap.height,
+                                    matrix, true
+                                )
+                            } else {
+                                originalBitmap
+                            }
+                        } catch (e: Exception) {
+                            originalBitmap
+                        }
+
+                        // Resize if too large (e.g., max 1024px)
+                        val maxSize = 1024
+                        val ratio = Math.min(
+                            maxSize.toFloat() / rotatedBitmap.width,
+                            maxSize.toFloat() / rotatedBitmap.height
+                        )
+                        
+                        val finalBitmap = if (ratio < 1.0) {
+                            Bitmap.createScaledBitmap(
+                                rotatedBitmap,
+                                (rotatedBitmap.width * ratio).toInt(),
+                                (rotatedBitmap.height * ratio).toInt(),
+                                true
+                            )
+                        } else {
+                            rotatedBitmap
+                        }
+
+                        val outputStream = ByteArrayOutputStream()
+                        finalBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+                        outputStream.toByteArray()
+                    } else {
+                        null
+                    }
+                }
+
+                if (bytes != null) {
+                    viewModel.uploadProfilePhoto(bytes, "profile_photo.jpg")
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(requireContext(), "Failed to process image: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun showImagePicker() {
@@ -57,10 +146,18 @@ class ProfileFragment : Fragment() {
             .setTitle("Change Profile Photo")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> openCamera()
+                    0 -> checkCameraPermissionAndOpen()
                     1 -> openGallery()
                 }
             }.show()
+    }
+
+    private fun checkCameraPermissionAndOpen() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            openCamera()
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
     }
 
     private fun openGallery() {
@@ -68,14 +165,22 @@ class ProfileFragment : Fragment() {
     }
 
     private fun openCamera() {
-        val tempFile = File.createTempFile("temp_image", ".jpg", requireContext().cacheDir)
-        tempImageUri =
-            FileProvider.getUriForFile(
-                requireContext(),
-                "${requireContext().packageName}.fileprovider",
-                tempFile,
-            )
-        takePictureLauncher.launch(tempImageUri!!)
+        try {
+            val tempFile = File(requireContext().cacheDir, "temp_profile_image.jpg")
+            if (tempFile.exists()) tempFile.delete()
+            tempFile.createNewFile()
+            
+            tempImageUri =
+                FileProvider.getUriForFile(
+                    requireContext(),
+                    "com.tit.nimonsapp.fileprovider",
+                    tempFile,
+                )
+            takePictureLauncher.launch(tempImageUri!!)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(requireContext(), "Failed to open camera: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onCreateView(
@@ -119,6 +224,10 @@ class ProfileFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
+                    state.meta.errorMessage?.let {
+                        Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                    }
+
                     requireBinding().locationSharingSwitch.isChecked = state.isLocationSharingEnabled
 
                     state.profile?.let { profile ->
@@ -135,8 +244,7 @@ class ProfileFragment : Fragment() {
                                 }
                                 imageView.load(finalUrl) {
                                     crossfade(true)
-                                    memoryCachePolicy(coil.request.CachePolicy.DISABLED)
-                                    diskCachePolicy(coil.request.CachePolicy.DISABLED)
+                                    transformations(CircleCropTransformation())
                                     placeholder(R.drawable.ic_person)
                                     error(R.drawable.ic_person)
                                 }

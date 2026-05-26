@@ -22,6 +22,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import coil.load
+import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.snackbar.Snackbar
 import com.tit.nimonsapp.MainActivity
@@ -388,6 +389,7 @@ class MapFragment :
             cardAvatar.setImage { imageView ->
                 imageView.load(Api.getFullUrl(profile.profileImageUrl)) {
                     crossfade(true)
+                    transformations(CircleCropTransformation())
                     placeholder(R.drawable.ic_person)
                     error(R.drawable.ic_person)
                 }

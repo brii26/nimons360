@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import coil.load
+import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.ui.common.AvatarView
@@ -66,6 +67,7 @@ class MapMarkerView
             avatarView?.setImage { imageView ->
                 imageView.load(Api.getFullUrl(imageUrl)) {
                     crossfade(true)
+                    transformations(CircleCropTransformation())
                 }
             }
         }

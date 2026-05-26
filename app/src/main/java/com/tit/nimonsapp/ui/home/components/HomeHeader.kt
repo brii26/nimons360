@@ -23,7 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import coil.request.CachePolicy
+import coil.request.ImageRequest
+import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
 
@@ -61,8 +62,13 @@ fun homeHeader(
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     if (profileImageUrl != null) {
+                        val context = androidx.compose.ui.platform.LocalContext.current
                         AsyncImage(
-                            model = Api.getFullUrl(profileImageUrl) + "?t=${System.currentTimeMillis()}",
+                            model = ImageRequest.Builder(context)
+                                .data(Api.getFullUrl(profileImageUrl) + "?t=${System.currentTimeMillis()}")
+                                .transformations(CircleCropTransformation())
+                                .crossfade(true)
+                                .build(),
                             contentDescription = "Profile Photo",
                             modifier = Modifier.fillMaxSize(),
                         )
