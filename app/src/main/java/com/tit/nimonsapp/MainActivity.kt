@@ -162,10 +162,24 @@ class MainActivity : AppCompatActivity() {
             sessionRepository.tokenFlow.collectLatest { token ->
                 if (token != null) {
                     webSocketRepository.connect(token)
-					startLocationService()
+                    if (sessionRepository.isLocationSharingEnabled()) {
+                        startLocationService()
+                    }
                 } else {
                     webSocketRepository.disconnect()
-					stopLocationService()
+                    stopLocationService()
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            sessionRepository.locationSharingFlow.collectLatest { enabled ->
+                if (sessionRepository.hasToken()) {
+                    if (enabled) {
+                        startLocationService()
+                    } else {
+                        stopLocationService()
+                    }
                 }
             }
         }

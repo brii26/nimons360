@@ -188,4 +188,10 @@ object Api {
     val auth: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
     val family: FamilyApi by lazy { retrofit.create(FamilyApi::class.java) }
     val notification: NotificationApi by lazy { retrofit.create(NotificationApi::class.java) }
+
+    fun getFullUrl(path: String?): String? {
+        if (path == null || path.isBlank()) return null
+        if (path.startsWith("http")) return path
+        return BASE_URL.removeSuffix("/") + "/" + path.removePrefix("/")
+    }
 }

@@ -21,6 +21,9 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import coil.load
+import coil.transform.CircleCropTransformation
+import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.snackbar.Snackbar
 import com.tit.nimonsapp.MainActivity
 import com.tit.nimonsapp.R
@@ -260,7 +263,11 @@ class MapFragment :
         if (currentUserMarker == null) {
             currentUserMarkerView =
                 MapMarkerView(requireContext(), MapMarkerView.MarkerType.CURRENT_USER).apply {
-                    setMarkerData(initial)
+                    if (profile?.profileImageUrl != null) {
+                        setMarkerImage(profile.profileImageUrl)
+                    } else {
+                        setMarkerData(initial)
+                    }
                     setMarkerRotation(location.rotation.toFloat())
                 }
 
@@ -277,7 +284,11 @@ class MapFragment :
         } else {
             currentUserMarker?.setLatLng(position)
             currentUserMarkerView?.setMarkerRotation(location.rotation.toFloat())
-            currentUserMarkerView?.setMarkerData(initial)
+            if (profile?.profileImageUrl != null) {
+                currentUserMarkerView?.setMarkerImage(profile.profileImageUrl)
+            } else {
+                currentUserMarkerView?.setMarkerData(initial)
+            }
         }
     }
 
@@ -367,7 +378,7 @@ class MapFragment :
 
         currentIds.forEach { userId ->
             if (userId !in newIds) {
-                markers[userId]?.let { markerViewManager.removeMarker(it) }
+                markers[userId]?.first?.let { markerViewManager.removeMarker(it) }
                 markers.remove(userId)
             }
         }
@@ -378,14 +389,27 @@ class MapFragment :
             val position = LatLng(user.latitude, user.longitude)
 
             if (userId in markers) {
-                markers[userId]?.setLatLng(position)
+                val (marker, markerView) = markers[userId]!!
+                marker.setLatLng(position)
+                if (user.profileImageUrl != null) {
+                    markerView.setMarkerImage(user.profileImageUrl)
+                } else {
+                    markerView.setMarkerData(
+                        user.fullName.take(1).uppercase(),
+                        getMarkerColor(userId),
+                    )
+                }
             } else {
                 val markerView =
                     MapMarkerView(requireContext(), MapMarkerView.MarkerType.OTHER_USER).apply {
-                        setMarkerData(
-                            user.fullName.take(1).uppercase(),
-                            getMarkerColor(userId),
-                        )
+                        if (user.profileImageUrl != null) {
+                            setMarkerImage(user.profileImageUrl)
+                        } else {
+                            setMarkerData(
+                                user.fullName.take(1).uppercase(),
+                                getMarkerColor(userId),
+                            )
+                        }
                     }
 
                 val marker =
@@ -393,7 +417,7 @@ class MapFragment :
                         markerViewManager.addMarker(this)
                     }
 
-                markers[userId] = marker
+                markers[userId] = Pair(marker, markerView)
 
                 markerView.setOnClickListener {
                     viewModel.selectUser(userId)
@@ -445,10 +469,21 @@ class MapFragment :
         val name = profile?.fullName ?: ""
         val email = profile?.email ?: ""
 
-        cardAvatar.setLetter(
-            name.take(1).uppercase().ifBlank { "?" },
-            ContextCompat.getColor(requireContext(), R.color.profile_avatar_blue),
-        )
+        if (profile?.profileImageUrl != null) {
+            cardAvatar.setImage { imageView ->
+                imageView.load(Api.getFullUrl(profile.profileImageUrl)) {
+                    crossfade(true)
+                    transformations(CircleCropTransformation())
+                    placeholder(R.drawable.ic_person)
+                    error(R.drawable.ic_person)
+                }
+            }
+        } else {
+            cardAvatar.setLetter(
+                name.take(1).uppercase().ifBlank { "?" },
+                ContextCompat.getColor(requireContext(), R.color.profile_avatar_blue),
+            )
+        }
         cardName.text = if (name.length > 30) name.take(30) + "…" else name
         cardEmail.text = if (email.length > 35) email.take(35) + "…" else email
 
@@ -520,6 +555,7 @@ class MapFragment :
                 isCharging = currentUser.isCharging,
                 internetStatus = currentUser.internetStatus,
                 lastUpdateTimestamp = System.currentTimeMillis(),
+                profileImageUrl = profile?.profileImageUrl,
             )
         userInfoBottomSheet =
             UserInfoBottomSheet(requireContext()).apply {

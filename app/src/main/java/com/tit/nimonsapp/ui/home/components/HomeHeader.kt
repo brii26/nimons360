@@ -22,12 +22,17 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.transform.CircleCropTransformation
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
 
 @Composable
 fun homeHeader(
     onGoToProfile: () -> Unit,
     profileInitial: String,
+    profileImageUrl: String? = null,
 ) {
     Column(
         modifier = Modifier
@@ -52,15 +57,28 @@ fun homeHeader(
             Surface(
                 onClick = onGoToProfile,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
+                color = if (profileImageUrl != null) Color.Transparent else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(40.dp),
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Text(
-                        text = profileInitial,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    if (profileImageUrl != null) {
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        AsyncImage(
+                            model = ImageRequest.Builder(context)
+                                .data(Api.getFullUrl(profileImageUrl) + "?t=${System.currentTimeMillis()}")
+                                .transformations(CircleCropTransformation())
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "Profile Photo",
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Text(
+                            text = profileInitial,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
             }
         }

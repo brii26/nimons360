@@ -62,6 +62,7 @@ fun homeScreen(
         homeHeader(
             onGoToProfile = onGoToProfile,
             profileInitial = state.me?.fullName?.firstProfileInitial() ?: "?",
+            profileImageUrl = state.me?.profileImageUrl,
         )
 
         Box(modifier = Modifier.weight(1f).pullRefresh(pullRefreshState)) {
