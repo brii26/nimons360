@@ -7,6 +7,9 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import coil.load
+import coil.transform.CircleCropTransformation
+import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.ui.map.UserOnMap
@@ -40,10 +43,21 @@ class UserInfoBottomSheet(
     }
 
     fun setUser(user: UserOnMap) {
-        avatarView.setLetter(
-            user.fullName.take(1).uppercase(),
-            ContextCompat.getColor(context, R.color.nimons_green),
-        )
+        if (user.profileImageUrl != null) {
+            avatarView.setImage { imageView ->
+                imageView.load(Api.getFullUrl(user.profileImageUrl)) {
+                    crossfade(true)
+                    transformations(CircleCropTransformation())
+                    placeholder(R.drawable.ic_person)
+                    error(R.drawable.ic_person)
+                }
+            }
+        } else {
+            avatarView.setLetter(
+                user.fullName.take(1).uppercase(),
+                ContextCompat.getColor(context, R.color.nimons_green),
+            )
+        }
 
         tvUserName.text = user.fullName.let { if (it.length > 30) it.take(30) + "…" else it }
         tvUserEmail.text = user.email.let { if (it.length > 35) it.take(35) + "…" else it }

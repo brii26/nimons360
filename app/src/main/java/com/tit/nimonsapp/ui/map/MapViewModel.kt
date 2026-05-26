@@ -16,6 +16,18 @@ class MapViewModel(
     private val application: Application,
     private val webSocketRepository: WebSocketRepository,
 ) : AuthenticatedRefreshableViewModel<MapUiState>(application, MapUiState()) {
+    init {
+        viewModelScope.launch {
+            sessionRepository.locationSharingFlow.collect { enabled ->
+                if (!enabled) {
+                    isLocationSending = false
+                } else if (hasGpsPermission && uiState.value.isSocketConnected) {
+                    startLocationUpdates()
+                }
+            }
+        }
+    }
+
     override fun MapUiState.withMeta(meta: UiResourceMeta): MapUiState = copy(meta = meta)
 
     override fun MapUiState.withRefreshing(isRefreshing: Boolean): MapUiState = copy(isRefreshing = isRefreshing)
@@ -29,7 +41,7 @@ class MapViewModel(
 
     fun setGpsPermissionGranted(granted: Boolean) {
         hasGpsPermission = granted
-        if (granted && uiState.value.isSocketConnected && !isLocationSending) {
+        if (granted && uiState.value.isSocketConnected && !isLocationSending && sessionRepository.isLocationSharingEnabled()) {
             startLocationUpdates()
         }
     }
@@ -122,7 +134,7 @@ class MapViewModel(
                     WebSocketMessageType.CONNECTED -> {
                         Log.d("NIMONS_WS", "socket connected")
                         updateState { copy(isSocketConnected = true) }
-                        if (hasGpsPermission) startLocationUpdates()
+                        if (hasGpsPermission && sessionRepository.isLocationSharingEnabled()) startLocationUpdates()
                     }
 
                     WebSocketMessageType.MEMBER_PRESENCE_UPDATED -> {
@@ -147,6 +159,7 @@ class MapViewModel(
     private fun startLocationUpdates() {
         if (isLocationSending) return
         if (!hasGpsPermission) return
+        if (!sessionRepository.isLocationSharingEnabled()) return
         isLocationSending = true
     }
 
@@ -182,6 +195,7 @@ class MapViewModel(
                     isCharging = payload.optBoolean("isCharging", false),
                     internetStatus = payload.optString("internetStatus", "mobile"),
                     lastUpdateTimestamp = System.currentTimeMillis(),
+                    profileImageUrl = payload.optString("profileImageUrl").let { if (it.isEmpty() || it == "null") null else it },
                 )
 
             updateState {

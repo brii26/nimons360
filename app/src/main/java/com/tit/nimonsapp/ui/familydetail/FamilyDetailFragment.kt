@@ -68,6 +68,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.fragment.findNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.transform.CircleCropTransformation
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.network.MaskedFamilyMemberDto
 import com.tit.nimonsapp.ui.common.iconImage
 import com.tit.nimonsapp.ui.theme.NimonsTheme
@@ -691,15 +695,29 @@ fun memberItem(
                 Modifier
                     .size(40.dp)
                     .then(if (isBlurred) Modifier.blur(8.dp) else Modifier)
-                    .background(getRandomColor(member.fullName), CircleShape),
+                    .clip(CircleShape)
+                    .background(if (member.profileImageUrl == null) getRandomColor(member.fullName) else Color.Transparent),
             contentAlignment = Alignment.Center,
         ) {
             if (!isBlurred) {
-                Text(
-                    text = member.fullName.take(1).uppercase(),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                )
+                if (member.profileImageUrl != null) {
+                    val context = LocalContext.current
+                    AsyncImage(
+                        model = ImageRequest.Builder(context)
+                            .data(Api.getFullUrl(member.profileImageUrl))
+                            .transformations(CircleCropTransformation())
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Profile Photo",
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Text(
+                        text = member.fullName.take(1).uppercase(),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
 

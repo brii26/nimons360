@@ -53,7 +53,7 @@ class LocationForegroundService : Service() {
 
         serviceScope.launch {
             locationRepository.currentLocation.collect { location ->
-                if (location.latitude != 0.0 && location.longitude != 0.0) {
+                if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
                     val payload =
                         JSONObject().apply {
                             put("name", "")
