@@ -3,6 +3,7 @@ package com.tit.nimonsapp.ui.map.components
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.PorterDuff
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -40,12 +41,12 @@ class MapMarkerView
 
             avatarView = findViewById(R.id.marker_avatar)
 
-            val size =
+            val (w, h) =
                 when (markerType) {
-                    MarkerType.CURRENT_USER -> 80f.dpToPx(context).toInt()
-                    MarkerType.OTHER_USER -> 48f.dpToPx(context).toInt()
+                    MarkerType.CURRENT_USER -> 52f.dpToPx(context).toInt() to 62f.dpToPx(context).toInt()
+                    MarkerType.OTHER_USER -> 52f.dpToPx(context).toInt() to 62f.dpToPx(context).toInt()
                 }
-            layoutParams = LayoutParams(size, size)
+            layoutParams = LayoutParams(w, h)
 
             clipChildren = false
             clipToPadding = false
@@ -61,6 +62,7 @@ class MapMarkerView
             this.letter = letter.take(1).uppercase()
             this.avatarColor = color
             avatarView?.setLetter(this.letter, this.avatarColor)
+            tintPin(color)
         }
 
         fun setMarkerImage(imageUrl: String) {
@@ -72,13 +74,21 @@ class MapMarkerView
                     error(R.drawable.ic_person)
                 }
             }
+            tintPin(ContextCompat.getColor(context, R.color.nimons_green))
+        }
+
+        private fun tintPin(color: Int) {
+            if (markerType != MarkerType.OTHER_USER) return
+            val bg = findViewById<View>(R.id.iv_pin_bg)
+            val drawable = bg?.background?.mutate()
+            drawable?.setColorFilter(color, PorterDuff.Mode.SRC_IN)
+            bg?.background = drawable
+
+            val triangle = findViewById<ImageView>(R.id.iv_pin_triangle)
+            triangle?.setColorFilter(color, PorterDuff.Mode.SRC_IN)
         }
 
         fun setMarkerRotation(rotation: Float) {
-            if (markerType == MarkerType.CURRENT_USER) {
-                val arrow = findViewById<ImageView>(R.id.iv_arrow)
-                arrow?.rotation = rotation
-            }
         }
 
         fun toBitmap(): Bitmap {
