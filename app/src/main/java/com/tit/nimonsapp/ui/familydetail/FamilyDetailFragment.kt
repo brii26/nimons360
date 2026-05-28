@@ -2,12 +2,14 @@ package com.tit.nimonsapp.ui.familydetail
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,12 +27,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -86,12 +90,14 @@ class FamilyDetailFragment : Fragment() {
         savedInstanceState: Bundle?,
     ): View {
         val familyId = arguments?.getInt("familyId") ?: -1
+        val inviteCode = arguments?.getString("code")
 
         return ComposeView(requireContext()).apply {
             setContent {
                 NimonsTheme {
                     familyDetailScreen(
                         familyId = familyId,
+                        inviteCode = inviteCode,
                         onBack = { findNavController().popBackStack() },
                         onLeaveSuccess = { findNavController().popBackStack() },
                         onBroadcast = { id ->
@@ -109,6 +115,7 @@ class FamilyDetailFragment : Fragment() {
 @Composable
 fun familyDetailScreen(
     familyId: Int,
+    inviteCode: String? = null,
     viewModel: FamilyDetailViewModel = viewModel(),
     onBack: () -> Unit,
     onLeaveSuccess: () -> Unit,
@@ -121,6 +128,12 @@ fun familyDetailScreen(
 
     LaunchedEffect(familyId) {
         viewModel.loadFamilyDetail(familyId)
+    }
+
+    LaunchedEffect(inviteCode, uiState.familyDetail) {
+        if (inviteCode != null && uiState.familyDetail != null && !uiState.familyDetail!!.isMember) {
+            showJoinDialog = true
+        }
     }
 
     Scaffold(
@@ -143,6 +156,20 @@ fun familyDetailScreen(
                         )
                     }
                 },
+                actions = {
+                    if (uiState.familyDetail?.isMember == true) {
+                        IconButton(onClick = {
+                            shareFamilyLink(
+                                context,
+                                familyId,
+                                uiState.familyDetail?.familyCode,
+                                uiState.familyDetail?.name ?: ""
+                            )
+                        }) {
+                            Icon(Icons.Default.Share, contentDescription = "Share")
+                        }
+                    }
+                }
             )
         },
     ) { padding ->
@@ -346,33 +373,91 @@ fun familyDetailScreen(
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onBroadcast(familyId) }
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
+                            Column {
+                                Row(
                                     modifier = Modifier
-                                        .size(36.dp)
-                                        .background(Color(0xFFE8F5E9), CircleShape),
-                                    contentAlignment = Alignment.Center,
+                                        .fillMaxWidth()
+                                        .clickable { onBroadcast(familyId) }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .background(Color(0xFFE8F5E9), CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Campaign,
+                                            contentDescription = null,
+                                            tint = Color(0xFF4CAF50),
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = "Broadcast Message",
+                                        modifier = Modifier.weight(1f),
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color.Black,
+                                    )
                                     Icon(
-                                        Icons.Default.Campaign,
+                                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF4CAF50),
-                                        modifier = Modifier.size(20.dp),
+                                        tint = Color.LightGray,
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = "Broadcast Message",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color.Black,
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 64.dp),
+                                    thickness = 0.5.dp,
+                                    color = Color.LightGray.copy(alpha = 0.5f),
                                 )
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            shareFamilyLink(
+                                                context,
+                                                familyId,
+                                                family.familyCode,
+                                                family.name
+                                            )
+                                        }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .background(Color(0xFFE3F2FD), CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Link,
+                                            contentDescription = null,
+                                            tint = Color(0xFF2196F3),
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = "Share Family Link",
+                                        modifier = Modifier.weight(1f),
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color.Black,
+                                    )
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        contentDescription = null,
+                                        tint = Color.LightGray,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -462,6 +547,7 @@ fun familyDetailScreen(
         joinFamilyDialog(
             errorMessage = uiState.meta.errorMessage,
             isLoading = uiState.isSubmittingAction,
+            initialCode = inviteCode ?: "",
             onJoin = { code ->
                 viewModel.joinFamily(
                     code,
@@ -494,10 +580,11 @@ fun familyDetailScreen(
 fun joinFamilyDialog(
     errorMessage: String?,
     isLoading: Boolean,
+    initialCode: String = "",
     onJoin: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var code by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf(initialCode) }
     val isError = errorMessage != null
 
     Dialog(onDismissRequest = onDismiss) {
@@ -848,4 +935,15 @@ private fun getRandomColor(name: String): Color {
             Color(0xFF5D4037),
         )
     return colors[name.length % colors.size]
+}
+
+private fun shareFamilyLink(context: Context, familyId: Int, familyCode: String?, familyName: String) {
+    val link = "nimons360://family/$familyId?code=${familyCode ?: ""}"
+    val text = "Join my family '$familyName' on Nimons360! Click here: $link"
+    
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(intent, "Share Family Link"))
 }
