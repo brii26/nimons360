@@ -25,13 +25,13 @@ import androidx.lifecycle.lifecycleScope
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.tit.nimonsapp.MainActivity
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.data.repository.DeviceLocation
 import com.tit.nimonsapp.data.repository.LocationRepository
 import com.tit.nimonsapp.ui.common.AvatarView
-import com.tit.nimonsapp.ui.common.UserInfoBottomSheet
 import com.tit.nimonsapp.ui.map.components.MapMarkerView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,7 +65,9 @@ class MapFragment :
     private var lastMarkedLocations: List<com.tit.nimonsapp.model.MarkedLocation> = emptyList()
     private var lastOtherUsers: Map<Int, UserOnMap> = emptyMap()
 
-    private var userInfoBottomSheet: UserInfoBottomSheet? = null
+    private lateinit var cardCustomizePin: View
+    private lateinit var cardSendMessage: MaterialButton
+    private var lastProfileImageUrl: String? = null
     private lateinit var mapSearchEditText: EditText
 
     private lateinit var cardAvatar: AvatarView
@@ -140,7 +142,9 @@ class MapFragment :
 
         val cardView = view.findViewById<View>(R.id.map_user_card)
         cardAvatar = cardView.findViewById(R.id.map_card_avatar)
-        cardView.findViewById<View>(R.id.card_avatar_container).setOnClickListener {
+        cardCustomizePin = cardView.findViewById(R.id.card_avatar_container)
+        cardSendMessage = cardView.findViewById(R.id.btn_card_send_message)
+        cardCustomizePin.setOnClickListener {
             findNavController().navigate(R.id.action_mapFragment_to_customizePinFragment)
         }
         cardName = cardView.findViewById(R.id.map_card_name)
@@ -196,6 +200,13 @@ class MapFragment :
                     .newInstance(latLng.latitude, latLng.longitude)
                     .show(childFragmentManager, MarkLocationBottomSheetFragment.TAG)
                 true
+            }
+
+            map.addOnMapClickListener {
+                if (viewModel.uiState.value.selectedUserId != null) {
+                    viewModel.selectUser(null)
+                }
+                false
             }
 
             updateOtherUsersMarkers(viewModel.getFilteredUsers())
@@ -286,7 +297,9 @@ class MapFragment :
                 }
 
             currentUserMarkerView?.setOnClickListener {
-                showMyInfoBottomSheet()
+                if (viewModel.uiState.value.selectedUserId != null) {
+                    viewModel.selectUser(null)
+                }
             }
 
             mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(position, 15.0))
@@ -318,18 +331,27 @@ class MapFragment :
                 state.meta.errorMessage?.let { message ->
                     showSnackbar(message)
                 }
-                bindUserCard(state)
-            }
-        }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.uiState.collect { state ->
-                state.selectedUserId?.let { userId ->
-                    state.otherUsers[userId]?.let { user ->
-                        showUserInfoBottomSheet(user)
+                val profileUrl = state.currentUserProfile?.profileImageUrl
+                if (profileUrl != lastProfileImageUrl) {
+                    lastProfileImageUrl = profileUrl
+                    currentUserMarkerView?.let { markerView ->
+                        if (profileUrl != null) {
+                            markerView.setMarkerImage(profileUrl)
+                        } else {
+                            val initial = state.currentUserProfile?.fullName?.take(1)?.uppercase() ?: "M"
+                            markerView.setMarkerData(initial)
+                        }
                     }
-                    viewModel.selectUser(null)
                 }
+
+                val selectedUser = state.selectedUserId?.let { state.otherUsers[it] }
+                if (selectedUser != null) {
+                    bindOtherUserCard(selectedUser)
+                } else {
+                    bindUserCard(state)
+                }
+
                 state.selectedMarkedLocationId?.let { locationId ->
                     MarkedLocationDetailBottomSheetFragment
                         .newInstance(locationId)
@@ -488,7 +510,57 @@ class MapFragment :
         }
     }
 
+    private fun bindOtherUserCard(user: UserOnMap) {
+        if (user.profileImageUrl != null) {
+            cardAvatar.setImage { imageView ->
+                imageView.load(Api.getFullUrl(user.profileImageUrl)) {
+                    crossfade(true)
+                    transformations(CircleCropTransformation())
+                    placeholder(R.drawable.ic_person)
+                    error(R.drawable.ic_person)
+                }
+            }
+        } else {
+            cardAvatar.setLetter(
+                user.fullName.take(1).uppercase().ifBlank { "?" },
+                getMarkerColor(user.userId),
+            )
+        }
+        cardName.text = if (user.fullName.length > 30) user.fullName.take(30) + "…" else user.fullName
+        cardEmail.text = if (user.email.length > 35) user.email.take(35) + "…" else user.email
+        cardBattery.text = "${user.batteryLevel}%"
+        cardCharging.visibility = if (user.isCharging) View.VISIBLE else View.GONE
+        cardLocation.text = String.format("%.3f,\n%.3f", user.latitude, user.longitude)
+        cardWifi.text = when (user.internetStatus) {
+            "wifi" -> "WiFi"
+            "mobile" -> "Mobile"
+            else -> "—"
+        }
+        cardWifiIcon.setColorFilter(
+            when (user.internetStatus) {
+                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)
+                "mobile" -> Color.parseColor("#FF9800")
+                else -> ContextCompat.getColor(requireContext(), R.color.section_label)
+            },
+        )
+        cardCustomizePin.visibility = View.GONE
+        val familyId = viewModel.getFamilyIdForUser(user.userId)
+        if (familyId != null) {
+            cardSendMessage.visibility = View.VISIBLE
+            cardSendMessage.setOnClickListener {
+                com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment
+                    .newInstance(familyId, user.userId)
+                    .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
+            }
+        } else {
+            cardSendMessage.visibility = View.GONE
+        }
+    }
+
     private fun bindUserCard(state: MapUiState) {
+        cardCustomizePin.visibility = View.VISIBLE
+        cardSendMessage.visibility = View.GONE
+
         val profile = state.currentUserProfile
         val location = state.currentLocation
 
@@ -551,53 +623,6 @@ class MapFragment :
         return ContextCompat.getColor(requireContext(), colorRes)
     }
 
-    private fun showUserInfoBottomSheet(user: UserOnMap) {
-        dismissUserInfoBottomSheet()
-
-        userInfoBottomSheet =
-            UserInfoBottomSheet(requireContext()).apply {
-                setUser(user)
-                setOnDismissListener {
-                    userInfoBottomSheet = null
-                }
-                show()
-            }
-    }
-
-    private fun showMyInfoBottomSheet() {
-        dismissUserInfoBottomSheet()
-
-        val currentUser = viewModel.uiState.value.currentLocation
-        val profile = viewModel.uiState.value.currentUserProfile
-        val myUserOnMap =
-            UserOnMap(
-                userId = profile?.id ?: 0,
-                fullName = profile?.fullName ?: "Me",
-                email = profile?.email ?: "me@std.stei.itb.ac.id",
-                latitude = currentUser.latitude,
-                longitude = currentUser.longitude,
-                rotation = currentUser.rotation,
-                batteryLevel = currentUser.batteryLevel,
-                isCharging = currentUser.isCharging,
-                internetStatus = currentUser.internetStatus,
-                lastUpdateTimestamp = System.currentTimeMillis(),
-                profileImageUrl = profile?.profileImageUrl,
-            )
-        userInfoBottomSheet =
-            UserInfoBottomSheet(requireContext()).apply {
-                setUser(myUserOnMap)
-                setOnDismissListener {
-                    userInfoBottomSheet = null
-                }
-                show()
-            }
-    }
-
-    private fun dismissUserInfoBottomSheet() {
-        userInfoBottomSheet?.dismiss()
-        userInfoBottomSheet = null
-    }
-
     private fun showSnackbar(message: String) {
         view?.let {
             Snackbar.make(it, message, Snackbar.LENGTH_LONG).show()
@@ -643,7 +668,6 @@ class MapFragment :
     override fun onDestroyView() {
         super.onDestroyView()
         locationRepository.stopLocationUpdates()
-        dismissUserInfoBottomSheet()
 
         locationCollectionJob?.cancel()
         locationCollectionJob = null

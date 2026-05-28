@@ -70,16 +70,24 @@ class MapViewModel(
             errorMessageFallback = "Failed to load families",
             loader = { token -> familyRepository.getMyFamilies(token) },
             onSuccess = { families ->
-                val memberIds =
-                    families
-                        .flatMap { family ->
-                            family.members.mapNotNull { it.id }
-                        }.toSet()
+                val memberIds = families.flatMap { family ->
+                    family.members.mapNotNull { it.id }
+                }.toSet()
+                val idToFamily = mutableMapOf<Int, Int>()
+                families.forEach { family ->
+                    family.members.forEach { member ->
+                        if (member.id != null && member.id !in idToFamily) {
+                            idToFamily[member.id] = family.id
+                        }
+                    }
+                }
                 Log.d("NIMONS_WS", "family whitelist=$memberIds")
-                copy(myFamilyMemberIds = memberIds)
+                copy(myFamilyMemberIds = memberIds, userIdToFamilyId = idToFamily)
             },
         )
     }
+
+    fun getFamilyIdForUser(userId: Int): Int? = uiState.value.userIdToFamilyId[userId]
 
     fun updateCurrentLocation(
         latitude: Double,
@@ -121,6 +129,7 @@ class MapViewModel(
                 put("batteryLevel", location.batteryLevel)
                 put("isCharging", location.isCharging)
                 put("internetStatus", if (location.internetStatus == "wifi") "wifi" else "mobile")
+                put("profileImageUrl", state.currentUserProfile?.profileImageUrl ?: "")
                 put("metadata", JSONObject())
             }
         Log.d("NIMONS_WS", "sending presence: $payload")
@@ -226,6 +235,8 @@ class MapViewModel(
             )
         }
     }
+
+    fun getCachedEmail(): String? = sessionRepository.getUserEmail()
 
     fun updateSearchQuery(query: String) {
         updateState { copy(searchQuery = query) }

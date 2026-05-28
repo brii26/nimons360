@@ -275,6 +275,19 @@
 
 		</LinearLayout>
 
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/btn_card_send_message"
+			style="@style/Button.Filled"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:paddingTop="10dp"
+			android:paddingBottom="10dp"
+			android:text="Send Message"
+			android:visibility="gone"
+			app:backgroundTint="@color/nimons_green"
+			android:textColor="@color/white" />
+
 	</LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

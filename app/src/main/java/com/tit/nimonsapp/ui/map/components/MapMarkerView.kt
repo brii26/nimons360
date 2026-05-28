@@ -68,6 +68,8 @@ class MapMarkerView
                 imageView.load(Api.getFullUrl(imageUrl)) {
                     crossfade(true)
                     transformations(CircleCropTransformation())
+                    placeholder(R.drawable.ic_person)
+                    error(R.drawable.ic_person)
                 }
             }
         }

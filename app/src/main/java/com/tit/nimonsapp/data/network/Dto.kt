@@ -22,9 +22,10 @@ data class FamilyMemberDto(
 
 @Serializable
 data class MaskedFamilyMemberDto(
+    val id: Int? = null,
     val fullName: String,
     val email: String,
-	val profileImageUrl: String? = null
+    val profileImageUrl: String? = null,
 )
 
 @Serializable

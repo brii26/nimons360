@@ -16,6 +16,7 @@ data class MapUiState(
     val searchQuery: String = "",
     val currentUserProfile: GetMeResponseDto? = null,
     val myFamilyMemberIds: Set<Int> = emptySet(),
+    val userIdToFamilyId: Map<Int, Int> = emptyMap(),
     val markedLocations: List<MarkedLocation> = emptyList(),
     val selectedMarkedLocationId: Long? = null,
 ) : RefreshableStatefulUi

@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import coil.load
 import coil.transform.CircleCropTransformation
+import com.google.android.material.button.MaterialButton
 import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.tit.nimonsapp.R
@@ -25,6 +26,7 @@ class UserInfoBottomSheet(
     private val tvLocationValue: TextView
     private val tvWifiValue: TextView
     private val ivWifiIcon: ImageView
+    private val btnSendMessage: MaterialButton
 
     init {
         val view = LayoutInflater.from(context).inflate(R.layout.view_user_info_bottom_sheet, null)
@@ -38,8 +40,18 @@ class UserInfoBottomSheet(
         tvLocationValue = view.findViewById(R.id.tvLocationValue)
         tvWifiValue = view.findViewById(R.id.tvWifiValue)
         ivWifiIcon = view.findViewById(R.id.ivWifiIcon)
+        btnSendMessage = view.findViewById(R.id.btn_send_message)
 
         setOnDismissListener { }
+    }
+
+    fun setSendMessageListener(listener: (() -> Unit)?) {
+        if (listener != null) {
+            btnSendMessage.visibility = View.VISIBLE
+            btnSendMessage.setOnClickListener { listener() }
+        } else {
+            btnSendMessage.visibility = View.GONE
+        }
     }
 
     fun setUser(user: UserOnMap) {

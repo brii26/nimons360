@@ -93,7 +93,8 @@ class LoginViewModel(
                 authRepository.login(email, password)
             }.onSuccess { response ->
                 sessionRepository.saveToken(response.token)
-                attemptCount = 0 // Reset counter on success
+                sessionRepository.saveUserEmail(email)
+                attemptCount = 0
                 subscribeNotification(response.token)
                 updateState {
                     copy(
