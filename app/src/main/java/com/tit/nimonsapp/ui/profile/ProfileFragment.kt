@@ -173,7 +173,7 @@ class ProfileFragment : Fragment() {
             tempImageUri =
                 FileProvider.getUriForFile(
                     requireContext(),
-                    "com.tit.nimonsapp.fileprovider",
+                    "${requireContext().packageName}.fileprovider",
                     tempFile,
                 )
             takePictureLauncher.launch(tempImageUri!!)
