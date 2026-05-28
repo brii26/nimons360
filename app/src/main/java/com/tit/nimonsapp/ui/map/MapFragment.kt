@@ -479,30 +479,41 @@ class MapFragment :
             }
         }
 
+        val selectedPinId = requireContext()
+            .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
+            ?: CustomizePinViewModel.DEFAULT_PIN_ID
+
         locations.forEach { location ->
             val id = location.id ?: return@forEach
             if (id !in markedLocationMarkers) {
                 val density = resources.displayMetrics.density
-                val markerView = LayoutInflater.from(requireContext())
-                    .inflate(R.layout.view_map_marker_marked_location, null).apply {
-                        layoutParams = ViewGroup.LayoutParams(
-                            (28 * density).toInt(),
-                            (36 * density).toInt(),
-                        )
-                    }
-
-                val iv = markerView.findViewById<ImageView>(R.id.iv_pin)
-                val selectedPinId = requireContext()
-                    .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
-                    .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
-                    ?: CustomizePinViewModel.DEFAULT_PIN_ID
-                when {
-                    selectedPinId == "avatar" -> iv.setImageResource(R.drawable.ic_avatar_map_pin)
-                    cachedPinUrl != null -> iv.load(cachedPinUrl) {
-                        placeholder(R.drawable.ic_marked_location_pin)
-                        error(R.drawable.ic_marked_location_pin)
-                    }
-                    else -> iv.setImageResource(R.drawable.ic_marked_location_pin)
+                val markerView: View = if (selectedPinId == "avatar") {
+                    LayoutInflater.from(requireContext())
+                        .inflate(R.layout.view_map_marker_avatar_pin, null).also { v ->
+                            v.isClickable = true
+                            v.isFocusable = true
+                            v.findViewById<AvatarView>(R.id.marker_avatar)
+                                .setIcon(R.drawable.ic_pine_tree, ContextCompat.getColor(requireContext(), R.color.nimons_green))
+                        }
+                } else {
+                    LayoutInflater.from(requireContext())
+                        .inflate(R.layout.view_map_marker_marked_location, null).apply {
+                            layoutParams = ViewGroup.LayoutParams(
+                                (28 * density).toInt(),
+                                (36 * density).toInt(),
+                            )
+                        }.also { v ->
+                            val iv = v.findViewById<ImageView>(R.id.iv_pin)
+                            if (cachedPinUrl != null) {
+                                iv.load(cachedPinUrl) {
+                                    placeholder(R.drawable.ic_marked_location_pin)
+                                    error(R.drawable.ic_marked_location_pin)
+                                }
+                            } else {
+                                iv.setImageResource(R.drawable.ic_marked_location_pin)
+                            }
+                        }
                 }
 
                 val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
