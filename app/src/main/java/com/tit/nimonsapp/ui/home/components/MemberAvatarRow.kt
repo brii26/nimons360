@@ -3,7 +3,6 @@ package com.tit.nimonsapp.ui.home.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,8 +15,8 @@ fun memberAvatarRow(
     labels: List<String>,
     maxVisible: Int = 4,
 ) {
-    val overflowBg = MaterialTheme.colorScheme.surfaceVariant
-    val overflowText = MaterialTheme.colorScheme.onSurfaceVariant
+    val overflowBg = Color(0xFFE8F5E9)
+    val overflowText = Color(0xFF4CAF50)
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         val visible = labels.take(maxVisible)
@@ -32,7 +31,7 @@ fun memberAvatarRow(
         val remaining = labels.size - visible.size
         if (remaining > 0) {
             smallAvatar(
-                label = "+$remaining",
+                label = "+${minOf(remaining, 99)}",
                 color = overflowBg,
                 overlapIndex = visible.size,
                 textColor = overflowText,
