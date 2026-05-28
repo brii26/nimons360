@@ -42,6 +42,7 @@ fun homeScreen(
     state: HomeUiState,
     onRefresh: () -> Unit,
     onGoToProfile: () -> Unit,
+    onSendNotification: () -> Unit,
     onGoToCreateFamily: () -> Unit,
     onGoToFamilyDetail: (Int) -> Unit,
     onJoinFamily: (Int) -> Unit,
@@ -61,6 +62,7 @@ fun homeScreen(
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         homeHeader(
             onGoToProfile = onGoToProfile,
+            onSendNotification = onSendNotification,
             profileInitial = state.me?.fullName?.firstProfileInitial() ?: "?",
             profileImageUrl = state.me?.profileImageUrl,
         )

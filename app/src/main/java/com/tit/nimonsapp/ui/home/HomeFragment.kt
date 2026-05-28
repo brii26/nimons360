@@ -33,6 +33,10 @@ class HomeFragment : Fragment() {
                     onGoToProfile = {
                         findNavController().navigate(R.id.action_homeFragment_to_profileFragment)
                     },
+                    onSendNotification = {
+                        com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment()
+                            .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
+                    },
                     onGoToCreateFamily = {
                         findNavController().navigate(R.id.action_homeFragment_to_createFamilyFragment)
                     },
