@@ -3,6 +3,7 @@ package com.tit.nimonsapp.ui.map
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.tit.nimonsapp.data.network.SendGreetingNotificationRequestDto
 import com.tit.nimonsapp.data.network.WebSocketMessageType
 import com.tit.nimonsapp.data.network.WebSocketRepository
 import com.tit.nimonsapp.data.repository.AuthRepository
@@ -282,6 +283,25 @@ class MapViewModel(
     fun consumeMarkedLocationSelection() {
         updateState { copy(selectedMarkedLocationId = null) }
     }
+
+    fun sendQuickGreeting(familyId: Int, targetUserId: Int, message: String) {
+        executeAuthenticatedAction(
+            errorMessageFallback = "Failed to send",
+            action = { token ->
+                com.tit.nimonsapp.data.network.Api.notification.sendGreetingNotification(
+                    authorization = "Bearer $token",
+                    request = SendGreetingNotificationRequestDto(
+                        familyId = familyId,
+                        targetUserId = targetUserId,
+                        message = message,
+                    ),
+                )
+            },
+            onSuccess = { copy(quickGreetingSent = true) },
+        )
+    }
+
+    fun consumeQuickGreetingSent() = updateState { copy(quickGreetingSent = false) }
 
     override fun refresh() {
         loadCurrentUserProfile()

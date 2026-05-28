@@ -275,12 +275,89 @@
 
 		</LinearLayout>
 
+		<HorizontalScrollView
+			android:id="@+id/quick_greetings_row"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:layout_gravity="end"
+			android:scrollbars="none"
+			android:visibility="gone">
+
+			<LinearLayout
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_pick_me_up"
+					style="@style/Widget.Material3.Chip.Suggestion"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="6dp"
+					android:text="Pick me up"
+					app:chipBackgroundColor="@color/white"
+					app:chipStrokeColor="@color/black"
+					app:chipStrokeWidth="1dp"
+					android:textColor="@color/black" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_where"
+					style="@style/Widget.Material3.Chip.Suggestion"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="6dp"
+					android:text="Where?"
+					app:chipBackgroundColor="@color/white"
+					app:chipStrokeColor="@color/black"
+					app:chipStrokeWidth="1dp"
+					android:textColor="@color/black" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_otw"
+					style="@style/Widget.Material3.Chip.Suggestion"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="6dp"
+					android:text="Otw"
+					app:chipBackgroundColor="@color/white"
+					app:chipStrokeColor="@color/black"
+					app:chipStrokeWidth="1dp"
+					android:textColor="@color/black" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_morning"
+					style="@style/Widget.Material3.Chip.Suggestion"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="6dp"
+					android:text="Morning"
+					app:chipBackgroundColor="@color/white"
+					app:chipStrokeColor="@color/black"
+					app:chipStrokeWidth="1dp"
+					android:textColor="@color/black" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_help"
+					style="@style/Widget.Material3.Chip.Suggestion"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="HELP!!!"
+					app:chipBackgroundColor="@color/white"
+					app:chipStrokeColor="@color/black"
+					app:chipStrokeWidth="1dp"
+					android:textColor="@color/black" />
+
+			</LinearLayout>
+
+		</HorizontalScrollView>
+
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/btn_card_send_message"
 			style="@style/Button.Filled"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginTop="12dp"
+			android:layout_marginTop="8dp"
 			android:paddingTop="10dp"
 			android:paddingBottom="10dp"
 			android:text="Send Message"
