@@ -106,10 +106,7 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
         if (pin.isAvatar) {
             ivPin.visibility = View.GONE
             avAvatar.visibility = View.VISIBLE
-            avAvatar.setLetter(
-                avatarState.name.ifBlank { "?" },
-                requireContext().getColor(R.color.nimons_green),
-            )
+            avAvatar.setIcon(R.drawable.ic_pine_tree, requireContext().getColor(R.color.nimons_green))
         } else {
             ivPin.visibility = View.VISIBLE
             avAvatar.visibility = View.GONE

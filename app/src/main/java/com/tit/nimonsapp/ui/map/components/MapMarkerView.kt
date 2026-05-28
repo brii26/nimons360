@@ -21,6 +21,8 @@ class MapMarkerView
         private val markerType: MarkerType = MarkerType.OTHER_USER,
     ) : FrameLayout(context) {
         private val avatarView: AvatarView?
+        private val bgCircleView: View?
+        private val pinImageView: ImageView?
         private var letter = ""
         private var avatarColor = 0
 
@@ -39,6 +41,8 @@ class MapMarkerView
             LayoutInflater.from(context).inflate(layoutId, this, true)
 
             avatarView = findViewById(R.id.marker_avatar)
+            bgCircleView = if (markerType == MarkerType.CURRENT_USER) findViewById(R.id.v_marker_bg) else null
+            pinImageView = if (markerType == MarkerType.CURRENT_USER) findViewById(R.id.iv_pin_image) else null
 
             val size =
                 when (markerType) {
@@ -60,10 +64,12 @@ class MapMarkerView
         ) {
             this.letter = letter.take(1).uppercase()
             this.avatarColor = color
+            showAvatarMode()
             avatarView?.setLetter(this.letter, this.avatarColor)
         }
 
         fun setMarkerImage(imageUrl: String) {
+            showAvatarMode()
             avatarView?.setImage { imageView ->
                 imageView.load(Api.getFullUrl(imageUrl)) {
                     crossfade(true)
@@ -72,6 +78,31 @@ class MapMarkerView
                     error(R.drawable.ic_person)
                 }
             }
+        }
+
+        fun setMarkerPineTree() {
+            showAvatarMode()
+            avatarView?.setIcon(
+                R.drawable.ic_pine_tree,
+                ContextCompat.getColor(context, R.color.nimons_green),
+            )
+        }
+
+        fun setMarkerPinImage(url: String) {
+            bgCircleView?.visibility = View.GONE
+            avatarView?.visibility = View.GONE
+            pinImageView?.visibility = View.VISIBLE
+            pinImageView?.load(url) {
+                crossfade(true)
+                placeholder(R.drawable.ic_marked_location_pin)
+                error(R.drawable.ic_marked_location_pin)
+            }
+        }
+
+        private fun showAvatarMode() {
+            bgCircleView?.visibility = View.VISIBLE
+            avatarView?.visibility = View.VISIBLE
+            pinImageView?.visibility = View.GONE
         }
 
         fun setMarkerRotation(rotation: Float) {

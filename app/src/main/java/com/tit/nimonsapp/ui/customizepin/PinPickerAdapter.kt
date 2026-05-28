@@ -61,8 +61,8 @@ class PinPickerAdapter(
                 holder.ivPin.visibility = View.GONE
                 holder.avAvatar.visibility = View.VISIBLE
                 holder.ivDownload.visibility = View.GONE
-                holder.avAvatar.setLetter(
-                    avatarState.name.ifBlank { "?" },
+                holder.avAvatar.setIcon(
+                    R.drawable.ic_pine_tree,
                     ContextCompat.getColor(ctx, R.color.nimons_green),
                 )
             }

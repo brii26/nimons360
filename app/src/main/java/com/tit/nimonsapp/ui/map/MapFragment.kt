@@ -2,6 +2,7 @@ package com.tit.nimonsapp.ui.map
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
@@ -32,6 +33,7 @@ import com.tit.nimonsapp.R
 import com.tit.nimonsapp.data.repository.DeviceLocation
 import com.tit.nimonsapp.data.repository.LocationRepository
 import com.tit.nimonsapp.ui.common.AvatarView
+import com.tit.nimonsapp.ui.customizepin.CustomizePinViewModel
 import com.tit.nimonsapp.ui.map.components.MapMarkerView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -67,7 +69,6 @@ class MapFragment :
 
     private lateinit var cardCustomizePin: View
     private lateinit var cardSendMessage: MaterialButton
-    private var lastProfileImageUrl: String? = null
     private lateinit var mapSearchEditText: EditText
 
     private lateinit var cardAvatar: AvatarView
@@ -277,17 +278,11 @@ class MapFragment :
         if (!isMapStyleReady) return
 
         val position = LatLng(location.latitude, location.longitude)
-        val profile = viewModel.uiState.value.currentUserProfile
-        val initial = profile?.fullName?.take(1)?.uppercase() ?: "M"
 
         if (currentUserMarker == null) {
             currentUserMarkerView =
                 MapMarkerView(requireContext(), MapMarkerView.MarkerType.CURRENT_USER).apply {
-                    if (profile?.profileImageUrl != null) {
-                        setMarkerImage(profile.profileImageUrl)
-                    } else {
-                        setMarkerData(initial)
-                    }
+                    applyCurrentUserPinToMarker(this)
                     setMarkerRotation(location.rotation.toFloat())
                 }
 
@@ -306,11 +301,20 @@ class MapFragment :
         } else {
             currentUserMarker?.setLatLng(position)
             currentUserMarkerView?.setMarkerRotation(location.rotation.toFloat())
-            if (profile?.profileImageUrl != null) {
-                currentUserMarkerView?.setMarkerImage(profile.profileImageUrl)
-            } else {
-                currentUserMarkerView?.setMarkerData(initial)
-            }
+        }
+    }
+
+    private fun applyCurrentUserPinToMarker(markerView: MapMarkerView) {
+        val pinId = requireContext()
+            .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
+            ?: CustomizePinViewModel.DEFAULT_PIN_ID
+        val pin = CustomizePinViewModel.PIN_OPTIONS.find { it.id == pinId }
+        val url = pin?.url
+        if (url != null) {
+            markerView.setMarkerPinImage(url)
+        } else {
+            markerView.setMarkerPineTree()
         }
     }
 
@@ -330,19 +334,6 @@ class MapFragment :
                 }
                 state.meta.errorMessage?.let { message ->
                     showSnackbar(message)
-                }
-
-                val profileUrl = state.currentUserProfile?.profileImageUrl
-                if (profileUrl != lastProfileImageUrl) {
-                    lastProfileImageUrl = profileUrl
-                    currentUserMarkerView?.let { markerView ->
-                        if (profileUrl != null) {
-                            markerView.setMarkerImage(profileUrl)
-                        } else {
-                            val initial = state.currentUserProfile?.fullName?.take(1)?.uppercase() ?: "M"
-                            markerView.setMarkerData(initial)
-                        }
-                    }
                 }
 
                 val selectedUser = state.selectedUserId?.let { state.otherUsers[it] }
@@ -637,12 +628,12 @@ class MapFragment :
     override fun onResume() {
         super.onResume()
         mapView.onResume()
-        val newPinUrl = com.tit.nimonsapp.ui.customizepin.CustomizePinViewModel
-            .selectedPinUrl(requireContext())
+        val newPinUrl = CustomizePinViewModel.selectedPinUrl(requireContext())
         if (newPinUrl != cachedPinUrl) {
             cachedPinUrl = newPinUrl
             lastMarkedLocations = emptyList()
         }
+        currentUserMarkerView?.let { applyCurrentUserPinToMarker(it) }
     }
 
     override fun onPause() {

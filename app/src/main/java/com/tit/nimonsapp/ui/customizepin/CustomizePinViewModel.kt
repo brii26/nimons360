@@ -32,6 +32,9 @@ class CustomizePinViewModel(app: Application) : AndroidViewModel(app) {
     val avatar: StateFlow<UserAvatarState> = _avatar.asStateFlow()
 
     init {
+        if (_selectedPinId.value == "redpin") {
+            selectPin(DEFAULT_PIN_ID)
+        }
         viewModelScope.launch(Dispatchers.IO) {
             val token = session.getToken() ?: return@launch
             runCatching { authRepo.getMe(token) }.onSuccess { dto ->
@@ -49,17 +52,16 @@ class CustomizePinViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun getSelectedPin(): PinOption =
-        PIN_OPTIONS.find { it.id == _selectedPinId.value } ?: PIN_OPTIONS[1]
+        PIN_OPTIONS.find { it.id == _selectedPinId.value } ?: PIN_OPTIONS[0]
 
     companion object {
         const val PREFS_NAME = "pin_prefs"
         const val KEY_SELECTED_PIN = "selected_pin_id"
-        const val DEFAULT_PIN_ID = "redpin"
+        const val DEFAULT_PIN_ID = "avatar"
         private const val BASE_URL = "https://mad.labpro.hmif.dev/assets/pin"
 
         val PIN_OPTIONS = listOf(
             PinOption("avatar", "Avatar",  null, isAvatar = true),
-            PinOption("redpin", "Red Pin", "$BASE_URL/redpin.png"),
             PinOption("lizard", "Lizard",  "$BASE_URL/lizard.png"),
             PinOption("moon",   "Moon",    "$BASE_URL/moon.png"),
             PinOption("smile",  "Smile",   "$BASE_URL/smile.png"),

@@ -6,6 +6,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.tit.nimonsapp.R
 
@@ -54,8 +55,20 @@ class AvatarView
         fun setImage(loader: (ImageView) -> Unit) {
             tvLetter.visibility = GONE
             ivImage.visibility = VISIBLE
+            ivImage.scaleType = ImageView.ScaleType.CENTER_CROP
             loader(ivImage)
             applyBackground(android.graphics.Color.TRANSPARENT)
+        }
+
+        fun setIcon(
+            @DrawableRes iconRes: Int,
+            bgColor: Int,
+        ) {
+            tvLetter.visibility = GONE
+            ivImage.visibility = VISIBLE
+            ivImage.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            ivImage.setImageResource(iconRes)
+            applyBackground(bgColor)
         }
 
         private fun applyBackground(bgColor: Int) {
