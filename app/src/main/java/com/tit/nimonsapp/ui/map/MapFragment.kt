@@ -63,6 +63,7 @@ class MapFragment :
 
     private var cachedPinUrl: String? = null
     private var lastMarkedLocations: List<com.tit.nimonsapp.model.MarkedLocation> = emptyList()
+    private var lastOtherUsers: Map<Int, UserOnMap> = emptyMap()
 
     private var userInfoBottomSheet: UserInfoBottomSheet? = null
     private lateinit var mapSearchEditText: EditText
@@ -304,7 +305,11 @@ class MapFragment :
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.uiState.collect { state ->
                 if (isMapStyleReady) {
-                    updateOtherUsersMarkers(viewModel.getFilteredUsers())
+                    val filteredUsers = viewModel.getFilteredUsers()
+                    if (filteredUsers !== lastOtherUsers) {
+                        lastOtherUsers = filteredUsers
+                        updateOtherUsersMarkers(filteredUsers)
+                    }
                     if (state.markedLocations !== lastMarkedLocations) {
                         lastMarkedLocations = state.markedLocations
                         updateMarkedLocationMarkers(state.markedLocations)
