@@ -241,6 +241,8 @@ class WebSocketManager(
     }
 
     fun getOnlineUserIds(): List<Int> = onlineUsers.keys.toList()
+
+    fun getCachedUsers(): Map<Int, MemberPresencePayload> = HashMap(onlineUsers)
 }
 
 enum class WebSocketMessageType {

@@ -85,7 +85,26 @@ class MapViewModel(
                     }
                 }
                 Log.d("NIMONS_WS", "family whitelist=$memberIds")
-                copy(myFamilyMemberIds = memberIds, userIdToFamilyId = idToFamily)
+                val cached = webSocketRepository.getCachedUsers()
+                val seeded = cached.entries
+                    .filter { (uid, p) -> uid in memberIds && p.latitude != 0.0 && p.longitude != 0.0 }
+                    .associate { (uid, p) ->
+                        uid to UserOnMap(
+                            userId = uid,
+                            fullName = p.fullName,
+                            email = p.email,
+                            latitude = p.latitude,
+                            longitude = p.longitude,
+                            rotation = p.rotation,
+                            batteryLevel = p.batteryLevel,
+                            isCharging = p.isCharging,
+                            internetStatus = p.internetStatus,
+                            lastUpdateTimestamp = System.currentTimeMillis(),
+                            profileImageUrl = null,
+                        )
+                    }
+                Log.d("NIMONS_WS", "seeded ${seeded.size} users from cache")
+                copy(myFamilyMemberIds = memberIds, userIdToFamilyId = idToFamily, otherUsers = seeded)
             },
         )
     }

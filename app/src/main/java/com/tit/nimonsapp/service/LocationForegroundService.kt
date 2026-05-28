@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -22,6 +23,7 @@ class LocationForegroundService : Service() {
 
     private lateinit var sessionRepository: SessionRepository
     private lateinit var locationRepository: LocationRepository
+    private var isRunning = false
 
     companion object {
         private const val NOTIFICATION_ID = 1001
@@ -43,33 +45,31 @@ class LocationForegroundService : Service() {
     ): Int {
         startForeground(NOTIFICATION_ID, buildNotification())
 
+        if (isRunning) return START_STICKY
+
         val token = sessionRepository.getToken()
         if (token == null) {
             stopSelf()
             return START_NOT_STICKY
         }
 
+        isRunning = true
         locationRepository.startLocationUpdates()
 
         serviceScope.launch {
             locationRepository.currentLocation.collect { location ->
                 if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
-                    val payload =
-                        JSONObject().apply {
-                            put("name", sessionRepository.getCachedFullName() ?: "")
-                            put("latitude", location.latitude)
-                            put("longitude", location.longitude)
-                            put("rotation", location.rotation)
-                            put("batteryLevel", location.batteryLevel)
-                            put("isCharging", location.isCharging)
-                            put(
-                                "internetStatus",
-                                if (location.internetStatus == "wifi") "wifi" else "mobile",
-                            )
-                            put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
-                            put("metadata", JSONObject())
-                        }
-                    MainActivity.webSocketRepository.sendLocationUpdate(payload)
+                    sendPresence(location)
+                }
+            }
+        }
+
+        serviceScope.launch {
+            while (true) {
+                delay(1000)
+                val location = locationRepository.currentLocation.value
+                if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
+                    sendPresence(location)
                 }
             }
         }
@@ -79,8 +79,24 @@ class LocationForegroundService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        isRunning = false
         locationRepository.stopLocationUpdates()
         serviceScope.cancel()
+    }
+
+    private fun sendPresence(location: com.tit.nimonsapp.data.repository.DeviceLocation) {
+        val payload = JSONObject().apply {
+            put("name", sessionRepository.getCachedFullName() ?: "")
+            put("latitude", location.latitude)
+            put("longitude", location.longitude)
+            put("rotation", location.rotation)
+            put("batteryLevel", location.batteryLevel)
+            put("isCharging", location.isCharging)
+            put("internetStatus", if (location.internetStatus == "wifi") "wifi" else "mobile")
+            put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
+            put("metadata", JSONObject())
+        }
+        MainActivity.webSocketRepository.sendLocationUpdate(payload)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

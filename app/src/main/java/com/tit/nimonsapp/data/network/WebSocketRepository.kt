@@ -68,4 +68,6 @@ class WebSocketRepository(
     }
 
     fun getOnlineUserIds(): List<Int> = manager.getOnlineUserIds()
+
+    fun getCachedUsers(): Map<Int, MemberPresencePayload> = manager.getCachedUsers()
 }
