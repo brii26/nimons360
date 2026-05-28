@@ -25,10 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -74,6 +76,7 @@ import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.network.MaskedFamilyMemberDto
 import com.tit.nimonsapp.ui.common.iconImage
+import com.tit.nimonsapp.ui.notification.BroadcastMessageBottomSheetFragment
 import com.tit.nimonsapp.ui.theme.NimonsTheme
 
 class FamilyDetailFragment : Fragment() {
@@ -91,6 +94,10 @@ class FamilyDetailFragment : Fragment() {
                         familyId = familyId,
                         onBack = { findNavController().popBackStack() },
                         onLeaveSuccess = { findNavController().popBackStack() },
+                        onBroadcast = { id ->
+                            BroadcastMessageBottomSheetFragment.newInstance(id)
+                                .show(childFragmentManager, BroadcastMessageBottomSheetFragment.TAG)
+                        },
                     )
                 }
             }
@@ -105,6 +112,7 @@ fun familyDetailScreen(
     viewModel: FamilyDetailViewModel = viewModel(),
     onBack: () -> Unit,
     onLeaveSuccess: () -> Unit,
+    onBroadcast: (familyId: Int) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -315,6 +323,56 @@ fun familyDetailScreen(
                                         color = Color.LightGray.copy(alpha = 0.5f),
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+
+                if (isMember) {
+                    item {
+                        Text(
+                            text = "ACTIONS",
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Gray,
+                        )
+                    }
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onBroadcast(familyId) }
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .background(Color(0xFFE8F5E9), CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        Icons.Default.Campaign,
+                                        contentDescription = null,
+                                        tint = Color(0xFF4CAF50),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = "Broadcast Message",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color.Black,
+                                )
                             }
                         }
                     }
