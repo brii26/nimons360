@@ -275,12 +275,32 @@
 
 		</LinearLayout>
 
+		<TextView
+			android:id="@+id/btn_quick_greeting"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:paddingStart="12dp"
+			android:paddingEnd="12dp"
+			android:paddingTop="10dp"
+			android:paddingBottom="10dp"
+			android:background="@drawable/bg_chip_green"
+			android:gravity="center"
+			android:text="Send Good Morning"
+			android:textSize="13sp"
+			android:textStyle="bold"
+			android:textColor="@color/nimons_on_green_container"
+			android:clickable="true"
+			android:focusable="true"
+			android:foreground="?attr/selectableItemBackground"
+			android:visibility="gone" />
+
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/btn_card_send_message"
 			style="@style/Button.Filled"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginTop="12dp"
+			android:layout_marginTop="8dp"
 			android:paddingTop="10dp"
 			android:paddingBottom="10dp"
 			android:text="Send Message"

@@ -21,8 +21,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.data.network.Api
@@ -69,7 +71,10 @@ class MapFragment :
 
     private lateinit var cardCustomizePin: View
     private lateinit var cardSendMessage: MaterialButton
+    private lateinit var btnQuickGreeting: TextView
     private var lastProfileImageUrl: String? = null
+    private var quickGreetingFamilyId: Int? = null
+    private var quickGreetingTargetUserId: Int? = null
     private lateinit var mapSearchEditText: EditText
 
     private lateinit var cardAvatar: AvatarView
@@ -156,6 +161,31 @@ class MapFragment :
         cardLocation = cardView.findViewById(R.id.map_card_location)
         cardWifi = cardView.findViewById(R.id.map_card_wifi)
         cardWifiIcon = cardView.findViewById(R.id.map_card_wifi_icon)
+        btnQuickGreeting = cardView.findViewById(R.id.btn_quick_greeting)
+
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val greetingMessage = when {
+            hour in 5..11 -> "Good Morning"
+            hour in 12..17 -> "Good Afternoon"
+            else -> "Good Night"
+        }
+        btnQuickGreeting.text = "Send $greetingMessage"
+        btnQuickGreeting.setOnClickListener {
+            val fid = quickGreetingFamilyId ?: return@setOnClickListener
+            val uid = quickGreetingTargetUserId ?: return@setOnClickListener
+            viewModel.sendQuickGreeting(fid, uid, greetingMessage)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    if (state.quickGreetingSent) {
+                        viewModel.consumeQuickGreetingSent()
+                        android.widget.Toast.makeText(requireContext(), "Sent!", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
 
         observeViewModel()
         setupSearchBar()
@@ -571,6 +601,9 @@ class MapFragment :
         cardCustomizePin.visibility = View.GONE
         val familyId = viewModel.getFamilyIdForUser(user.userId)
         if (familyId != null) {
+            quickGreetingFamilyId = familyId
+            quickGreetingTargetUserId = user.userId
+            btnQuickGreeting.visibility = View.VISIBLE
             cardSendMessage.visibility = View.VISIBLE
             cardSendMessage.setOnClickListener {
                 com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment
@@ -578,6 +611,7 @@ class MapFragment :
                     .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
             }
         } else {
+            btnQuickGreeting.visibility = View.GONE
             cardSendMessage.visibility = View.GONE
         }
     }
@@ -585,6 +619,9 @@ class MapFragment :
     private fun bindUserCard(state: MapUiState) {
         cardCustomizePin.visibility = View.VISIBLE
         cardSendMessage.visibility = View.GONE
+        btnQuickGreeting.visibility = View.GONE
+        quickGreetingFamilyId = null
+        quickGreetingTargetUserId = null
 
         val profile = state.currentUserProfile
         val location = state.currentLocation

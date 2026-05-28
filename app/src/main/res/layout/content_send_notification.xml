@@ -20,6 +20,7 @@
         android:textColor="@color/black"
         android:layout_marginBottom="12dp" />
 
+
     <com.tit.nimonsapp.ui.common.InputFieldView
         android:id="@+id/if_message"
         android:layout_width="match_parent"
