@@ -27,6 +27,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         sessionRepository.saveFcmToken(token)
+        if (!sessionRepository.isNotificationsEnabled()) return
         val authToken = sessionRepository.getBearerToken() ?: return
         CoroutineScope(Dispatchers.IO).launch {
             runCatching {
