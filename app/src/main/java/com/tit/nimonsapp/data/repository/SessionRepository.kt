@@ -45,7 +45,6 @@ class SessionRepository(
     val locationSharingFlow: Flow<Boolean> = _locationSharingFlow.asStateFlow()
 
     init {
-        // Initialize the flow with current values
         _tokenFlow.value = getToken()
         _locationSharingFlow.value = isLocationSharingEnabled()
     }

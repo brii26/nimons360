@@ -10,4 +10,5 @@ data class ProfileUiState(
     val profile: GetMeResponseDto? = null,
     val isLoggedOut: Boolean = false,
     val isLocationSharingEnabled: Boolean = true,
+    val isNotificationsEnabled: Boolean = true,
 ) : RefreshableStatefulUi
