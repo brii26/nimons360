@@ -87,6 +87,11 @@
 		<argument android:name="familyId" app:argType="integer"
 			android:defaultValue="-1" />
 
+		<argument android:name="code" app:argType="string"
+			app:nullable="true" android:defaultValue="@null" />
+
+		<deepLink app:uri="nimons360://family/{familyId}?code={code}" />
+
 		<action
 			android:id="@+id/action_familyDetailFragment_to_familiesFragment"
 			app:destination="@id/familiesFragment" />

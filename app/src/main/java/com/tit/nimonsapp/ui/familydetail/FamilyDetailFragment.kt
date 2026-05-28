@@ -125,14 +125,18 @@ fun familyDetailScreen(
     val context = LocalContext.current
     var showJoinDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
+    var hasProcessedInvite by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(familyId) {
         viewModel.loadFamilyDetail(familyId)
     }
 
     LaunchedEffect(inviteCode, uiState.familyDetail) {
-        if (inviteCode != null && uiState.familyDetail != null && !uiState.familyDetail!!.isMember) {
-            showJoinDialog = true
+        if (!hasProcessedInvite && inviteCode != null && uiState.familyDetail != null) {
+            if (!uiState.familyDetail!!.isMember) {
+                showJoinDialog = true
+            }
+            hasProcessedInvite = true
         }
     }
 
@@ -939,8 +943,8 @@ private fun getRandomColor(name: String): Color {
 
 private fun shareFamilyLink(context: Context, familyId: Int, familyCode: String?, familyName: String) {
     val link = "nimons360://family/$familyId?code=${familyCode ?: ""}"
-    val text = "Join my family '$familyName' on Nimons360! Click here: $link"
-    
+    val text = "Yuk gabung ke grup keluarga '$familyName' di Nimons360! Klik tautan berikut:\n$link"
+
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
