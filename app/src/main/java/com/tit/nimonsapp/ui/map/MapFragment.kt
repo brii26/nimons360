@@ -17,11 +17,15 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
@@ -84,6 +88,8 @@ class MapFragment :
     private var quickGreetingFamilyId: Int? = null
     private var quickGreetingTargetUserId: Int? = null
     private lateinit var mapSearchEditText: EditText
+    private lateinit var memberSearchDropdown: MaterialCardView
+    private lateinit var rvMemberSearch: RecyclerView
 
     private lateinit var cardAvatar: AvatarView
     private lateinit var cardName: TextView
@@ -124,6 +130,9 @@ class MapFragment :
             view.findViewById<EditText>(R.id.et_search)
                 ?: view.findViewById<View>(R.id.map_search_bar)?.findViewById(R.id.et_search)
                 ?: EditText(requireContext())
+        memberSearchDropdown = view.findViewById(R.id.member_search_dropdown)
+        rvMemberSearch = view.findViewById(R.id.rv_member_search)
+        rvMemberSearch.layoutManager = LinearLayoutManager(requireContext())
 
         mapView =
             view.findViewById(R.id.mapView) ?: MapView(requireContext()).apply {
@@ -446,16 +455,18 @@ class MapFragment :
 
     private fun setupRecenterButton(view: View) {
         view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab_recenter)
-            ?.setOnClickListener {
-                if (!::mapLibreMap.isInitialized) return@setOnClickListener
-                val location = viewModel.uiState.value.currentLocation
-                if (location.latitude != 0.0 && location.longitude != 0.0) {
-                    mapLibreMap.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(
-                            LatLng(location.latitude, location.longitude),
-                            15.0,
-                        ),
-                    )
+            ?.apply {
+                setOnClickListener {
+                    if (!::mapLibreMap.isInitialized) return@setOnClickListener
+                    val location = viewModel.uiState.value.currentLocation
+                    if (location.latitude != 0.0 && location.longitude != 0.0) {
+                        mapLibreMap.animateCamera(
+                            CameraUpdateFactory.newLatLngZoom(
+                                LatLng(location.latitude, location.longitude),
+                                15.0,
+                            ),
+                        )
+                    }
                 }
             }
     }
@@ -463,25 +474,77 @@ class MapFragment :
     private fun setupSearchBar() {
         mapSearchEditText.addTextChangedListener(
             object : TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) {}
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int,
-                ) {}
-
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                 override fun afterTextChanged(s: Editable?) {
-                    viewModel.updateSearchQuery(s?.toString() ?: "")
+                    val query = s?.toString() ?: ""
+                    viewModel.updateSearchQuery(query)
+                    updateMemberSearchDropdown(query)
                 }
             },
         )
+    }
+
+    private fun updateMemberSearchDropdown(query: String) {
+        if (query.isBlank()) {
+            memberSearchDropdown.visibility = View.GONE
+            return
+        }
+        val matches = viewModel.uiState.value.otherUsers.values
+            .filter { it.fullName.contains(query, ignoreCase = true) }
+            .filter { it.latitude != 0.0 && it.longitude != 0.0 }
+        if (matches.isEmpty()) {
+            memberSearchDropdown.visibility = View.GONE
+            return
+        }
+        memberSearchDropdown.visibility = View.VISIBLE
+        rvMemberSearch.adapter = MemberSearchAdapter(matches) { user ->
+            memberSearchDropdown.visibility = View.GONE
+            mapSearchEditText.setText("")
+            viewModel.updateSearchQuery("")
+            mapSearchEditText.clearFocus()
+            (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                .hideSoftInputFromWindow(mapSearchEditText.windowToken, 0)
+            if (::mapLibreMap.isInitialized) {
+                mapLibreMap.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(user.latitude, user.longitude), 15.0),
+                    800,
+                )
+            }
+        }
+    }
+
+    private inner class MemberSearchAdapter(
+        private val items: List<UserOnMap>,
+        private val onSelect: (UserOnMap) -> Unit,
+    ) : RecyclerView.Adapter<MemberSearchAdapter.VH>() {
+        inner class VH(val view: View) : RecyclerView.ViewHolder(view)
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            VH(LayoutInflater.from(parent.context).inflate(R.layout.item_member_search_result, parent, false))
+
+        override fun getItemCount() = items.size
+
+        override fun onBindViewHolder(holder: VH, position: Int) {
+            val user = items[position]
+            holder.view.findViewById<TextView>(R.id.tv_name).text = user.fullName
+            val avatar = holder.view.findViewById<AvatarView>(R.id.avatar)
+            if (user.profileImageUrl != null) {
+                avatar.setImage { iv ->
+                    iv.load(Api.getFullUrl(user.profileImageUrl)) {
+                        transformations(CircleCropTransformation())
+                        error(R.drawable.ic_person)
+                    }
+                }
+            } else {
+                val initials = user.fullName.split(" ")
+                    .mapNotNull { it.firstOrNull()?.uppercaseChar()?.toString() }
+                    .take(2).joinToString("")
+                    .ifEmpty { "?" }
+                avatar.setLetter(initials, getMarkerColor(user.userId))
+            }
+            holder.view.setOnClickListener { onSelect(user) }
+        }
     }
 
     private fun updateOtherUsersMarkers(users: Map<Int, UserOnMap>) {
