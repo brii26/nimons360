@@ -58,6 +58,10 @@ class SendNotificationBottomSheetFragment : AppBottomSheetFragment(R.layout.cont
                 ifMessage.setError("Message is required")
                 return@setOnClickListener
             }
+            if (message.length > 500) {
+                ifMessage.setError("Message must be 500 characters or fewer")
+                return@setOnClickListener
+            }
             ifMessage.setError(null)
             viewModel.send(familyId, targetUserId, message)
         }
