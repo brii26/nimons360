@@ -212,6 +212,10 @@ class ProfileFragment : Fragment() {
             viewModel.toggleLocationSharing(isChecked)
         }
 
+        requireBinding().notificationsSwitch.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.toggleNotifications(isChecked)
+        }
+
         requireBinding().backHomeButton.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_homeFragment)
         }
@@ -229,6 +233,7 @@ class ProfileFragment : Fragment() {
                     }
 
                     requireBinding().locationSharingSwitch.isChecked = state.isLocationSharingEnabled
+                    requireBinding().notificationsSwitch.isChecked = state.isNotificationsEnabled
 
                     state.profile?.let { profile ->
                         requireBinding().profileName.text = if (profile.fullName.length > 40) profile.fullName.take(40) + "…" else profile.fullName

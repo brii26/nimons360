@@ -18,6 +18,7 @@ class SessionRepository(
         private const val TOKEN_KEY = "token"
         private const val FCM_TOKEN_KEY = "fcm_token"
         private const val LOCATION_SHARING_KEY = "location_sharing_enabled"
+        private const val NOTIFICATIONS_ENABLED_KEY = "notifications_enabled"
     }
 
     private val masterKey: MasterKey by lazy {
@@ -82,5 +83,11 @@ class SessionRepository(
     fun saveLocationSharingEnabled(enabled: Boolean) {
         encryptedSharedPreferences.edit().putBoolean(LOCATION_SHARING_KEY, enabled).apply()
         _locationSharingFlow.value = enabled
+    }
+
+    fun isNotificationsEnabled(): Boolean = encryptedSharedPreferences.getBoolean(NOTIFICATIONS_ENABLED_KEY, true)
+
+    fun saveNotificationsEnabled(enabled: Boolean) {
+        encryptedSharedPreferences.edit().putBoolean(NOTIFICATIONS_ENABLED_KEY, enabled).apply()
     }
 }

@@ -15,7 +15,10 @@ class ProfileViewModel(
 
     init {
         updateState {
-            copy(isLocationSharingEnabled = sessionRepository.isLocationSharingEnabled())
+            copy(
+                isLocationSharingEnabled = sessionRepository.isLocationSharingEnabled(),
+                isNotificationsEnabled = sessionRepository.isNotificationsEnabled(),
+            )
         }
     }
 
@@ -98,6 +101,26 @@ class ProfileViewModel(
         sessionRepository.saveLocationSharingEnabled(enabled)
         updateState {
             copy(isLocationSharingEnabled = enabled)
+        }
+    }
+
+    fun toggleNotifications(enabled: Boolean) {
+        sessionRepository.saveNotificationsEnabled(enabled)
+        updateState { copy(isNotificationsEnabled = enabled) }
+
+        viewModelScope.launch {
+            val token = sessionRepository.getBearerToken() ?: return@launch
+            val fcmToken = sessionRepository.getFcmToken() ?: return@launch
+            runCatching {
+                if (enabled) {
+                    Api.notification.subscribeNotification(
+                        authorization = token,
+                        request = com.tit.nimonsapp.data.network.SubscribeNotificationRequestDto(fcmToken = fcmToken),
+                    )
+                } else {
+                    Api.notification.unsubscribeNotification(token)
+                }
+            }
         }
     }
 
