@@ -5,8 +5,7 @@
 	android:layout_width="72dp" android:layout_height="72dp"
 	android:clipChildren="false">
 
-	<View android:id="@+id/v_marker_bg"
-		android:layout_width="44dp" android:layout_height="44dp"
+	<View android:layout_width="44dp" android:layout_height="44dp"
 		android:layout_gravity="center"
 		android:background="@drawable/bg_current_user_marker_with_arrow" />
 
@@ -18,13 +17,6 @@
 		app:avatarShape="circle"
 		app:avatarText="M"
 		app:avatarBgColor="@android:color/white" />
-
-	<ImageView android:id="@+id/iv_pin_image"
-		android:layout_width="44dp"
-		android:layout_height="44dp"
-		android:layout_gravity="center"
-		android:visibility="gone"
-		android:scaleType="fitCenter" />
 
 	<ImageView android:id="@+id/iv_arrow"
 		android:layout_width="match_parent"

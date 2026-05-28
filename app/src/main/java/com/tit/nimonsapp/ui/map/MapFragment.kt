@@ -69,6 +69,7 @@ class MapFragment :
 
     private lateinit var cardCustomizePin: View
     private lateinit var cardSendMessage: MaterialButton
+    private var lastProfileImageUrl: String? = null
     private lateinit var mapSearchEditText: EditText
 
     private lateinit var cardAvatar: AvatarView
@@ -136,7 +137,7 @@ class MapFragment :
         locationRepository = LocationRepository(requireContext())
         locationRepository.initialize()
 
-        cachedPinUrl = com.tit.nimonsapp.ui.customizepin.CustomizePinViewModel.selectedPinUrl(requireContext())
+        cachedPinUrl = CustomizePinViewModel.selectedPinUrl(requireContext())
 
         val factory = MapViewModelFactory(requireActivity().application, MainActivity.webSocketRepository)
         viewModel = ViewModelProvider(this, factory)[MapViewModel::class.java]
@@ -278,11 +279,17 @@ class MapFragment :
         if (!isMapStyleReady) return
 
         val position = LatLng(location.latitude, location.longitude)
+        val profile = viewModel.uiState.value.currentUserProfile
+        val initial = profile?.fullName?.take(1)?.uppercase() ?: "M"
 
         if (currentUserMarker == null) {
             currentUserMarkerView =
                 MapMarkerView(requireContext(), MapMarkerView.MarkerType.CURRENT_USER).apply {
-                    applyCurrentUserPinToMarker(this)
+                    if (profile?.profileImageUrl != null) {
+                        setMarkerImage(profile.profileImageUrl)
+                    } else {
+                        setMarkerData(initial)
+                    }
                     setMarkerRotation(location.rotation.toFloat())
                 }
 
@@ -301,20 +308,11 @@ class MapFragment :
         } else {
             currentUserMarker?.setLatLng(position)
             currentUserMarkerView?.setMarkerRotation(location.rotation.toFloat())
-        }
-    }
-
-    private fun applyCurrentUserPinToMarker(markerView: MapMarkerView) {
-        val pinId = requireContext()
-            .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
-            ?: CustomizePinViewModel.DEFAULT_PIN_ID
-        val pin = CustomizePinViewModel.PIN_OPTIONS.find { it.id == pinId }
-        val url = pin?.url
-        if (url != null) {
-            markerView.setMarkerPinImage(url)
-        } else {
-            markerView.setMarkerPineTree()
+            if (profile?.profileImageUrl != null) {
+                currentUserMarkerView?.setMarkerImage(profile.profileImageUrl)
+            } else {
+                currentUserMarkerView?.setMarkerData(initial)
+            }
         }
     }
 
@@ -334,6 +332,19 @@ class MapFragment :
                 }
                 state.meta.errorMessage?.let { message ->
                     showSnackbar(message)
+                }
+
+                val profileUrl = state.currentUserProfile?.profileImageUrl
+                if (profileUrl != lastProfileImageUrl) {
+                    lastProfileImageUrl = profileUrl
+                    currentUserMarkerView?.let { markerView ->
+                        if (profileUrl != null) {
+                            markerView.setMarkerImage(profileUrl)
+                        } else {
+                            val initial = state.currentUserProfile?.fullName?.take(1)?.uppercase() ?: "M"
+                            markerView.setMarkerData(initial)
+                        }
+                    }
                 }
 
                 val selectedUser = state.selectedUserId?.let { state.otherUsers[it] }
@@ -481,13 +492,17 @@ class MapFragment :
                     }
 
                 val iv = markerView.findViewById<ImageView>(R.id.iv_pin)
-                if (cachedPinUrl != null) {
-                    iv.load(cachedPinUrl) {
+                val selectedPinId = requireContext()
+                    .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
+                    .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
+                    ?: CustomizePinViewModel.DEFAULT_PIN_ID
+                when {
+                    selectedPinId == "avatar" -> iv.setImageResource(R.drawable.ic_avatar_map_pin)
+                    cachedPinUrl != null -> iv.load(cachedPinUrl) {
                         placeholder(R.drawable.ic_marked_location_pin)
                         error(R.drawable.ic_marked_location_pin)
                     }
-                } else {
-                    iv.setImageResource(R.drawable.ic_marked_location_pin)
+                    else -> iv.setImageResource(R.drawable.ic_marked_location_pin)
                 }
 
                 val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
@@ -631,9 +646,10 @@ class MapFragment :
         val newPinUrl = CustomizePinViewModel.selectedPinUrl(requireContext())
         if (newPinUrl != cachedPinUrl) {
             cachedPinUrl = newPinUrl
+            markedLocationMarkers.values.forEach { markerViewManager.removeMarker(it) }
+            markedLocationMarkers.clear()
             lastMarkedLocations = emptyList()
         }
-        currentUserMarkerView?.let { applyCurrentUserPinToMarker(it) }
     }
 
     override fun onPause() {
