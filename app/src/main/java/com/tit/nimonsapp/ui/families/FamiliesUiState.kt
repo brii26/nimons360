@@ -15,6 +15,7 @@ enum class FamiliesFilter {
 data class FamilyItem(
     val family: GetFamiliesResponseDto,
     val isPinned: Boolean,
+    val memberNames: List<String> = emptyList(),
 )
 
 data class FamiliesUiState(

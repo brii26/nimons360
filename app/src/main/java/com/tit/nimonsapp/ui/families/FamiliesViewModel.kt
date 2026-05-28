@@ -91,13 +91,14 @@ class FamiliesViewModel(
         val pinnedSet = pinnedFamilyIds.toSet()
 
         val sanitizedQuery = sanitizeSearchQuery(searchQuery)
+        val myMembersMap = myFamilies.associate { it.id to it.members.map { m -> m.fullName } }
 
         val filtered =
             allFamilies
                 .filter { family ->
                     (sanitizedQuery.isEmpty() || family.name.contains(sanitizedQuery, ignoreCase = true)) &&
                         (myIds == null || family.id in myIds)
-                }.map { FamilyItem(it, it.id in pinnedSet) }
+                }.map { FamilyItem(it, it.id in pinnedSet, myMembersMap[it.id] ?: emptyList()) }
 
         return copy(
             allFilteredItems = filtered,

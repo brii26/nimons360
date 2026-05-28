@@ -9,6 +9,9 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.databinding.ItemFamilyBinding
+import com.tit.nimonsapp.ui.home.components.initialsFromName
+import com.tit.nimonsapp.ui.home.components.memberAvatarRow
+import com.tit.nimonsapp.ui.theme.NimonsTheme
 import kotlin.math.abs
 
 class FamiliesAdapter(
@@ -64,6 +67,13 @@ class FamiliesAdapter(
             bindPinState(item.isPinned)
             binding.pinButton.setOnClickListener { onPinClick(item.family.id) }
             binding.root.setOnClickListener { onItemClick(item.family.id) }
+            binding.memberAvatars.setContent {
+                NimonsTheme {
+                    if (item.memberNames.isNotEmpty()) {
+                        memberAvatarRow(labels = item.memberNames.map { initialsFromName(it) })
+                    }
+                }
+            }
         }
 
         fun bindPinState(isPinned: Boolean) {
