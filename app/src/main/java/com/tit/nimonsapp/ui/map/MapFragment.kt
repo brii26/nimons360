@@ -3,8 +3,12 @@ package com.tit.nimonsapp.ui.map
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -17,6 +21,10 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -195,6 +203,7 @@ class MapFragment :
         viewModel.loadFamilyMembers()
         viewModel.loadMarkedLocations()
         viewModel.startObservingWebSocket()
+        setupShareInstagramButton(view)
 
         childFragmentManager.setFragmentResultListener(
             MarkLocationBottomSheetFragment.RESULT_KEY,
@@ -391,6 +400,47 @@ class MapFragment :
                     viewModel.consumeMarkedLocationSelection()
                 }
             }
+        }
+    }
+
+    private fun setupShareInstagramButton(view: View) {
+        view.findViewById<ImageView>(R.id.iv_instagram_share)
+            ?.setOnClickListener { shareMapToInstagram() }
+    }
+
+    private fun shareMapToInstagram() {
+        val rootView = requireActivity().window.decorView.rootView
+        val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        rootView.draw(canvas)
+
+        try {
+            val file = File(requireContext().cacheDir, "map_story.jpg")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+            }
+            val uri: Uri = FileProvider.getUriForFile(
+                requireContext(),
+                "${requireContext().packageName}.fileprovider",
+                file,
+            )
+
+            val intent = Intent("com.instagram.share.ADD_TO_STORY").apply {
+                setDataAndType(uri, "image/jpeg")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+
+            val pm = requireContext().packageManager
+            if (pm.resolveActivity(intent, 0) != null) {
+                requireActivity().grantUriPermission(
+                    "com.instagram.android", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+                startActivity(intent)
+            } else {
+                Toast.makeText(requireContext(), "Instagram is not installed", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), "Failed to share", Toast.LENGTH_SHORT).show()
         }
     }
 
