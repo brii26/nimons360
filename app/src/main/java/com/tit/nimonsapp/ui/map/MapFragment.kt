@@ -488,21 +488,26 @@ class MapFragment :
             val id = location.id ?: return@forEach
             if (id !in markedLocationMarkers) {
                 val density = resources.displayMetrics.density
+                val pinW: Float
+                val pinH: Float
                 val markerView: View = if (selectedPinId == "avatar") {
+                    pinW = 52 * density
+                    pinH = 60 * density
                     LayoutInflater.from(requireContext())
-                        .inflate(R.layout.view_map_marker_avatar_pin, null).also { v ->
-                            v.isClickable = true
-                            v.isFocusable = true
+                        .inflate(R.layout.view_map_marker_avatar_pin, null).apply {
+                            layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
+                            isClickable = true
+                            isFocusable = true
+                        }.also { v ->
                             v.findViewById<AvatarView>(R.id.marker_avatar)
                                 .setIcon(R.drawable.ic_pine_tree, ContextCompat.getColor(requireContext(), R.color.nimons_green))
                         }
                 } else {
+                    pinW = 28 * density
+                    pinH = 36 * density
                     LayoutInflater.from(requireContext())
                         .inflate(R.layout.view_map_marker_marked_location, null).apply {
-                            layoutParams = ViewGroup.LayoutParams(
-                                (28 * density).toInt(),
-                                (36 * density).toInt(),
-                            )
+                            layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
                         }.also { v ->
                             val iv = v.findViewById<ImageView>(R.id.iv_pin)
                             if (cachedPinUrl != null) {
@@ -517,6 +522,9 @@ class MapFragment :
                 }
 
                 val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
+                marker.setOnPositionUpdateListener { point ->
+                    android.graphics.PointF(point.x - pinW / 2f, point.y - pinH)
+                }
                 markerViewManager.addMarker(marker)
                 markedLocationMarkers[id] = marker
 
