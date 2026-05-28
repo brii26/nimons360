@@ -100,6 +100,14 @@
 				android:nestedScrollingEnabled="false" tools:itemCount="2"
 				tools:listitem="@layout/item_family" />
 
+			<ProgressBar android:id="@+id/loading_my_families"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_marginTop="16dp"
+				android:indeterminateTint="@color/nimons_green"
+				android:visibility="gone" />
+
 			<TextView android:id="@+id/all_families_label"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content" android:layout_marginTop="24dp"
@@ -113,6 +121,14 @@
 				android:layout_height="wrap_content" android:layout_marginTop="8dp"
 				android:nestedScrollingEnabled="false" tools:itemCount="5"
 				tools:listitem="@layout/item_family" />
+
+			<ProgressBar android:id="@+id/loading_all_families"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_marginTop="16dp"
+				android:indeterminateTint="@color/nimons_green"
+				android:visibility="gone" />
 
 			<ProgressBar android:id="@+id/loading_footer"
 				android:layout_width="wrap_content"

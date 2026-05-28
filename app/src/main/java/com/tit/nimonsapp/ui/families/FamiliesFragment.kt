@@ -142,6 +142,12 @@ class FamiliesFragment : Fragment() {
                     binding.pinnedLabel.visibility = if (hasPinned) View.VISIBLE else View.GONE
                     binding.pinnedRecycler.visibility = if (hasPinned) View.VISIBLE else View.GONE
 
+                    val isLoading = state.meta.isLoading
+                    binding.loadingMyFamilies.visibility =
+                        if (isLoading && pinned.isEmpty()) View.VISIBLE else View.GONE
+                    binding.loadingAllFamilies.visibility =
+                        if (isLoading && state.pagedItems.isEmpty()) View.VISIBLE else View.GONE
+
                     binding.loadingFooter.visibility =
                         if (state.hasMoreItems) View.VISIBLE else View.GONE
                 }
