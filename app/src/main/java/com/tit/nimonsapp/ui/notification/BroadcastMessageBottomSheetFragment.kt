@@ -57,17 +57,6 @@ class BroadcastMessageBottomSheetFragment : AppBottomSheetFragment(R.layout.cont
         val btnCancel = view.findViewById<MaterialButton>(R.id.btn_cancel)
         val btnSend = view.findViewById<MaterialButton>(R.id.btn_send)
 
-        view.findViewById<android.view.View>(R.id.quick_greeting_section)?.visibility = android.view.View.VISIBLE
-        listOf(
-            R.id.chip_good_morning to "Good Morning",
-            R.id.chip_good_evening to "Good Evening",
-            R.id.chip_good_night to "Good Night",
-        ).forEach { (chipId, message) ->
-            view.findViewById<com.google.android.material.chip.Chip>(chipId)?.setOnClickListener {
-                viewModel.send(familyId, message)
-            }
-        }
-
         btnCancel.setOnClickListener { dismiss() }
 
         btnSend.setOnClickListener {
@@ -81,7 +70,7 @@ class BroadcastMessageBottomSheetFragment : AppBottomSheetFragment(R.layout.cont
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     state.meta.errorMessage?.let {
                         Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
