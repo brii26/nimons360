@@ -20,6 +20,8 @@ class SessionRepository(
         private const val LOCATION_SHARING_KEY = "location_sharing_enabled"
         private const val NOTIFICATIONS_ENABLED_KEY = "notifications_enabled"
         private const val USER_EMAIL_KEY = "user_email"
+        private const val USER_FULL_NAME_KEY = "user_full_name"
+        private const val USER_PROFILE_IMAGE_URL_KEY = "user_profile_image_url"
     }
 
     private val masterKey: MasterKey by lazy {
@@ -45,7 +47,6 @@ class SessionRepository(
     val locationSharingFlow: Flow<Boolean> = _locationSharingFlow.asStateFlow()
 
     init {
-        // Initialize the flow with current values
         _tokenFlow.value = getToken()
         _locationSharingFlow.value = isLocationSharingEnabled()
     }
@@ -97,4 +98,17 @@ class SessionRepository(
     }
 
     fun getUserEmail(): String? = encryptedSharedPreferences.getString(USER_EMAIL_KEY, null)
+
+    fun saveCachedFullName(name: String) {
+        encryptedSharedPreferences.edit().putString(USER_FULL_NAME_KEY, name).apply()
+    }
+
+    fun getCachedFullName(): String? = encryptedSharedPreferences.getString(USER_FULL_NAME_KEY, null)
+
+    fun saveCachedProfileImageUrl(url: String?) {
+        encryptedSharedPreferences.edit().putString(USER_PROFILE_IMAGE_URL_KEY, url ?: "").apply()
+    }
+
+    fun getCachedProfileImageUrl(): String? =
+        encryptedSharedPreferences.getString(USER_PROFILE_IMAGE_URL_KEY, null)?.takeIf { it.isNotEmpty() }
 }

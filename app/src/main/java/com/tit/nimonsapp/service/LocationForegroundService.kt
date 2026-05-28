@@ -56,7 +56,7 @@ class LocationForegroundService : Service() {
                 if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
                     val payload =
                         JSONObject().apply {
-                            put("name", "")
+                            put("name", sessionRepository.getCachedFullName() ?: "")
                             put("latitude", location.latitude)
                             put("longitude", location.longitude)
                             put("rotation", location.rotation)
@@ -66,6 +66,7 @@ class LocationForegroundService : Service() {
                                 "internetStatus",
                                 if (location.internetStatus == "wifi") "wifi" else "mobile",
                             )
+                            put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
                             put("metadata", JSONObject())
                         }
                     MainActivity.webSocketRepository.sendLocationUpdate(payload)

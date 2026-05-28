@@ -59,6 +59,8 @@ class MapViewModel(
                     "NIMONS_WS",
                     "profile loaded id=${profile.id} email=${profile.email} fullName=${profile.fullName}",
                 )
+                sessionRepository.saveCachedFullName(profile.fullName)
+                sessionRepository.saveCachedProfileImageUrl(profile.profileImageUrl)
                 copy(currentUserProfile = profile)
             },
         )
