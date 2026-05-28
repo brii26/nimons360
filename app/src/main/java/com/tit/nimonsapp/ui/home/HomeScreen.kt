@@ -18,7 +18,12 @@ import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -120,13 +125,23 @@ fun homeScreen(
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
         )
 
-        FloatingActionButton(
-            onClick = onGoToCreateFamily,
-            containerColor = colorResource(R.color.fab_bg),
-            contentColor = colorResource(R.color.nimons_green),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp),
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 24.dp, bottom = 24.dp)
+                .size(42.dp)
+                .shadow(elevation = 6.dp, shape = CircleShape)
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable(onClick = onGoToCreateFamily),
+            contentAlignment = Alignment.Center,
         ) {
-            Icon(painter = painterResource(R.drawable.ic_add), contentDescription = "Create family")
+            Icon(
+                painter = painterResource(R.drawable.ic_add),
+                contentDescription = "Create family",
+                tint = colorResource(R.color.nimons_green),
+                modifier = Modifier.size(18.dp),
+            )
         }
         }
     }

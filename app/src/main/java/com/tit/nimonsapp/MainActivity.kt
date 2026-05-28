@@ -10,7 +10,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
@@ -134,8 +133,8 @@ class MainActivity : AppCompatActivity() {
                 }
                 isBottomNav && !wasBottomNav -> {
                     controller.currentBackStackEntry?.lifecycle?.addObserver(
-                        LifecycleEventObserver { _, event ->
-                            if (event == Lifecycle.Event.ON_RESUME) {
+                        androidx.lifecycle.LifecycleEventObserver { _, event ->
+                            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                                 binding.bottomNav.visibility = View.VISIBLE
                                 binding.bottomNavDivider.visibility = View.VISIBLE
                             }

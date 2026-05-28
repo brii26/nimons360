@@ -12,7 +12,7 @@
 		app:maplibre_cameraZoom="12.0"
 		app:maplibre_renderTextureMode="true" />
 
-	<!-- Search Bar - overlay on top of map -->
+	<!-- Search Bar -->
 	<include layout="@layout/view_map_search_bar"
 		android:id="@+id/map_search_bar" android:layout_width="match_parent"
 		android:layout_height="wrap_content" android:layout_marginTop="16dp"
@@ -39,7 +39,7 @@
 
 	</com.google.android.material.card.MaterialCardView>
 
-	<!-- Bottom container: FAB + user card stacked -->
+	<!-- Bottom container: FAB row + user card -->
 	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -51,17 +51,39 @@
 		android:clipToPadding="false"
 		android:clipChildren="false">
 
-		<com.google.android.material.floatingactionbutton.FloatingActionButton
-			android:id="@+id/fab_recenter"
+		<LinearLayout
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:layout_gravity="end"
 			android:layout_marginBottom="8dp"
-			android:contentDescription="Recenter"
-			android:src="@drawable/ic_gps_recenter"
-			app:backgroundTint="@color/white"
-			app:fabSize="mini"
-			app:elevation="6dp" />
+			android:orientation="horizontal"
+			android:gravity="center_vertical">
+
+			<com.google.android.material.floatingactionbutton.FloatingActionButton
+				android:id="@+id/btn_instagram"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginEnd="2dp"
+				android:contentDescription="Share to Instagram"
+				android:src="@drawable/ic_instagram"
+				app:backgroundTint="@color/white"
+				app:fabCustomSize="40dp"
+				app:maxImageSize="20dp"
+				app:elevation="6dp"
+				app:tint="@color/section_label" />
+
+			<com.google.android.material.floatingactionbutton.FloatingActionButton
+				android:id="@+id/fab_recenter"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:contentDescription="Recenter"
+				android:src="@drawable/ic_gps_recenter"
+				app:backgroundTint="@color/white"
+				app:fabCustomSize="40dp"
+				app:maxImageSize="20dp"
+				app:elevation="6dp" />
+
+		</LinearLayout>
 
 		<include
 			layout="@layout/view_map_user_card"

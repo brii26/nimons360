@@ -54,7 +54,7 @@ class CreateFamilyFragment : Fragment() {
             }
 
         requireBinding().rvIconPicker.apply {
-            layoutManager = GridLayoutManager(context, 5)
+            layoutManager = GridLayoutManager(context, 4)
             adapter = iconPickerAdapter
         }
     }

@@ -23,17 +23,6 @@
 		android:inputType="text" android:imeOptions="actionSearch"
 		android:singleLine="true"
 		app:layout_constraintStart_toEndOf="@id/iv_search_icon"
-		app:layout_constraintEnd_toStartOf="@id/iv_instagram_share"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintBottom_toBottomOf="parent" />
-
-	<ImageView android:id="@+id/iv_instagram_share"
-		android:layout_width="48dp" android:layout_height="48dp"
-		android:src="@drawable/ic_instagram"
-		android:contentDescription="Share to Instagram"
-		android:padding="13dp"
-		android:background="?attr/selectableItemBackgroundBorderless"
-		app:tint="@color/section_label"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
 		app:layout_constraintBottom_toBottomOf="parent" />

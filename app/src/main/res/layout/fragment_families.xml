@@ -145,7 +145,10 @@
 		android:layout_height="wrap_content"
 		android:layout_gravity="bottom|end" android:layout_margin="24dp"
 		android:contentDescription="Add Family"
-		app:backgroundTint="@color/fab_bg"
+		app:backgroundTint="@android:color/white"
+		app:fabCustomSize="42dp"
+		app:maxImageSize="18dp"
+		app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Circle"
 		app:srcCompat="@drawable/ic_add"
 		app:tint="@color/nimons_green" />
 

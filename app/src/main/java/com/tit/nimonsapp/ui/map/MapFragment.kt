@@ -413,7 +413,7 @@ class MapFragment :
     }
 
     private fun setupShareInstagramButton(view: View) {
-        view.findViewById<ImageView>(R.id.iv_instagram_share)
+        view.findViewById<View>(R.id.btn_instagram)
             ?.setOnClickListener { shareMapToInstagram() }
     }
 
