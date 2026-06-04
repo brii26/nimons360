@@ -422,46 +422,72 @@ class MapFragment :
     }
 
     private fun shareMapToInstagram() {
-        val rootView = view ?: return
-        if (rootView.width <= 0 || rootView.height <= 0) return
+        if (!::mapView.isInitialized) return
+        if (mapView.width <= 0 || mapView.height <= 0) return
 
-        try {
-            val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
-            val locationOfViewInWindow = IntArray(2)
-            rootView.getLocationInWindow(locationOfViewInWindow)
-
-            val window = requireActivity().window
-            val rect = Rect(
-                locationOfViewInWindow[0],
-                locationOfViewInWindow[1],
-                locationOfViewInWindow[0] + rootView.width,
-                locationOfViewInWindow[1] + rootView.height
-            )
-
-            PixelCopy.request(window, rect, bitmap, { copyResult ->
-                if (copyResult == PixelCopy.SUCCESS) {
-                    processAndShare(bitmap)
-                } else {
-                    Log.e("MapFragment", "PixelCopy failed with error $copyResult. Falling back to draw().")
-                    try {
-                        val fallbackBitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
-                        val canvas = Canvas(fallbackBitmap)
-                        rootView.draw(canvas)
-                        processAndShare(fallbackBitmap)
-                    } catch (e: Exception) {
-                        Log.e("MapFragment", "Fallback draw() failed", e)
-                        if (isAdded) {
-                            Toast.makeText(requireContext(), "Failed to capture screen: ${e.message}", Toast.LENGTH_SHORT).show()
-                        }
-                    }
+        val root = view as? ViewGroup ?: return
+        val hiddenViews = mutableListOf<View>()
+        
+        // Explicitly hide known UI components
+        val idsToHide = listOf(
+            R.id.map_search_bar,
+            R.id.member_search_dropdown,
+            R.id.btn_instagram,
+            R.id.fab_recenter,
+            R.id.map_user_card
+        )
+        
+        idsToHide.forEach { id ->
+            root.findViewById<View>(id)?.let { v ->
+                if (v.visibility == View.VISIBLE) {
+                    v.visibility = View.INVISIBLE
+                    hiddenViews.add(v)
                 }
-            }, Handler(Looper.getMainLooper()))
-        } catch (e: Exception) {
-            Log.e("MapFragment", "Instagram share initialization failed", e)
-            if (isAdded) {
-                Toast.makeText(requireContext(), "Failed to share: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
+
+        // Longer delay to ensure hardware buffers are updated and UI is gone
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!isAdded) return@postDelayed
+            
+            try {
+                val bitmap = Bitmap.createBitmap(mapView.width, mapView.height, Bitmap.Config.ARGB_8888)
+                val locationOfViewInWindow = IntArray(2)
+                mapView.getLocationInWindow(locationOfViewInWindow)
+
+                val window = requireActivity().window
+                val rect = Rect(
+                    locationOfViewInWindow[0],
+                    locationOfViewInWindow[1],
+                    locationOfViewInWindow[0] + mapView.width,
+                    locationOfViewInWindow[1] + mapView.height
+                )
+
+                PixelCopy.request(window, rect, bitmap, { copyResult ->
+                    // Restore UI visibility immediately after capture request
+                    root.post {
+                        hiddenViews.forEach { it.visibility = View.VISIBLE }
+                    }
+
+                    if (copyResult == PixelCopy.SUCCESS) {
+                        processAndShare(bitmap)
+                    } else {
+                        Log.e("MapFragment", "PixelCopy failed: $copyResult")
+                        // Final fallback
+                        try {
+                            val fallback = Bitmap.createBitmap(mapView.width, mapView.height, Bitmap.Config.ARGB_8888)
+                            mapView.draw(Canvas(fallback))
+                            processAndShare(fallback)
+                        } catch (e: Exception) {
+                            if (isAdded) Toast.makeText(requireContext(), "Capture failed", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }, Handler(Looper.getMainLooper()))
+            } catch (e: Exception) {
+                root.post { hiddenViews.forEach { it.visibility = View.VISIBLE } }
+                Log.e("MapFragment", "Share init failed", e)
+            }
+        }, 350) // Robust delay for hardware composition
     }
 
     private fun processAndShare(bitmap: Bitmap) {
