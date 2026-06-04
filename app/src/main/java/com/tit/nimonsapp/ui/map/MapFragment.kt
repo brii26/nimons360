@@ -8,13 +8,17 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -418,11 +422,50 @@ class MapFragment :
     }
 
     private fun shareMapToInstagram() {
-        val rootView = requireActivity().window.decorView.rootView
-        val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        rootView.draw(canvas)
+        val rootView = view ?: return
+        if (rootView.width <= 0 || rootView.height <= 0) return
 
+        try {
+            val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
+            val locationOfViewInWindow = IntArray(2)
+            rootView.getLocationInWindow(locationOfViewInWindow)
+
+            val window = requireActivity().window
+            val rect = Rect(
+                locationOfViewInWindow[0],
+                locationOfViewInWindow[1],
+                locationOfViewInWindow[0] + rootView.width,
+                locationOfViewInWindow[1] + rootView.height
+            )
+
+            PixelCopy.request(window, rect, bitmap, { copyResult ->
+                if (copyResult == PixelCopy.SUCCESS) {
+                    processAndShare(bitmap)
+                } else {
+                    Log.e("MapFragment", "PixelCopy failed with error $copyResult. Falling back to draw().")
+                    try {
+                        val fallbackBitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
+                        val canvas = Canvas(fallbackBitmap)
+                        rootView.draw(canvas)
+                        processAndShare(fallbackBitmap)
+                    } catch (e: Exception) {
+                        Log.e("MapFragment", "Fallback draw() failed", e)
+                        if (isAdded) {
+                            Toast.makeText(requireContext(), "Failed to capture screen: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }, Handler(Looper.getMainLooper()))
+        } catch (e: Exception) {
+            Log.e("MapFragment", "Instagram share initialization failed", e)
+            if (isAdded) {
+                Toast.makeText(requireContext(), "Failed to share: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun processAndShare(bitmap: Bitmap) {
+        if (!isAdded) return
         try {
             val file = File(requireContext().cacheDir, "map_story.jpg")
             FileOutputStream(file).use { out ->
@@ -437,19 +480,28 @@ class MapFragment :
             val intent = Intent("com.instagram.share.ADD_TO_STORY").apply {
                 setDataAndType(uri, "image/jpeg")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                putExtra("source_application", requireContext().packageName)
             }
 
             val pm = requireContext().packageManager
-            if (pm.resolveActivity(intent, 0) != null) {
-                requireActivity().grantUriPermission(
-                    "com.instagram.android", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
+            val activities = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            if (activities.isNotEmpty()) {
+                val packageName = activities[0].activityInfo.packageName
+                requireActivity().grantUriPermission(packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 startActivity(intent)
             } else {
-                Toast.makeText(requireContext(), "Instagram is not installed", Toast.LENGTH_SHORT).show()
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/jpeg"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(shareIntent, "Share Map"))
             }
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Failed to share", Toast.LENGTH_SHORT).show()
+            Log.e("MapFragment", "Error in processAndShare", e)
+            if (isAdded) {
+                Toast.makeText(requireContext(), "Failed to share image", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

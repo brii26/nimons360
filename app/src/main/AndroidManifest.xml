@@ -25,6 +25,15 @@
 	<uses-feature
 		android:name="android.hardware.camera"
 		android:required="false" />
+
+	<queries>
+		<package android:name="com.instagram.android" />
+		<intent>
+			<action android:name="com.instagram.share.ADD_TO_STORY" />
+			<data android:mimeType="image/jpeg" />
+		</intent>
+	</queries>
+
 	<application android:allowBackup="false"
 		android:dataExtractionRules="@xml/data_extraction_rules"
 		android:fullBackupContent="@xml/backup_rules"
