@@ -34,14 +34,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -109,6 +114,7 @@ fun analyticsScreen(
         }
 
         val summary = uiState.summary
+        var showAllLocations by remember { mutableStateOf(false) }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -116,7 +122,13 @@ fun analyticsScreen(
             item { heroCard(summary?.thisMonthKm ?: 0.0) }
             item { statsRow(summary?.totalKm ?: 0.0, summary?.dailyAvgKm ?: 0.0, summary?.activeDays ?: 0) }
             item { dailyDistanceChart(summary?.dailyDistances ?: emptyList()) }
-            item { recentLocationsSection(summary?.recentLocations ?: emptyList()) }
+            item {
+                recentLocationsSection(
+                    locations = summary?.recentLocations ?: emptyList(),
+                    showAll = showAllLocations,
+                    onSeeAll = { showAllLocations = true },
+                )
+            }
             item {
                 OutlinedButton(
                     onClick = { viewModel.exportCsv { context.startActivity(android.content.Intent.createChooser(it, "Export CSV")) } },
@@ -264,36 +276,64 @@ private fun dailyDistanceChart(dailyDistances: List<Pair<Int, Double>>) {
 }
 
 @Composable
-private fun recentLocationsSection(locations: List<LocationHistory>) {
+private fun recentLocationsSection(
+    locations: List<LocationHistory>,
+    showAll: Boolean,
+    onSeeAll: () -> Unit,
+) {
+    val displayed = if (showAll) locations else locations.take(5)
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Recent Locations", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        if (!showAll && locations.size > 5) {
+            TextButton(onClick = onSeeAll, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) {
+                Text("See All", color = Color(0xFF1565C0), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Recent Locations", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Spacer(Modifier.height(8.dp))
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             if (locations.isEmpty()) {
-                Text("No location history yet", color = Color.Gray, fontSize = 13.sp)
+                Box(Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
+                    Text("No location history yet", color = Color.Gray, fontSize = 13.sp)
+                }
             } else {
-                locations.forEachIndexed { index, loc ->
+                displayed.forEachIndexed { index, loc ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.size(8.dp).background(if (index == 0) Color(0xFF4CAF50) else Color(0xFF1565C0), CircleShape))
-                        Spacer(Modifier.width(10.dp))
+                        Box(
+                            Modifier.size(8.dp).background(
+                                if (index == 0) Color(0xFF4CAF50) else Color(0xFF1565C0),
+                                CircleShape,
+                            ),
+                        )
+                        Spacer(Modifier.width(12.dp))
                         Text(
-                            "%.4f, %.4f".format(loc.latitude, loc.longitude),
+                            "%.4f,  %.4f".format(loc.latitude, loc.longitude),
                             modifier = Modifier.weight(1f),
                             fontSize = 13.sp,
                             color = Color.Black,
+                            fontFamily = FontFamily.Monospace,
                         )
                         Text(
                             relativeTime(loc.recordedAt),
                             fontSize = 12.sp,
                             color = Color.Gray,
                         )
+                    }
+                    if (index < displayed.lastIndex) {
+                        HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
                     }
                 }
             }
