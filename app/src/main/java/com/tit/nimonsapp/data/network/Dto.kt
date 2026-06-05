@@ -8,7 +8,7 @@ data class UserDto(
     val nim: String? = null,
     val email: String,
     val fullName: String,
-	val profileImageUrl: String? = null
+    val profileImageUrl: String? = null,
 )
 
 @Serializable
@@ -17,7 +17,7 @@ data class FamilyMemberDto(
     val fullName: String,
     val email: String,
     val joinedAt: String? = null,
-	val profileImageUrl: String? = null
+    val profileImageUrl: String? = null,
 )
 
 @Serializable
@@ -61,7 +61,7 @@ data class GetMeResponseDto(
     val fullName: String,
     val createdAt: String,
     val updatedAt: String,
-	val profileImageUrl: String? = null
+    val profileImageUrl: String? = null,
 )
 
 @Serializable
@@ -77,7 +77,7 @@ data class UpdateMeResponseDto(
     val fullName: String,
     val createdAt: String,
     val updatedAt: String,
-	val profileImageUrl: String? = null
+    val profileImageUrl: String? = null,
 )
 
 @Serializable
@@ -171,39 +171,38 @@ data class UpdateMyPhotoResponseDto(
 
 @Serializable
 data class SubscribeNotificationRequestDto(
-	val fcmToken: String
+    val fcmToken: String,
 )
 
 @Serializable
 data class SubscribeNotificationResponseDto(
-	val subscribed: Boolean
+    val subscribed: Boolean,
 )
 
 @Serializable
 data class UnsubscribeNotificationResponseDto(
-	val unsubscribed: Boolean
+    val unsubscribed: Boolean,
 )
 
 @Serializable
 data class SendNotificationRequestDto(
-	val familyId: Int,
-	val message: String
+    val familyId: Int,
+    val message: String,
 )
 
 @Serializable
 data class SendNotificationResponseDto(
-	val sent: Boolean
+    val sent: Boolean,
 )
 
 @Serializable
 data class SendGreetingNotificationRequestDto(
-	val familyId: Int,
-	val targetUserId: Int,
-	val message: String
-
+    val familyId: Int,
+    val targetUserId: Int,
+    val message: String,
 )
 
 @Serializable
 data class SendGreetingNotificationResponseDto(
-	val delivered: Boolean
+    val delivered: Boolean,
 )

@@ -101,7 +101,8 @@ class FamilyDetailFragment : Fragment() {
                         onBack = { findNavController().popBackStack() },
                         onLeaveSuccess = { findNavController().popBackStack() },
                         onBroadcast = { id ->
-                            BroadcastMessageBottomSheetFragment.newInstance(id)
+                            BroadcastMessageBottomSheetFragment
+                                .newInstance(id)
                                 .show(childFragmentManager, BroadcastMessageBottomSheetFragment.TAG)
                         },
                     )
@@ -125,7 +126,8 @@ fun familyDetailScreen(
     val context = LocalContext.current
     var showJoinDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
-    var hasProcessedInvite by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var hasProcessedInvite by androidx.compose.runtime.saveable
+        .rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(familyId) {
         viewModel.loadFamilyDetail(familyId)
@@ -167,13 +169,13 @@ fun familyDetailScreen(
                                 context,
                                 familyId,
                                 uiState.familyDetail?.familyCode,
-                                uiState.familyDetail?.name ?: ""
+                                uiState.familyDetail?.name ?: "",
                             )
                         }) {
                             Icon(Icons.Default.Share, contentDescription = "Share")
                         }
                     }
-                }
+                },
             )
         },
     ) { padding ->
@@ -371,24 +373,27 @@ fun familyDetailScreen(
                     }
                     item {
                         Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                         ) {
                             Column {
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { onBroadcast(familyId) }
-                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clickable { onBroadcast(familyId) }
+                                            .padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(Color(0xFFE8F5E9), CircleShape),
+                                        modifier =
+                                            Modifier
+                                                .size(36.dp)
+                                                .background(Color(0xFFE8F5E9), CircleShape),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
@@ -410,7 +415,7 @@ fun familyDetailScreen(
                                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                         contentDescription = null,
                                         tint = Color.LightGray,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
 
@@ -421,23 +426,24 @@ fun familyDetailScreen(
                                 )
 
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            shareFamilyLink(
-                                                context,
-                                                familyId,
-                                                family.familyCode,
-                                                family.name
-                                            )
-                                        }
-                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                shareFamilyLink(
+                                                    context,
+                                                    familyId,
+                                                    family.familyCode,
+                                                    family.name,
+                                                )
+                                            }.padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(Color(0xFFE3F2FD), CircleShape),
+                                        modifier =
+                                            Modifier
+                                                .size(36.dp)
+                                                .background(Color(0xFFE3F2FD), CircleShape),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
@@ -459,7 +465,7 @@ fun familyDetailScreen(
                                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                         contentDescription = null,
                                         tint = Color.LightGray,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -852,11 +858,13 @@ fun memberItem(
                 if (member.profileImageUrl != null) {
                     val context = LocalContext.current
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(Api.getFullUrl(member.profileImageUrl))
-                            .transformations(CircleCropTransformation())
-                            .crossfade(true)
-                            .build(),
+                        model =
+                            ImageRequest
+                                .Builder(context)
+                                .data(Api.getFullUrl(member.profileImageUrl))
+                                .transformations(CircleCropTransformation())
+                                .crossfade(true)
+                                .build(),
                         contentDescription = "Profile Photo",
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -941,13 +949,19 @@ private fun getRandomColor(name: String): Color {
     return colors[name.length % colors.size]
 }
 
-private fun shareFamilyLink(context: Context, familyId: Int, familyCode: String?, familyName: String) {
+private fun shareFamilyLink(
+    context: Context,
+    familyId: Int,
+    familyCode: String?,
+    familyName: String,
+) {
     val link = "nimons360://family/$familyId?code=${familyCode ?: ""}"
     val text = "Yuk gabung ke grup keluarga '$familyName' di Nimons360! Klik tautan berikut:\n$link"
 
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
+    val intent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
     context.startActivity(Intent.createChooser(intent, "Share Family Link"))
 }

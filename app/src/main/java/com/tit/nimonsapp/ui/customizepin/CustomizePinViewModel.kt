@@ -17,15 +17,17 @@ data class UserAvatarState(
     val name: String = "",
 )
 
-class CustomizePinViewModel(app: Application) : AndroidViewModel(app) {
-
+class CustomizePinViewModel(
+    app: Application,
+) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val session = SessionRepository(app)
     private val authRepo = AuthRepository()
 
-    private val _selectedPinId = MutableStateFlow(
-        prefs.getString(KEY_SELECTED_PIN, DEFAULT_PIN_ID) ?: DEFAULT_PIN_ID
-    )
+    private val _selectedPinId =
+        MutableStateFlow(
+            prefs.getString(KEY_SELECTED_PIN, DEFAULT_PIN_ID) ?: DEFAULT_PIN_ID,
+        )
     val selectedPinId: StateFlow<String> = _selectedPinId.asStateFlow()
 
     private val _avatar = MutableStateFlow(UserAvatarState())
@@ -35,10 +37,11 @@ class CustomizePinViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             val token = session.getToken() ?: return@launch
             runCatching { authRepo.getMe(token) }.onSuccess { dto ->
-                _avatar.value = UserAvatarState(
-                    profileImageUrl = dto.profileImageUrl,
-                    name = dto.fullName,
-                )
+                _avatar.value =
+                    UserAvatarState(
+                        profileImageUrl = dto.profileImageUrl,
+                        name = dto.fullName,
+                    )
             }
         }
     }
@@ -48,8 +51,7 @@ class CustomizePinViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString(KEY_SELECTED_PIN, pinId).apply()
     }
 
-    fun getSelectedPin(): PinOption =
-        PIN_OPTIONS.find { it.id == _selectedPinId.value } ?: PIN_OPTIONS[1]
+    fun getSelectedPin(): PinOption = PIN_OPTIONS.find { it.id == _selectedPinId.value } ?: PIN_OPTIONS[1]
 
     companion object {
         const val PREFS_NAME = "pin_prefs"
@@ -57,14 +59,15 @@ class CustomizePinViewModel(app: Application) : AndroidViewModel(app) {
         const val DEFAULT_PIN_ID = "redpin"
         private const val BASE_URL = "https://mad.labpro.hmif.dev/assets/pin"
 
-        val PIN_OPTIONS = listOf(
-            PinOption("avatar", "Avatar",  null, isAvatar = true),
-            PinOption("redpin", "Red Pin", "$BASE_URL/redpin.png"),
-            PinOption("lizard", "Lizard",  "$BASE_URL/lizard.png"),
-            PinOption("moon",   "Moon",    "$BASE_URL/moon.png"),
-            PinOption("smile",  "Smile",   "$BASE_URL/smile.png"),
-            PinOption("star",   "Star",    "$BASE_URL/star.png"),
-        )
+        val PIN_OPTIONS =
+            listOf(
+                PinOption("avatar", "Avatar", null, isAvatar = true),
+                PinOption("redpin", "Red Pin", "$BASE_URL/redpin.png"),
+                PinOption("lizard", "Lizard", "$BASE_URL/lizard.png"),
+                PinOption("moon", "Moon", "$BASE_URL/moon.png"),
+                PinOption("smile", "Smile", "$BASE_URL/smile.png"),
+                PinOption("star", "Star", "$BASE_URL/star.png"),
+            )
 
         fun selectedPinUrl(context: Context): String? {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

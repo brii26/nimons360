@@ -24,7 +24,9 @@ class InputFieldView
 
         val text: Editable? get() = binding.etContent.text
 
-        fun setText(value: String?) { binding.etContent.setText(value) }
+        fun setText(value: String?) {
+            binding.etContent.setText(value)
+        }
 
         init {
             val typedArray = context.theme.obtainStyledAttributes(attrs, R.styleable.InputField, 0, 0)

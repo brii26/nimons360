@@ -25,16 +25,14 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content" android:textSize="18sp"
 				android:textStyle="bold" android:textColor="@android:color/black"
-				android:maxLines="1" android:ellipsize="end"
-				tools:text="Labpro ITB" />
+				android:maxLines="1" android:ellipsize="end" tools:text="Labpro ITB" />
 
 			<TextView android:id="@+id/tvUserEmail"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content" android:textSize="14sp"
 				android:textColor="@color/section_label"
-				android:layout_marginTop="2dp"
-				android:maxLines="1" android:ellipsize="end"
-				tools:text="labpro@std.stei.itb.ac.id" />
+				android:layout_marginTop="2dp" android:maxLines="1"
+				android:ellipsize="end" tools:text="labpro@std.stei.itb.ac.id" />
 
 		</LinearLayout>
 
@@ -131,15 +129,11 @@
 	</LinearLayout>
 
 	<com.google.android.material.button.MaterialButton
-		android:id="@+id/btn_send_message"
-		style="@style/Button.Filled"
+		android:id="@+id/btn_send_message" style="@style/Button.Filled"
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="14dp"
-		android:paddingTop="10dp"
-		android:paddingBottom="10dp"
-		android:text="Send Message"
-		android:visibility="gone"
+		android:layout_height="wrap_content" android:layout_marginTop="14dp"
+		android:paddingTop="10dp" android:paddingBottom="10dp"
+		android:text="Send Message" android:visibility="gone"
 		app:backgroundTint="@color/nimons_green"
 		android:textColor="@color/white" />
 

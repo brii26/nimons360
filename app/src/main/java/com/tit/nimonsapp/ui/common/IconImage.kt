@@ -18,14 +18,19 @@ import coil.compose.AsyncImage
 import com.tit.nimonsapp.R
 import kotlin.math.abs
 
-private val iconBgColors = listOf(
-    Color(0xFFFFCDD2), Color(0xFFFFF9C4), Color(0xFFC8E6C9),
-    Color(0xFFBBDEFB), Color(0xFFE1BEE7), Color(0xFFFFE0B2),
-    Color(0xFFB2EBF2), Color(0xFFF8BBD0),
-)
+private val iconBgColors =
+    listOf(
+        Color(0xFFFFCDD2),
+        Color(0xFFFFF9C4),
+        Color(0xFFC8E6C9),
+        Color(0xFFBBDEFB),
+        Color(0xFFE1BEE7),
+        Color(0xFFFFE0B2),
+        Color(0xFFB2EBF2),
+        Color(0xFFF8BBD0),
+    )
 
-fun iconBgColorFor(url: String): Color =
-    iconBgColors[abs(url.hashCode()) % iconBgColors.size]
+fun iconBgColorFor(url: String): Color = iconBgColors[abs(url.hashCode()) % iconBgColors.size]
 
 @Composable
 fun iconImage(

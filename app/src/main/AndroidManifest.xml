@@ -22,8 +22,7 @@
 		android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission
 		android:name="android.permission.CAMERA" />
-	<uses-feature
-		android:name="android.hardware.camera"
+	<uses-feature android:name="android.hardware.camera"
 		android:required="false" />
 
 	<queries>
@@ -56,26 +55,19 @@
 				<data android:host="family" />
 			</intent-filter>
 		</activity>
-		<service
-			android:name=".service.LocationForegroundService"
-			android:foregroundServiceType="location"
-			android:exported="false" />
-		<service
-			android:name=".service.PinDownloadService"
-			android:foregroundServiceType="dataSync"
-			android:exported="false" />
-		<service
-			android:name=".service.MyFirebaseMessagingService"
+		<service android:name=".service.LocationForegroundService"
+			android:foregroundServiceType="location" android:exported="false" />
+		<service android:name=".service.PinDownloadService"
+			android:foregroundServiceType="dataSync" android:exported="false" />
+		<service android:name=".service.MyFirebaseMessagingService"
 			android:exported="false">
 			<intent-filter>
 				<action android:name="com.google.firebase.MESSAGING_EVENT" />
 			</intent-filter>
 		</service>
-		<provider
-			android:name="androidx.core.content.FileProvider"
+		<provider android:name="androidx.core.content.FileProvider"
 			android:authorities="${applicationId}.fileprovider"
-			android:exported="false"
-			android:grantUriPermissions="true">
+			android:exported="false" android:grantUriPermissions="true">
 			<meta-data
 				android:name="android.support.FILE_PROVIDER_PATHS"
 				android:resource="@xml/file_paths" />

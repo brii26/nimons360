@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
-import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
+import com.tit.nimonsapp.data.network.Api
 
 @Composable
 fun homeHeader(
@@ -35,14 +35,16 @@ fun homeHeader(
     profileImageUrl: String? = null,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colorResource(R.color.white)),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(colorResource(R.color.white)),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -64,11 +66,13 @@ fun homeHeader(
                     if (profileImageUrl != null) {
                         val context = androidx.compose.ui.platform.LocalContext.current
                         AsyncImage(
-                            model = ImageRequest.Builder(context)
-                                .data(Api.getFullUrl(profileImageUrl) + "?t=${System.currentTimeMillis()}")
-                                .transformations(CircleCropTransformation())
-                                .crossfade(true)
-                                .build(),
+                            model =
+                                ImageRequest
+                                    .Builder(context)
+                                    .data(Api.getFullUrl(profileImageUrl) + "?t=${System.currentTimeMillis()}")
+                                    .transformations(CircleCropTransformation())
+                                    .crossfade(true)
+                                    .build(),
                             contentDescription = "Profile Photo",
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -84,10 +88,11 @@ fun homeHeader(
         }
 
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(Color(0xFFBDBDBD)),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(Color(0xFFBDBDBD)),
         )
     }
 }

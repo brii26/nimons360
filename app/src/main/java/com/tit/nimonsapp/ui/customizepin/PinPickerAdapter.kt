@@ -20,8 +20,9 @@ class PinPickerAdapter(
     private var avatarState: UserAvatarState = UserAvatarState(),
     private val onSelect: (PinOption) -> Unit,
 ) : RecyclerView.Adapter<PinPickerAdapter.VH>() {
-
-    inner class VH(view: View) : RecyclerView.ViewHolder(view) {
+    inner class VH(
+        view: View,
+    ) : RecyclerView.ViewHolder(view) {
         val card: MaterialCardView = view.findViewById(R.id.pin_card)
         val ivPin: ImageView = view.findViewById(R.id.iv_pin_option)
         val avAvatar: AvatarView = view.findViewById(R.id.av_pin_avatar)
@@ -36,14 +37,21 @@ class PinPickerAdapter(
         if (idx >= 0) notifyItemChanged(idx)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(
-        LayoutInflater.from(parent.context)
-            .inflate(R.layout.view_pin_picker_item, parent, false)
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int,
+    ) = VH(
+        LayoutInflater
+            .from(parent.context)
+            .inflate(R.layout.view_pin_picker_item, parent, false),
     )
 
     override fun getItemCount() = options.size
 
-    override fun onBindViewHolder(holder: VH, position: Int) {
+    override fun onBindViewHolder(
+        holder: VH,
+        position: Int,
+    ) {
         val option = options[position]
         val ctx = holder.itemView.context
         val selected = option.id == selectedId
@@ -55,7 +63,12 @@ class PinPickerAdapter(
         bindDownloadState(holder, option, ctx, downloaded, selected)
     }
 
-    private fun bindImage(holder: VH, option: PinOption, ctx: Context, downloaded: Boolean) {
+    private fun bindImage(
+        holder: VH,
+        option: PinOption,
+        ctx: Context,
+        downloaded: Boolean,
+    ) {
         when {
             option.isAvatar -> {
                 holder.ivPin.visibility = View.GONE
@@ -66,6 +79,7 @@ class PinPickerAdapter(
                     ContextCompat.getColor(ctx, R.color.nimons_green),
                 )
             }
+
             downloaded -> {
                 holder.ivPin.visibility = View.VISIBLE
                 holder.avAvatar.visibility = View.GONE
@@ -75,6 +89,7 @@ class PinPickerAdapter(
                     error(R.drawable.ic_marked_location_pin)
                 }
             }
+
             else -> {
                 holder.ivPin.visibility = View.GONE
                 holder.avAvatar.visibility = View.GONE

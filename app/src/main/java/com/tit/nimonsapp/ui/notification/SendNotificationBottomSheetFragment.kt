@@ -16,16 +16,17 @@ import com.tit.nimonsapp.ui.common.InputFieldView
 import kotlinx.coroutines.launch
 
 class SendNotificationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_send_notification) {
-
     companion object {
         const val TAG = "SendNotificationBottomSheet"
         private const val ARG_FAMILY_ID = "family_id"
         private const val ARG_TARGET_USER_ID = "target_user_id"
 
-        fun newInstance(familyId: Int, targetUserId: Int) =
-            SendNotificationBottomSheetFragment().apply {
-                arguments = bundleOf(ARG_FAMILY_ID to familyId, ARG_TARGET_USER_ID to targetUserId)
-            }
+        fun newInstance(
+            familyId: Int,
+            targetUserId: Int,
+        ) = SendNotificationBottomSheetFragment().apply {
+            arguments = bundleOf(ARG_FAMILY_ID to familyId, ARG_TARGET_USER_ID to targetUserId)
+        }
     }
 
     private val viewModel: SendNotificationViewModel by viewModels()
@@ -40,7 +41,10 @@ class SendNotificationBottomSheetFragment : AppBottomSheetFragment(R.layout.cont
         }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         val familyId = requireArguments().getInt(ARG_FAMILY_ID)

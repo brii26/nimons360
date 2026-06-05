@@ -16,7 +16,7 @@ fun memberAvatarRow(
     labels: List<String>,
     maxVisible: Int = 4,
 ) {
-    val overflowBg = MaterialTheme.colorScheme.primaryContainer 
+    val overflowBg = MaterialTheme.colorScheme.primaryContainer
     val overflowText = MaterialTheme.colorScheme.onPrimaryContainer
 
     Row(verticalAlignment = Alignment.CenterVertically) {

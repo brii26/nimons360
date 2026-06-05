@@ -21,19 +21,22 @@ import com.tit.nimonsapp.ui.common.AvatarView
 import kotlinx.coroutines.launch
 
 class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
-
     private val viewModel: CustomizePinViewModel by viewModels()
 
-    private val notifPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) {}
+    private val notifPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) {}
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
+            != PackageManager.PERMISSION_GRANTED
         ) {
             notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -52,16 +55,17 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
             if (hasSelected) findNavController().popBackStack()
         }
 
-        val adapter = PinPickerAdapter(
-            options = CustomizePinViewModel.PIN_OPTIONS,
-            selectedId = viewModel.selectedPinId.value,
-            avatarState = viewModel.avatar.value,
-            onSelect = {
-                viewModel.selectPin(it.id)
-                hasSelected = true
-                btnSetPin.alpha = 1.0f
-            },
-        )
+        val adapter =
+            PinPickerAdapter(
+                options = CustomizePinViewModel.PIN_OPTIONS,
+                selectedId = viewModel.selectedPinId.value,
+                avatarState = viewModel.avatar.value,
+                onSelect = {
+                    viewModel.selectPin(it.id)
+                    hasSelected = true
+                    btnSetPin.alpha = 1.0f
+                },
+            )
 
         rvPins.layoutManager = GridLayoutManager(requireContext(), 3)
         rvPins.adapter = adapter
@@ -76,16 +80,22 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
             viewModel.avatar.collect { state ->
                 adapter.updateAvatar(state)
                 if (viewModel.selectedPinId.value == "avatar") {
-                    renderCurrentPin(ivCurrentPin, avCurrentAvatar, tvCurrentName,
-                        CustomizePinViewModel.PIN_OPTIONS[0], state)
+                    renderCurrentPin(
+                        ivCurrentPin,
+                        avCurrentAvatar,
+                        tvCurrentName,
+                        CustomizePinViewModel.PIN_OPTIONS[0],
+                        state,
+                    )
                 }
             }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.selectedPinId.collect { pinId ->
-                val pin = CustomizePinViewModel.PIN_OPTIONS.find { it.id == pinId }
-                    ?: CustomizePinViewModel.PIN_OPTIONS[1]
+                val pin =
+                    CustomizePinViewModel.PIN_OPTIONS.find { it.id == pinId }
+                        ?: CustomizePinViewModel.PIN_OPTIONS[1]
                 renderCurrentPin(ivCurrentPin, avCurrentAvatar, tvCurrentName, pin, viewModel.avatar.value)
             }
         }
@@ -120,5 +130,4 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
             }
         }
     }
-
 }

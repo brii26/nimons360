@@ -24,8 +24,8 @@ import androidx.navigation.fragment.findNavController
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.R
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.databinding.FragmentProfileBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -67,68 +67,77 @@ class ProfileFragment : Fragment() {
     private fun handleImageSelected(uri: Uri) {
         lifecycleScope.launch {
             try {
-                val bytes = withContext(Dispatchers.IO) {
-                    val inputStream = requireContext().contentResolver.openInputStream(uri) ?: return@withContext null
-                    val originalBitmap = BitmapFactory.decodeStream(inputStream)
-                    inputStream.close()
+                val bytes =
+                    withContext(Dispatchers.IO) {
+                        val inputStream = requireContext().contentResolver.openInputStream(uri) ?: return@withContext null
+                        val originalBitmap = BitmapFactory.decodeStream(inputStream)
+                        inputStream.close()
 
-                    if (originalBitmap != null) {
-                        // Handle rotation
-                        val rotatedBitmap = try {
-                            val exifInputStream = requireContext().contentResolver.openInputStream(uri)
-                            val exif = if (exifInputStream != null) ExifInterface(exifInputStream) else null
-                            exifInputStream?.close()
-                            
-                            val orientation = exif?.getAttributeInt(
-                                ExifInterface.TAG_ORIENTATION,
-                                ExifInterface.ORIENTATION_NORMAL
-                            ) ?: ExifInterface.ORIENTATION_NORMAL
-                            
-                            val matrix = Matrix()
-                            when (orientation) {
-                                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-                                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-                                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-                            }
-                            
-                            if (!matrix.isIdentity) {
-                                Bitmap.createBitmap(
-                                    originalBitmap, 0, 0,
-                                    originalBitmap.width, originalBitmap.height,
-                                    matrix, true
+                        if (originalBitmap != null) {
+                            // Handle rotation
+                            val rotatedBitmap =
+                                try {
+                                    val exifInputStream = requireContext().contentResolver.openInputStream(uri)
+                                    val exif = if (exifInputStream != null) ExifInterface(exifInputStream) else null
+                                    exifInputStream?.close()
+
+                                    val orientation =
+                                        exif?.getAttributeInt(
+                                            ExifInterface.TAG_ORIENTATION,
+                                            ExifInterface.ORIENTATION_NORMAL,
+                                        ) ?: ExifInterface.ORIENTATION_NORMAL
+
+                                    val matrix = Matrix()
+                                    when (orientation) {
+                                        ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                                        ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                                        ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                                    }
+
+                                    if (!matrix.isIdentity) {
+                                        Bitmap.createBitmap(
+                                            originalBitmap,
+                                            0,
+                                            0,
+                                            originalBitmap.width,
+                                            originalBitmap.height,
+                                            matrix,
+                                            true,
+                                        )
+                                    } else {
+                                        originalBitmap
+                                    }
+                                } catch (e: Exception) {
+                                    originalBitmap
+                                }
+
+                            // Resize if too large (e.g., max 1024px)
+                            val maxSize = 1024
+                            val ratio =
+                                Math.min(
+                                    maxSize.toFloat() / rotatedBitmap.width,
+                                    maxSize.toFloat() / rotatedBitmap.height,
                                 )
-                            } else {
-                                originalBitmap
-                            }
-                        } catch (e: Exception) {
-                            originalBitmap
-                        }
 
-                        // Resize if too large (e.g., max 1024px)
-                        val maxSize = 1024
-                        val ratio = Math.min(
-                            maxSize.toFloat() / rotatedBitmap.width,
-                            maxSize.toFloat() / rotatedBitmap.height
-                        )
-                        
-                        val finalBitmap = if (ratio < 1.0) {
-                            Bitmap.createScaledBitmap(
-                                rotatedBitmap,
-                                (rotatedBitmap.width * ratio).toInt(),
-                                (rotatedBitmap.height * ratio).toInt(),
-                                true
-                            )
+                            val finalBitmap =
+                                if (ratio < 1.0) {
+                                    Bitmap.createScaledBitmap(
+                                        rotatedBitmap,
+                                        (rotatedBitmap.width * ratio).toInt(),
+                                        (rotatedBitmap.height * ratio).toInt(),
+                                        true,
+                                    )
+                                } else {
+                                    rotatedBitmap
+                                }
+
+                            val outputStream = ByteArrayOutputStream()
+                            finalBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+                            outputStream.toByteArray()
                         } else {
-                            rotatedBitmap
+                            null
                         }
-
-                        val outputStream = ByteArrayOutputStream()
-                        finalBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
-                        outputStream.toByteArray()
-                    } else {
-                        null
                     }
-                }
 
                 if (bytes != null) {
                     viewModel.uploadProfilePhoto(bytes, "profile_photo.jpg")
@@ -169,7 +178,7 @@ class ProfileFragment : Fragment() {
             val tempFile = File(requireContext().cacheDir, "temp_profile_image.jpg")
             if (tempFile.exists()) tempFile.delete()
             tempFile.createNewFile()
-            
+
             tempImageUri =
                 FileProvider.getUriForFile(
                     requireContext(),
@@ -236,17 +245,19 @@ class ProfileFragment : Fragment() {
                     requireBinding().notificationsSwitch.isChecked = state.isNotificationsEnabled
 
                     state.profile?.let { profile ->
-                        requireBinding().profileName.text = if (profile.fullName.length > 40) profile.fullName.take(40) + "…" else profile.fullName
+                        requireBinding().profileName.text =
+                            if (profile.fullName.length > 40) profile.fullName.take(40) + "…" else profile.fullName
                         requireBinding().profileEmail.text = profile.email
 
                         if (profile.profileImageUrl != null) {
                             requireBinding().profileAvatar.setImage { imageView ->
                                 val fullUrl = Api.getFullUrl(profile.profileImageUrl)
-                                val finalUrl = if (fullUrl?.contains("?") == true) {
-                                    "$fullUrl&t=${System.currentTimeMillis()}"
-                                } else {
-                                    "$fullUrl?t=${System.currentTimeMillis()}"
-                                }
+                                val finalUrl =
+                                    if (fullUrl?.contains("?") == true) {
+                                        "$fullUrl&t=${System.currentTimeMillis()}"
+                                    } else {
+                                        "$fullUrl?t=${System.currentTimeMillis()}"
+                                    }
                                 imageView.load(finalUrl) {
                                     crossfade(true)
                                     transformations(CircleCropTransformation())

@@ -9,10 +9,10 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import coil.load
 import coil.transform.CircleCropTransformation
-import com.google.android.material.button.MaterialButton
-import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import com.tit.nimonsapp.R
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.ui.map.UserOnMap
 
 class UserInfoBottomSheet(

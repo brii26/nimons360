@@ -27,27 +27,25 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.card.MaterialCardView
-import androidx.core.content.FileProvider
-import java.io.File
-import java.io.FileOutputStream
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import coil.transform.CircleCropTransformation
-import com.tit.nimonsapp.data.network.Api
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
 import com.tit.nimonsapp.MainActivity
 import com.tit.nimonsapp.R
+import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.repository.DeviceLocation
 import com.tit.nimonsapp.data.repository.LocationRepository
 import com.tit.nimonsapp.ui.common.AvatarView
@@ -65,6 +63,8 @@ import org.maplibre.android.maps.OnMapReadyCallback
 import org.maplibre.android.maps.Style
 import org.maplibre.android.plugins.markerview.MarkerView
 import org.maplibre.android.plugins.markerview.MarkerViewManager
+import java.io.File
+import java.io.FileOutputStream
 
 class MapFragment :
     Fragment(),
@@ -184,12 +184,16 @@ class MapFragment :
         cardWifiIcon = cardView.findViewById(R.id.map_card_wifi_icon)
         btnQuickGreeting = cardView.findViewById(R.id.btn_quick_greeting)
 
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        val greetingMessage = when {
-            hour in 5..11 -> "Good Morning"
-            hour in 12..17 -> "Good Afternoon"
-            else -> "Good Night"
-        }
+        val hour =
+            java.util.Calendar
+                .getInstance()
+                .get(java.util.Calendar.HOUR_OF_DAY)
+        val greetingMessage =
+            when {
+                hour in 5..11 -> "Good Morning"
+                hour in 12..17 -> "Good Afternoon"
+                else -> "Good Night"
+            }
         btnQuickGreeting.text = "Send $greetingMessage"
         btnQuickGreeting.setOnClickListener {
             val fid = quickGreetingFamilyId ?: return@setOnClickListener
@@ -202,7 +206,9 @@ class MapFragment :
                 viewModel.uiState.collect { state ->
                     if (state.quickGreetingSent) {
                         viewModel.consumeQuickGreetingSent()
-                        android.widget.Toast.makeText(requireContext(), "Sent!", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast
+                            .makeText(requireContext(), "Sent!", android.widget.Toast.LENGTH_SHORT)
+                            .show()
                     }
                 }
             }
@@ -393,7 +399,11 @@ class MapFragment :
                         if (profileUrl != null) {
                             markerView.setMarkerImage(profileUrl)
                         } else {
-                            val initial = state.currentUserProfile?.fullName?.take(1)?.uppercase() ?: "M"
+                            val initial =
+                                state.currentUserProfile
+                                    ?.fullName
+                                    ?.take(1)
+                                    ?.uppercase() ?: "M"
                             markerView.setMarkerData(initial)
                         }
                     }
@@ -417,7 +427,8 @@ class MapFragment :
     }
 
     private fun setupShareInstagramButton(view: View) {
-        view.findViewById<View>(R.id.btn_instagram)
+        view
+            .findViewById<View>(R.id.btn_instagram)
             ?.setOnClickListener { shareMapToInstagram() }
     }
 
@@ -427,16 +438,17 @@ class MapFragment :
 
         val root = view as? ViewGroup ?: return
         val hiddenViews = mutableListOf<View>()
-        
+
         // Explicitly hide known UI components
-        val idsToHide = listOf(
-            R.id.map_search_bar,
-            R.id.member_search_dropdown,
-            R.id.btn_instagram,
-            R.id.fab_recenter,
-            R.id.map_user_card
-        )
-        
+        val idsToHide =
+            listOf(
+                R.id.map_search_bar,
+                R.id.member_search_dropdown,
+                R.id.btn_instagram,
+                R.id.fab_recenter,
+                R.id.map_user_card,
+            )
+
         idsToHide.forEach { id ->
             root.findViewById<View>(id)?.let { v ->
                 if (v.visibility == View.VISIBLE) {
@@ -449,19 +461,20 @@ class MapFragment :
         // Longer delay to ensure hardware buffers are updated and UI is gone
         Handler(Looper.getMainLooper()).postDelayed({
             if (!isAdded) return@postDelayed
-            
+
             try {
                 val bitmap = Bitmap.createBitmap(mapView.width, mapView.height, Bitmap.Config.ARGB_8888)
                 val locationOfViewInWindow = IntArray(2)
                 mapView.getLocationInWindow(locationOfViewInWindow)
 
                 val window = requireActivity().window
-                val rect = Rect(
-                    locationOfViewInWindow[0],
-                    locationOfViewInWindow[1],
-                    locationOfViewInWindow[0] + mapView.width,
-                    locationOfViewInWindow[1] + mapView.height
-                )
+                val rect =
+                    Rect(
+                        locationOfViewInWindow[0],
+                        locationOfViewInWindow[1],
+                        locationOfViewInWindow[0] + mapView.width,
+                        locationOfViewInWindow[1] + mapView.height,
+                    )
 
                 PixelCopy.request(window, rect, bitmap, { copyResult ->
                     // Restore UI visibility immediately after capture request
@@ -497,17 +510,19 @@ class MapFragment :
             FileOutputStream(file).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
             }
-            val uri: Uri = FileProvider.getUriForFile(
-                requireContext(),
-                "${requireContext().packageName}.fileprovider",
-                file,
-            )
+            val uri: Uri =
+                FileProvider.getUriForFile(
+                    requireContext(),
+                    "${requireContext().packageName}.fileprovider",
+                    file,
+                )
 
-            val intent = Intent("com.instagram.share.ADD_TO_STORY").apply {
-                setDataAndType(uri, "image/jpeg")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                putExtra("source_application", requireContext().packageName)
-            }
+            val intent =
+                Intent("com.instagram.share.ADD_TO_STORY").apply {
+                    setDataAndType(uri, "image/jpeg")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    putExtra("source_application", requireContext().packageName)
+                }
 
             val pm = requireContext().packageManager
             val activities = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
@@ -516,11 +531,12 @@ class MapFragment :
                 requireActivity().grantUriPermission(packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 startActivity(intent)
             } else {
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "image/jpeg"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
+                val shareIntent =
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = "image/jpeg"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
                 startActivity(Intent.createChooser(shareIntent, "Share Map"))
             }
         } catch (e: Exception) {
@@ -532,7 +548,8 @@ class MapFragment :
     }
 
     private fun setupRecenterButton(view: View) {
-        view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab_recenter)
+        view
+            .findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab_recenter)
             ?.apply {
                 setOnClickListener {
                     if (!::mapLibreMap.isInitialized) return@setOnClickListener
@@ -552,8 +569,20 @@ class MapFragment :
     private fun setupSearchBar() {
         mapSearchEditText.addTextChangedListener(
             object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int,
+                ) {}
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int,
+                ) {}
+
                 override fun afterTextChanged(s: Editable?) {
                     val query = s?.toString() ?: ""
                     viewModel.updateSearchQuery(query)
@@ -568,42 +597,51 @@ class MapFragment :
             memberSearchDropdown.visibility = View.GONE
             return
         }
-        val matches = viewModel.uiState.value.otherUsers.values
-            .filter { it.fullName.contains(query, ignoreCase = true) }
-            .filter { it.latitude != 0.0 && it.longitude != 0.0 }
+        val matches =
+            viewModel.uiState.value.otherUsers.values
+                .filter { it.fullName.contains(query, ignoreCase = true) }
+                .filter { it.latitude != 0.0 && it.longitude != 0.0 }
         if (matches.isEmpty()) {
             memberSearchDropdown.visibility = View.GONE
             return
         }
         memberSearchDropdown.visibility = View.VISIBLE
-        rvMemberSearch.adapter = MemberSearchAdapter(matches) { user ->
-            memberSearchDropdown.visibility = View.GONE
-            mapSearchEditText.setText("")
-            viewModel.updateSearchQuery("")
-            mapSearchEditText.clearFocus()
-            (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
-                .hideSoftInputFromWindow(mapSearchEditText.windowToken, 0)
-            if (::mapLibreMap.isInitialized) {
-                mapLibreMap.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(LatLng(user.latitude, user.longitude), 15.0),
-                    800,
-                )
+        rvMemberSearch.adapter =
+            MemberSearchAdapter(matches) { user ->
+                memberSearchDropdown.visibility = View.GONE
+                mapSearchEditText.setText("")
+                viewModel.updateSearchQuery("")
+                mapSearchEditText.clearFocus()
+                (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                    .hideSoftInputFromWindow(mapSearchEditText.windowToken, 0)
+                if (::mapLibreMap.isInitialized) {
+                    mapLibreMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(LatLng(user.latitude, user.longitude), 15.0),
+                        800,
+                    )
+                }
             }
-        }
     }
 
     private inner class MemberSearchAdapter(
         private val items: List<UserOnMap>,
         private val onSelect: (UserOnMap) -> Unit,
     ) : RecyclerView.Adapter<MemberSearchAdapter.VH>() {
-        inner class VH(val view: View) : RecyclerView.ViewHolder(view)
+        inner class VH(
+            val view: View,
+        ) : RecyclerView.ViewHolder(view)
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            VH(LayoutInflater.from(parent.context).inflate(R.layout.item_member_search_result, parent, false))
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ) = VH(LayoutInflater.from(parent.context).inflate(R.layout.item_member_search_result, parent, false))
 
         override fun getItemCount() = items.size
 
-        override fun onBindViewHolder(holder: VH, position: Int) {
+        override fun onBindViewHolder(
+            holder: VH,
+            position: Int,
+        ) {
             val user = items[position]
             holder.view.findViewById<TextView>(R.id.tv_name).text = user.fullName
             val avatar = holder.view.findViewById<AvatarView>(R.id.avatar)
@@ -615,10 +653,13 @@ class MapFragment :
                     }
                 }
             } else {
-                val initials = user.fullName.split(" ")
-                    .mapNotNull { it.firstOrNull()?.uppercaseChar()?.toString() }
-                    .take(2).joinToString("")
-                    .ifEmpty { "?" }
+                val initials =
+                    user.fullName
+                        .split(" ")
+                        .mapNotNull { it.firstOrNull()?.uppercaseChar()?.toString() }
+                        .take(2)
+                        .joinToString("")
+                        .ifEmpty { "?" }
                 avatar.setLetter(initials, getMarkerColor(user.userId))
             }
             holder.view.setOnClickListener { onSelect(user) }
@@ -700,10 +741,11 @@ class MapFragment :
             }
         }
 
-        val selectedPinId = requireContext()
-            .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
-            ?: CustomizePinViewModel.DEFAULT_PIN_ID
+        val selectedPinId =
+            requireContext()
+                .getSharedPreferences(CustomizePinViewModel.PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(CustomizePinViewModel.KEY_SELECTED_PIN, CustomizePinViewModel.DEFAULT_PIN_ID)
+                ?: CustomizePinViewModel.DEFAULT_PIN_ID
 
         locations.forEach { location ->
             val id = location.id ?: return@forEach
@@ -711,36 +753,42 @@ class MapFragment :
                 val density = resources.displayMetrics.density
                 val pinW: Float
                 val pinH: Float
-                val markerView: View = if (selectedPinId == "avatar") {
-                    pinW = 52 * density
-                    pinH = 60 * density
-                    LayoutInflater.from(requireContext())
-                        .inflate(R.layout.view_map_marker_avatar_pin, null).apply {
-                            layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
-                            isClickable = true
-                            isFocusable = true
-                        }.also { v ->
-                            v.findViewById<AvatarView>(R.id.marker_avatar)
-                                .setIcon(R.drawable.ic_pine_tree, ContextCompat.getColor(requireContext(), R.color.nimons_green))
-                        }
-                } else {
-                    pinW = 28 * density
-                    pinH = 36 * density
-                    LayoutInflater.from(requireContext())
-                        .inflate(R.layout.view_map_marker_marked_location, null).apply {
-                            layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
-                        }.also { v ->
-                            val iv = v.findViewById<ImageView>(R.id.iv_pin)
-                            if (cachedPinUrl != null) {
-                                iv.load(cachedPinUrl) {
-                                    placeholder(R.drawable.ic_marked_location_pin)
-                                    error(R.drawable.ic_marked_location_pin)
-                                }
-                            } else {
-                                iv.setImageResource(R.drawable.ic_marked_location_pin)
+                val markerView: View =
+                    if (selectedPinId == "avatar") {
+                        pinW = 52 * density
+                        pinH = 60 * density
+                        LayoutInflater
+                            .from(requireContext())
+                            .inflate(R.layout.view_map_marker_avatar_pin, null)
+                            .apply {
+                                layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
+                                isClickable = true
+                                isFocusable = true
+                            }.also { v ->
+                                v
+                                    .findViewById<AvatarView>(R.id.marker_avatar)
+                                    .setIcon(R.drawable.ic_pine_tree, ContextCompat.getColor(requireContext(), R.color.nimons_green))
                             }
-                        }
-                }
+                    } else {
+                        pinW = 28 * density
+                        pinH = 36 * density
+                        LayoutInflater
+                            .from(requireContext())
+                            .inflate(R.layout.view_map_marker_marked_location, null)
+                            .apply {
+                                layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
+                            }.also { v ->
+                                val iv = v.findViewById<ImageView>(R.id.iv_pin)
+                                if (cachedPinUrl != null) {
+                                    iv.load(cachedPinUrl) {
+                                        placeholder(R.drawable.ic_marked_location_pin)
+                                        error(R.drawable.ic_marked_location_pin)
+                                    }
+                                } else {
+                                    iv.setImageResource(R.drawable.ic_marked_location_pin)
+                                }
+                            }
+                    }
 
                 val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
                 marker.setOnPositionUpdateListener { point ->
@@ -768,7 +816,10 @@ class MapFragment :
             }
         } else {
             cardAvatar.setLetter(
-                user.fullName.take(1).uppercase().ifBlank { "?" },
+                user.fullName
+                    .take(1)
+                    .uppercase()
+                    .ifBlank { "?" },
                 getMarkerColor(user.userId),
             )
         }
@@ -777,11 +828,12 @@ class MapFragment :
         cardBattery.text = "${user.batteryLevel}%"
         cardCharging.visibility = if (user.isCharging) View.VISIBLE else View.GONE
         cardLocation.text = String.format("%.3f,\n%.3f", user.latitude, user.longitude)
-        cardWifi.text = when (user.internetStatus) {
-            "wifi" -> "WiFi"
-            "mobile" -> "Mobile"
-            else -> "—"
-        }
+        cardWifi.text =
+            when (user.internetStatus) {
+                "wifi" -> "WiFi"
+                "mobile" -> "Mobile"
+                else -> "—"
+            }
         cardWifiIcon.setColorFilter(
             when (user.internetStatus) {
                 "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)
@@ -845,11 +897,12 @@ class MapFragment :
         val lng = location.longitude
         cardLocation.text = if (lat == 0.0 && lng == 0.0) "—" else String.format("%.3f,\n%.3f", lat, lng)
 
-        cardWifi.text = when (location.internetStatus) {
-            "wifi" -> "WiFi"
-            "mobile" -> "Mobile"
-            else -> "—"
-        }
+        cardWifi.text =
+            when (location.internetStatus) {
+                "wifi" -> "WiFi"
+                "mobile" -> "Mobile"
+                else -> "—"
+            }
         cardWifiIcon.setColorFilter(
             when (location.internetStatus) {
                 "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)

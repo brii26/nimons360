@@ -33,34 +33,25 @@
 					android:layout_height="88dp" android:clipChildren="false">
 
 					<FrameLayout android:id="@+id/profile_avatar_container"
-						     android:layout_width="88dp"
-						     android:layout_height="88dp" 
-						     android:clipChildren="false"
-						     android:clickable="true"
-						     android:focusable="true"
-						     android:background="?attr/selectableItemBackgroundBorderless"
-						     android:contentDescription="Edit profile photo">
+						android:layout_width="88dp" android:layout_height="88dp"
+						android:clipChildren="false" android:clickable="true"
+						android:focusable="true"
+						android:background="?attr/selectableItemBackgroundBorderless"
+						android:contentDescription="Edit profile photo">
 
-					  <com.tit.nimonsapp.ui.common.AvatarView
-					      android:id="@+id/profile_avatar" 
-					      android:layout_width="88dp"
-					      android:layout_height="88dp" 
-					      app:avatarShape="circle"
-					      app:avatarText="?" />
+						<com.tit.nimonsapp.ui.common.AvatarView
+							android:id="@+id/profile_avatar" android:layout_width="88dp"
+							android:layout_height="88dp" app:avatarShape="circle"
+							app:avatarText="?" />
 
-					  <ImageButton android:id="@+id/edit_avatar_badge"
-						       android:layout_width="28dp" 
-						       android:layout_height="28dp"
-						       android:layout_gravity="bottom|end"
-						       android:layout_marginEnd="-3dp" 
-						       android:layout_marginBottom="0dp"
-						       android:background="@drawable/bg_avatar_edit_badge"
-						       android:src="@drawable/ic_edit" 
-						       android:scaleType="centerInside"
-						       android:padding="5dp"
-						       android:clickable="false"
-						       android:focusable="false"
-						       android:importantForAccessibility="no" />
+						<ImageButton android:id="@+id/edit_avatar_badge"
+							android:layout_width="28dp" android:layout_height="28dp"
+							android:layout_gravity="bottom|end"
+							android:layout_marginEnd="-3dp" android:layout_marginBottom="0dp"
+							android:background="@drawable/bg_avatar_edit_badge"
+							android:src="@drawable/ic_edit" android:scaleType="centerInside"
+							android:padding="5dp" android:clickable="false"
+							android:focusable="false" android:importantForAccessibility="no" />
 					</FrameLayout>
 
 				</FrameLayout>
@@ -86,10 +77,8 @@
 					android:id="@+id/edit_name_button"
 					style="@style/Widget.Material3.Button.TextButton"
 					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="8dp"
-					android:text="Edit Name"
-					app:icon="@drawable/ic_edit"
+					android:layout_height="wrap_content" android:layout_marginTop="8dp"
+					android:text="Edit Name" app:icon="@drawable/ic_edit"
 					android:textColor="@color/nimons_on_green_container"
 					app:iconTint="@color/nimons_on_green_container" />
 
@@ -114,44 +103,39 @@
 				android:layout_height="wrap_content" android:orientation="vertical">
 
 				<LinearLayout android:layout_width="match_parent"
-					android:layout_height="wrap_content" android:orientation="horizontal"
-					android:gravity="center_vertical" android:padding="16dp">
+					android:layout_height="wrap_content"
+					android:orientation="horizontal" android:gravity="center_vertical"
+					android:padding="16dp">
 
-					<ImageView
-						android:layout_width="24dp"
-						android:layout_height="24dp"
-						android:src="@drawable/ic_location"
+					<ImageView android:layout_width="24dp"
+						android:layout_height="24dp" android:src="@drawable/ic_location"
 						app:tint="?attr/colorOnSurfaceVariant" />
 
 					<TextView android:layout_width="0dp"
 						android:layout_height="wrap_content" android:layout_weight="1"
-						android:layout_marginStart="16dp"
-						android:text="Share My Location" android:textSize="16sp"
-						android:textColor="?attr/colorOnSurface" />
+						android:layout_marginStart="16dp" android:text="Share My Location"
+						android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
 
 					<com.google.android.material.materialswitch.MaterialSwitch
-					    android:id="@+id/location_sharing_switch"
-					    android:layout_width="wrap_content"
-					    android:layout_height="wrap_content"
-					    android:contentDescription="Toggle location sharing" />
+						android:id="@+id/location_sharing_switch"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:contentDescription="Toggle location sharing" />
 
 				</LinearLayout>
 
-				<View
-					android:layout_width="match_parent"
-					android:layout_height="1dp"
-					android:layout_marginStart="16dp"
+				<View android:layout_width="match_parent"
+					android:layout_height="1dp" android:layout_marginStart="16dp"
 					android:layout_marginEnd="16dp"
 					android:background="?attr/colorOutlineVariant" />
 
 				<LinearLayout android:layout_width="match_parent"
-					android:layout_height="wrap_content" android:orientation="horizontal"
-					android:gravity="center_vertical" android:padding="16dp">
+					android:layout_height="wrap_content"
+					android:orientation="horizontal" android:gravity="center_vertical"
+					android:padding="16dp">
 
-					<ImageView
-						android:layout_width="24dp"
-						android:layout_height="24dp"
-						android:src="@drawable/ic_notif"
+					<ImageView android:layout_width="24dp"
+						android:layout_height="24dp" android:src="@drawable/ic_notif"
 						app:tint="?attr/colorOnSurfaceVariant" />
 
 					<TextView android:layout_width="0dp"
@@ -173,12 +157,10 @@
 
 		<!-- Back to home button -->
 		<com.google.android.material.button.MaterialButton
-		    android:id="@+id/back_home_button" 
-		    style="@style/Button.Filled"
-		    android:layout_marginTop="24dp" 
-		    android:text="Back to Home"
-		    app:backgroundTint="@color/nimons_green_container"
-		    android:textColor="@color/nimons_on_green_container" />
+			android:id="@+id/back_home_button" style="@style/Button.Filled"
+			android:layout_marginTop="24dp" android:text="Back to Home"
+			app:backgroundTint="@color/nimons_green_container"
+			android:textColor="@color/nimons_on_green_container" />
 
 		<!-- Sign out button -->
 		<com.google.android.material.button.MaterialButton

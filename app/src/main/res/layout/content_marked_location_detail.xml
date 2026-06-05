@@ -1,158 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+	<LinearLayout android:layout_width="match_parent"
+		android:layout_height="wrap_content" android:orientation="vertical">
 
-        <!-- Title: location name -->
-        <TextView
-            android:id="@+id/tv_detail_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+		<!-- Title: location name -->
+		<TextView android:id="@+id/tv_detail_title"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:textSize="20sp"
+			android:textStyle="bold" android:textColor="@color/black"
+			android:layout_marginBottom="8dp" />
 
-        <!-- Lat/Lng chip with pin icon inside -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_chip_green"
-            android:paddingStart="8dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:layout_marginBottom="16dp">
+		<!-- Lat/Lng chip with pin icon inside -->
+		<LinearLayout android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:orientation="horizontal"
+			android:gravity="center_vertical"
+			android:background="@drawable/bg_chip_green"
+			android:paddingStart="8dp" android:paddingEnd="10dp"
+			android:paddingTop="4dp" android:paddingBottom="4dp"
+			android:layout_marginBottom="16dp">
 
-            <ImageView
-                android:id="@+id/iv_detail_chip_pin"
-                android:layout_width="10dp"
-                android:layout_height="13dp"
-                android:src="@drawable/ic_marked_location_pin"
-                android:scaleType="fitCenter"
-                android:layout_marginEnd="5dp" />
+			<ImageView android:id="@+id/iv_detail_chip_pin"
+				android:layout_width="10dp" android:layout_height="13dp"
+				android:src="@drawable/ic_marked_location_pin"
+				android:scaleType="fitCenter" android:layout_marginEnd="5dp" />
 
-            <TextView
-                android:id="@+id/tv_detail_latlng"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="11sp"
-                android:textColor="@color/nimons_on_green_container" />
+			<TextView android:id="@+id/tv_detail_latlng"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:textSize="11sp"
+				android:textColor="@color/nimons_on_green_container" />
 
-        </LinearLayout>
+		</LinearLayout>
 
-        <!-- PHOTOS -->
-        <TextView
-            android:id="@+id/tv_detail_photos_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="PHOTOS"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:textColor="@color/section_label"
-            android:letterSpacing="0.08"
-            android:layout_marginBottom="6dp"
-            android:visibility="gone" />
+		<!-- PHOTOS -->
+		<TextView android:id="@+id/tv_detail_photos_label"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:text="PHOTOS"
+			android:textSize="11sp" android:textStyle="bold"
+			android:textColor="@color/section_label" android:letterSpacing="0.08"
+			android:layout_marginBottom="6dp" android:visibility="gone" />
 
-        <HorizontalScrollView
-            android:id="@+id/scroll_detail_photos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
-            android:visibility="gone">
+		<HorizontalScrollView
+			android:id="@+id/scroll_detail_photos"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginBottom="14dp" android:visibility="gone">
 
-            <LinearLayout
-                android:id="@+id/detail_photos_container"
-                android:layout_width="wrap_content"
-                android:layout_height="100dp"
-                android:orientation="horizontal" />
+			<LinearLayout android:id="@+id/detail_photos_container"
+				android:layout_width="wrap_content" android:layout_height="100dp"
+				android:orientation="horizontal" />
 
-        </HorizontalScrollView>
+		</HorizontalScrollView>
 
-        <!-- DESCRIPTION -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="DESCRIPTION"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:textColor="@color/section_label"
-            android:letterSpacing="0.08"
-            android:layout_marginBottom="6dp" />
+		<!-- DESCRIPTION -->
+		<TextView android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:text="DESCRIPTION"
+			android:textSize="11sp" android:textStyle="bold"
+			android:textColor="@color/section_label" android:letterSpacing="0.08"
+			android:layout_marginBottom="6dp" />
 
-        <TextView
-            android:id="@+id/tv_detail_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_input_selector"
-            android:padding="12dp"
-            android:textSize="14sp"
-            android:minLines="3"
-            android:gravity="top|start" />
+		<TextView android:id="@+id/tv_detail_description"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginBottom="16dp"
+			android:background="@drawable/bg_input_selector"
+			android:padding="12dp" android:textSize="14sp" android:minLines="3"
+			android:gravity="top|start" />
 
-        <!-- Navigate button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_detail_navigate"
-            style="@style/Button.Filled"
-            android:paddingTop="15dp"
-            android:paddingBottom="15dp"
-            android:layout_marginBottom="4dp"
-            android:text="Open in Google Maps"
-            android:textAllCaps="false"
-            android:textSize="14sp"
-            app:backgroundTint="@color/nimons_green"
-            android:textColor="@color/white" />
+		<!-- Navigate button -->
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/btn_detail_navigate" style="@style/Button.Filled"
+			android:paddingTop="15dp" android:paddingBottom="15dp"
+			android:layout_marginBottom="4dp" android:text="Open in Google Maps"
+			android:textAllCaps="false" android:textSize="14sp"
+			app:backgroundTint="@color/nimons_green"
+			android:textColor="@color/white" />
 
-        <!-- Edit + Delete buttons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+		<!-- Edit + Delete buttons -->
+		<LinearLayout android:layout_width="match_parent"
+			android:layout_height="wrap_content" android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_detail_edit"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:paddingTop="15dp"
-                android:paddingBottom="15dp"
-                android:text="Edit"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textColor="@color/black"
-                app:cornerRadius="17dp"
-                app:strokeColor="@color/chip_unselected_stroke"
-                app:strokeWidth="1dp" />
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/btn_detail_edit"
+				style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+				android:layout_width="0dp" android:layout_height="wrap_content"
+				android:layout_weight="1" android:layout_marginEnd="4dp"
+				android:paddingTop="15dp" android:paddingBottom="15dp"
+				android:text="Edit" android:textAllCaps="false"
+				android:textSize="14sp" android:textColor="@color/black"
+				app:cornerRadius="17dp"
+				app:strokeColor="@color/chip_unselected_stroke"
+				app:strokeWidth="1dp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_detail_delete"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:paddingTop="15dp"
-                android:paddingBottom="15dp"
-                android:text="Delete"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textColor="#E53935"
-                app:cornerRadius="17dp"
-                app:strokeColor="#E53935"
-                app:strokeWidth="1dp" />
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/btn_detail_delete"
+				style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+				android:layout_width="0dp" android:layout_height="wrap_content"
+				android:layout_weight="1" android:paddingTop="15dp"
+				android:paddingBottom="15dp" android:text="Delete"
+				android:textAllCaps="false" android:textSize="14sp"
+				android:textColor="#E53935" app:cornerRadius="17dp"
+				app:strokeColor="#E53935" app:strokeWidth="1dp" />
 
-        </LinearLayout>
+		</LinearLayout>
 
-    </LinearLayout>
+	</LinearLayout>
 </androidx.core.widget.NestedScrollView>
