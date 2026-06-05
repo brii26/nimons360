@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 class DatabaseHelper(
     context: Context,
-) : SQLiteOpenHelper(context, "database_pinned.db", null, 2) {
+) : SQLiteOpenHelper(context, "database_pinned.db", null, 3) {
     companion object {
         private var instance: DatabaseHelper? = null
 
@@ -54,17 +54,28 @@ class DatabaseHelper(
             )
             """.trimIndent(),
         )
+
+        db.execSQL(createLocationHistoryTable())
     }
+
+    private fun createLocationHistoryTable() =
+        """
+        CREATE TABLE IF NOT EXISTS ${LocationHistory.TABLE} (
+            ${LocationHistory.ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+            ${LocationHistory.LATITUDE} REAL NOT NULL,
+            ${LocationHistory.LONGITUDE} REAL NOT NULL,
+            ${LocationHistory.RECORDED_AT} INTEGER NOT NULL
+        )
+        """.trimIndent()
 
     override fun onUpgrade(
         db: SQLiteDatabase,
         oldVersion: Int,
         newVersion: Int,
     ) {
-        db.execSQL("DROP TABLE IF EXISTS ${LocationPhoto.TABLE}")
-        db.execSQL("DROP TABLE IF EXISTS ${MarkedLocation.TABLE}")
-        db.execSQL("DROP TABLE IF EXISTS ${PinnedFamily.TABLE_PINNED}")
-        onCreate(db)
+        if (oldVersion < 3) {
+            db.execSQL(createLocationHistoryTable())
+        }
     }
 
     // ==============================
@@ -295,6 +306,83 @@ class DatabaseHelper(
         db.delete(LocationPhoto.TABLE, "${LocationPhoto.ID} = ?", arrayOf(id.toString()))
         return filePath
     }
+}
+
+    // ==============================
+    // LocationHistory
+    // ==============================
+
+    fun insertLocationHistory(
+        latitude: Double,
+        longitude: Double,
+        recordedAt: Long,
+    ) {
+        val values =
+            ContentValues().apply {
+                put(LocationHistory.LATITUDE, latitude)
+                put(LocationHistory.LONGITUDE, longitude)
+                put(LocationHistory.RECORDED_AT, recordedAt)
+            }
+        writableDatabase.insert(LocationHistory.TABLE, null, values)
+    }
+
+    fun getLocationHistoryAsc(): List<LocationHistory> {
+        val result = mutableListOf<LocationHistory>()
+        val cursor =
+            readableDatabase.rawQuery(
+                "SELECT * FROM ${LocationHistory.TABLE} ORDER BY ${LocationHistory.RECORDED_AT} ASC",
+                null,
+            )
+        while (cursor.moveToNext()) result.add(cursorToLocationHistory(cursor))
+        cursor.close()
+        return result
+    }
+
+    fun getLocationHistoryInRange(
+        fromMillis: Long,
+        toMillis: Long,
+    ): List<LocationHistory> {
+        val result = mutableListOf<LocationHistory>()
+        val cursor =
+            readableDatabase.rawQuery(
+                "SELECT * FROM ${LocationHistory.TABLE} WHERE ${LocationHistory.RECORDED_AT} >= ? AND ${LocationHistory.RECORDED_AT} < ? ORDER BY ${LocationHistory.RECORDED_AT} ASC",
+                arrayOf(fromMillis.toString(), toMillis.toString()),
+            )
+        while (cursor.moveToNext()) result.add(cursorToLocationHistory(cursor))
+        cursor.close()
+        return result
+    }
+
+    fun getRecentLocationHistory(limit: Int = 20): List<LocationHistory> {
+        val result = mutableListOf<LocationHistory>()
+        val cursor =
+            readableDatabase.rawQuery(
+                "SELECT * FROM ${LocationHistory.TABLE} ORDER BY ${LocationHistory.RECORDED_AT} DESC LIMIT ?",
+                arrayOf(limit.toString()),
+            )
+        while (cursor.moveToNext()) result.add(cursorToLocationHistory(cursor))
+        cursor.close()
+        return result
+    }
+
+    fun getActiveDaysCount(): Int {
+        val cursor =
+            readableDatabase.rawQuery(
+                "SELECT COUNT(DISTINCT date(${LocationHistory.RECORDED_AT}/1000, 'unixepoch', 'localtime')) FROM ${LocationHistory.TABLE}",
+                null,
+            )
+        val count = if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        cursor.close()
+        return count
+    }
+
+    private fun cursorToLocationHistory(cursor: Cursor) =
+        LocationHistory(
+            id = cursor.getLong(cursor.getColumnIndexOrThrow(LocationHistory.ID)),
+            latitude = cursor.getDouble(cursor.getColumnIndexOrThrow(LocationHistory.LATITUDE)),
+            longitude = cursor.getDouble(cursor.getColumnIndexOrThrow(LocationHistory.LONGITUDE)),
+            recordedAt = cursor.getLong(cursor.getColumnIndexOrThrow(LocationHistory.RECORDED_AT)),
+        )
 }
 
 val Context.database: DatabaseHelper
