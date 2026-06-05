@@ -270,17 +270,21 @@ class DatabaseHelper(
 
     fun getPhotoById(id: Long): LocationPhoto? {
         val db = readableDatabase
-        val cursor = db.rawQuery(
-            "SELECT * FROM ${LocationPhoto.TABLE} WHERE ${LocationPhoto.ID} = ?",
-            arrayOf(id.toString()),
-        )
-        val photo = if (cursor.moveToFirst()) {
-            LocationPhoto(
-                id = cursor.getLong(cursor.getColumnIndexOrThrow(LocationPhoto.ID)),
-                locationId = cursor.getLong(cursor.getColumnIndexOrThrow(LocationPhoto.LOCATION_ID)),
-                filePath = cursor.getString(cursor.getColumnIndexOrThrow(LocationPhoto.FILE_PATH)),
+        val cursor =
+            db.rawQuery(
+                "SELECT * FROM ${LocationPhoto.TABLE} WHERE ${LocationPhoto.ID} = ?",
+                arrayOf(id.toString()),
             )
-        } else null
+        val photo =
+            if (cursor.moveToFirst()) {
+                LocationPhoto(
+                    id = cursor.getLong(cursor.getColumnIndexOrThrow(LocationPhoto.ID)),
+                    locationId = cursor.getLong(cursor.getColumnIndexOrThrow(LocationPhoto.LOCATION_ID)),
+                    filePath = cursor.getString(cursor.getColumnIndexOrThrow(LocationPhoto.FILE_PATH)),
+                )
+            } else {
+                null
+            }
         cursor.close()
         return photo
     }
@@ -291,7 +295,6 @@ class DatabaseHelper(
         db.delete(LocationPhoto.TABLE, "${LocationPhoto.ID} = ?", arrayOf(id.toString()))
         return filePath
     }
-
 }
 
 val Context.database: DatabaseHelper

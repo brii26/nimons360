@@ -70,7 +70,8 @@
 		<item name="android:textColor">@color/section_label</item>
 	</style>
 
-	<style name="ShapeAppearanceOverlay.Circle" parent="ShapeAppearance.MaterialComponents.SmallComponent">
+	<style name="ShapeAppearanceOverlay.Circle"
+		parent="ShapeAppearance.MaterialComponents.SmallComponent">
 		<item name="cornerFamily">rounded</item>
 		<item name="cornerSize">50%</item>
 	</style>

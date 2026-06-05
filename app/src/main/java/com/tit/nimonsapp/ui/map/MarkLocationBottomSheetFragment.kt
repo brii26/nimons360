@@ -39,21 +39,29 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
         private const val ARG_NAME = "name"
         private const val ARG_DESCRIPTION = "description"
 
-        fun newInstance(lat: Double, lng: Double) =
-            MarkLocationBottomSheetFragment().apply {
-                arguments = bundleOf(ARG_LAT to lat, ARG_LNG to lng)
-            }
+        fun newInstance(
+            lat: Double,
+            lng: Double,
+        ) = MarkLocationBottomSheetFragment().apply {
+            arguments = bundleOf(ARG_LAT to lat, ARG_LNG to lng)
+        }
 
-        fun newInstanceEdit(locationId: Long, lat: Double, lng: Double, name: String, description: String) =
-            MarkLocationBottomSheetFragment().apply {
-                arguments = bundleOf(
+        fun newInstanceEdit(
+            locationId: Long,
+            lat: Double,
+            lng: Double,
+            name: String,
+            description: String,
+        ) = MarkLocationBottomSheetFragment().apply {
+            arguments =
+                bundleOf(
                     ARG_LAT to lat,
                     ARG_LNG to lng,
                     ARG_LOCATION_ID to locationId,
                     ARG_NAME to name,
                     ARG_DESCRIPTION to description,
                 )
-            }
+        }
     }
 
     private val viewModel: MarkLocationViewModel by viewModels()
@@ -92,7 +100,10 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
         }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         val lat = arguments?.getDouble(ARG_LAT) ?: 0.0
@@ -121,9 +132,10 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
             btnSave.text = "Save Changes"
 
             viewLifecycleOwner.lifecycleScope.launch {
-                val photos = withContext(Dispatchers.IO) {
-                    MarkedLocationRepository(requireContext()).getPhotos(locationId)
-                }
+                val photos =
+                    withContext(Dispatchers.IO) {
+                        MarkedLocationRepository(requireContext()).getPhotos(locationId)
+                    }
                 existingPhotos.addAll(photos)
                 renderPhotos()
             }
@@ -169,7 +181,14 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
 
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             btnSave.isEnabled = !loading
-            btnSave.text = if (loading) "Saving..." else if (locationId != null) "Save Changes" else "Save Location"
+            btnSave.text =
+                if (loading) {
+                    "Saving..."
+                } else if (locationId != null) {
+                    "Save Changes"
+                } else {
+                    "Save Location"
+                }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { msg ->
@@ -191,52 +210,68 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
         val btnSize = (22 * resources.displayMetrics.density).toInt()
 
         existingPhotos.forEach { photo ->
-            container.addView(buildPhotoItem(Uri.parse(photo.filePath), size, margin, btnSize) {
-                photo.id?.let { id -> deletePhotoIds.add(id) }
-                existingPhotos.remove(photo)
-                renderPhotos()
-            })
+            container.addView(
+                buildPhotoItem(Uri.parse(photo.filePath), size, margin, btnSize) {
+                    photo.id?.let { id -> deletePhotoIds.add(id) }
+                    existingPhotos.remove(photo)
+                    renderPhotos()
+                },
+            )
         }
 
         selectedPhotoUris.forEach { uri ->
-            container.addView(buildPhotoItem(uri, size, margin, btnSize) {
-                selectedPhotoUris.remove(uri)
-                renderPhotos()
-            })
+            container.addView(
+                buildPhotoItem(uri, size, margin, btnSize) {
+                    selectedPhotoUris.remove(uri)
+                    renderPhotos()
+                },
+            )
         }
     }
 
-    private fun buildPhotoItem(uri: Uri, size: Int, margin: Int, btnSize: Int, onRemove: () -> Unit): FrameLayout {
-        return FrameLayout(requireContext()).apply {
+    private fun buildPhotoItem(
+        uri: Uri,
+        size: Int,
+        margin: Int,
+        btnSize: Int,
+        onRemove: () -> Unit,
+    ): FrameLayout =
+        FrameLayout(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = margin }
 
-            addView(ImageView(requireContext()).apply {
-                layoutParams = FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                )
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                setImageURI(uri)
-            })
+            addView(
+                ImageView(requireContext()).apply {
+                    layoutParams =
+                        FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                        )
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setImageURI(uri)
+                },
+            )
 
-            addView(ImageView(requireContext()).apply {
-                layoutParams = FrameLayout.LayoutParams(btnSize, btnSize).apply {
-                    gravity = android.view.Gravity.TOP or android.view.Gravity.END
-                }
-                setImageResource(R.drawable.ic_remove_circle)
-                setOnClickListener { onRemove() }
-            })
+            addView(
+                ImageView(requireContext()).apply {
+                    layoutParams =
+                        FrameLayout.LayoutParams(btnSize, btnSize).apply {
+                            gravity = android.view.Gravity.TOP or android.view.Gravity.END
+                        }
+                    setImageResource(R.drawable.ic_remove_circle)
+                    setOnClickListener { onRemove() }
+                },
+            )
         }
-    }
 
     private fun launchCamera() {
         val cacheDir = File(requireContext().cacheDir, "camera").also { it.mkdirs() }
         val photoFile = File(cacheDir, "${System.currentTimeMillis()}.jpg")
-        val uri = FileProvider.getUriForFile(
-            requireContext(),
-            "${requireContext().packageName}.fileprovider",
-            photoFile,
-        )
+        val uri =
+            FileProvider.getUriForFile(
+                requireContext(),
+                "${requireContext().packageName}.fileprovider",
+                photoFile,
+            )
         pendingCameraUri = uri
         cameraLauncher.launch(uri)
     }

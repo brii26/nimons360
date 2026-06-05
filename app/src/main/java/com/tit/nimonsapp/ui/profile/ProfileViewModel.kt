@@ -115,7 +115,9 @@ class ProfileViewModel(
                 if (enabled) {
                     Api.notification.subscribeNotification(
                         authorization = token,
-                        request = com.tit.nimonsapp.data.network.SubscribeNotificationRequestDto(fcmToken = fcmToken),
+                        request =
+                            com.tit.nimonsapp.data.network
+                                .SubscribeNotificationRequestDto(fcmToken = fcmToken),
                     )
                 } else {
                     Api.notification.unsubscribeNotification(token)

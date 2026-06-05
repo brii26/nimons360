@@ -18,13 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription // <-- ADDED
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.tit.nimonsapp.data.network.GetDiscoverFamiliesResponseDto
 import com.tit.nimonsapp.ui.common.iconImage
 
@@ -92,19 +92,20 @@ private fun discoverFamilyRow(
         Spacer(modifier = Modifier.width(10.dp))
 
         Surface(
-	    onClick = { onJoinClick(family.id) },
-	    shape = RoundedCornerShape(999.dp),
-	    color = MaterialTheme.colorScheme.primaryContainer, 
-	    modifier = Modifier.semantics {
-		contentDescription = "Join ${family.name} family" 
-	    }
-	) {
-	    Text(
-		text = "Join",
-		color = MaterialTheme.colorScheme.onPrimaryContainer,
-		fontWeight = FontWeight.SemiBold,
-		modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-	    )
-	}
+            onClick = { onJoinClick(family.id) },
+            shape = RoundedCornerShape(999.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier =
+                Modifier.semantics {
+                    contentDescription = "Join ${family.name} family"
+                },
+        ) {
+            Text(
+                text = "Join",
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+            )
+        }
     }
 }

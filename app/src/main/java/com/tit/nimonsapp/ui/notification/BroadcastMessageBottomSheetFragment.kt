@@ -23,7 +23,6 @@ import com.tit.nimonsapp.ui.common.UiResourceMeta
 import kotlinx.coroutines.launch
 
 class BroadcastMessageBottomSheetFragment : AppBottomSheetFragment(R.layout.content_send_notification) {
-
     companion object {
         const val TAG = "BroadcastMessageBottomSheet"
         private const val ARG_FAMILY_ID = "family_id"
@@ -46,7 +45,10 @@ class BroadcastMessageBottomSheetFragment : AppBottomSheetFragment(R.layout.cont
         }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         val familyId = requireArguments().getInt(ARG_FAMILY_ID)
@@ -93,14 +95,19 @@ class BroadcastMessageBottomSheetFragment : AppBottomSheetFragment(R.layout.cont
     }
 }
 
-class BroadcastMessageViewModel(application: Application) :
-    AuthenticatedRefreshableViewModel<SendNotificationUiState>(application, SendNotificationUiState()) {
-
+class BroadcastMessageViewModel(
+    application: Application,
+) : AuthenticatedRefreshableViewModel<SendNotificationUiState>(application, SendNotificationUiState()) {
     override fun SendNotificationUiState.withMeta(meta: UiResourceMeta) = copy(meta = meta)
+
     override fun SendNotificationUiState.withRefreshing(isRefreshing: Boolean) = copy(isRefreshing = isRefreshing)
+
     override fun refresh() {}
 
-    fun send(familyId: Int, message: String) {
+    fun send(
+        familyId: Int,
+        message: String,
+    ) {
         executeAuthenticatedAction(
             errorMessageFallback = "Failed to send message",
             onStart = { withMeta(UiResourceMeta(isLoading = true)) },

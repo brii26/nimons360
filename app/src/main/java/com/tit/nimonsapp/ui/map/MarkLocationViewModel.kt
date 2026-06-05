@@ -9,7 +9,9 @@ import com.tit.nimonsapp.data.repository.MarkedLocationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class MarkLocationViewModel(application: Application) : AndroidViewModel(application) {
+class MarkLocationViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val repo = MarkedLocationRepository(application)
 
     val saveSuccess = MutableLiveData(false)
@@ -49,7 +51,11 @@ class MarkLocationViewModel(application: Application) : AndroidViewModel(applica
             isLoading.postValue(true)
             runCatching {
                 val existing = repo.getById(locationId) ?: error("Location not found")
-                repo.update(existing.copy(name = name, description = description, latitude = lat, longitude = lng), newPhotos, deletePhotoIds)
+                repo.update(
+                    existing.copy(name = name, description = description, latitude = lat, longitude = lng),
+                    newPhotos,
+                    deletePhotoIds,
+                )
             }.onSuccess {
                 saveSuccess.postValue(true)
             }.onFailure { e ->

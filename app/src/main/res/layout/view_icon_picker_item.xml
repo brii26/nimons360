@@ -2,38 +2,25 @@
 <com.google.android.material.card.MaterialCardView
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
-	android:id="@+id/icon_card"
-	android:layout_width="match_parent"
-	android:layout_height="wrap_content"
-	android:layout_margin="6dp"
-	android:clickable="true"
-	android:focusable="true"
-	app:cardBackgroundColor="@color/white"
-	app:cardCornerRadius="14dp"
-	app:cardElevation="2dp"
-	app:strokeColor="@color/chip_unselected_stroke"
+	android:id="@+id/icon_card" android:layout_width="match_parent"
+	android:layout_height="wrap_content" android:layout_margin="6dp"
+	android:clickable="true" android:focusable="true"
+	app:cardBackgroundColor="@color/white" app:cardCornerRadius="14dp"
+	app:cardElevation="2dp" app:strokeColor="@color/chip_unselected_stroke"
 	app:strokeWidth="1dp">
 
-	<FrameLayout
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:padding="12dp">
+	<FrameLayout android:layout_width="match_parent"
+		android:layout_height="wrap_content" android:padding="12dp">
 
-		<ImageView
-			android:id="@+id/iv_icon_item"
-			android:layout_width="45dp"
-			android:layout_height="45dp"
+		<ImageView android:id="@+id/iv_icon_item"
+			android:layout_width="45dp" android:layout_height="45dp"
 			android:layout_gravity="center_horizontal"
-			android:scaleType="centerInside"
-			android:contentDescription="@null" />
+			android:scaleType="centerInside" android:contentDescription="@null" />
 
-		<ImageView
-			android:id="@+id/iv_check_badge"
-			android:layout_width="20dp"
-			android:layout_height="20dp"
+		<ImageView android:id="@+id/iv_check_badge"
+			android:layout_width="20dp" android:layout_height="20dp"
 			android:layout_gravity="top|end"
-			android:src="@drawable/ic_check_badge"
-			android:visibility="gone" />
+			android:src="@drawable/ic_check_badge" android:visibility="gone" />
 
 	</FrameLayout>
 

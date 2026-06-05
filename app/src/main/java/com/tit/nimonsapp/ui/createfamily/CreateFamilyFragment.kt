@@ -82,10 +82,17 @@ class CreateFamilyFragment : Fragment() {
                         placeholder(R.drawable.ic_app)
                     }
 
-                    val bgColors = listOf(
-                        "#FFCDD2", "#FFF9C4", "#C8E6C9", "#BBDEFB",
-                        "#E1BEE7", "#FFE0B2", "#B2EBF2", "#F8BBD0",
-                    )
+                    val bgColors =
+                        listOf(
+                            "#FFCDD2",
+                            "#FFF9C4",
+                            "#C8E6C9",
+                            "#BBDEFB",
+                            "#E1BEE7",
+                            "#FFE0B2",
+                            "#B2EBF2",
+                            "#F8BBD0",
+                        )
                     val hex = bgColors[abs(state.iconUrl.hashCode()) % bgColors.size]
                     requireBinding().previewIconCard.setCardBackgroundColor(Color.parseColor(hex))
 

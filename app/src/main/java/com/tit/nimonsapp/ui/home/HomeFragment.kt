@@ -23,32 +23,32 @@ class HomeFragment : Fragment() {
         ComposeView(requireContext()).apply {
             setContent {
                 nimonsTheme {
-                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-                LaunchedEffect(Unit) { viewModel.loadHome() }
+                    LaunchedEffect(Unit) { viewModel.loadHome() }
 
-                homeScreen(
-                    state = uiState,
-                    onRefresh = viewModel::refresh,
-                    onGoToProfile = {
-                        findNavController().navigate(R.id.action_homeFragment_to_profileFragment)
-                    },
-                    onGoToCreateFamily = {
-                        findNavController().navigate(R.id.action_homeFragment_to_createFamilyFragment)
-                    },
-                    onGoToFamilyDetail = { familyId ->
-                        findNavController().navigate(
-                            R.id.action_homeFragment_to_familyDetailFragment,
-                            bundleOf("familyId" to familyId),
-                        )
-                    },
-                    onJoinFamily = { familyId ->
-                        findNavController().navigate(
-                            R.id.action_homeFragment_to_familyDetailFragment,
-                            bundleOf("familyId" to familyId),
-                        )
-                    },
-                )
+                    homeScreen(
+                        state = uiState,
+                        onRefresh = viewModel::refresh,
+                        onGoToProfile = {
+                            findNavController().navigate(R.id.action_homeFragment_to_profileFragment)
+                        },
+                        onGoToCreateFamily = {
+                            findNavController().navigate(R.id.action_homeFragment_to_createFamilyFragment)
+                        },
+                        onGoToFamilyDetail = { familyId ->
+                            findNavController().navigate(
+                                R.id.action_homeFragment_to_familyDetailFragment,
+                                bundleOf("familyId" to familyId),
+                            )
+                        },
+                        onJoinFamily = { familyId ->
+                            findNavController().navigate(
+                                R.id.action_homeFragment_to_familyDetailFragment,
+                                bundleOf("familyId" to familyId),
+                            )
+                        },
+                    )
                 }
             }
         }

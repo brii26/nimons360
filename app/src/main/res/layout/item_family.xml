@@ -7,37 +7,35 @@
 	android:layout_height="wrap_content"
 	android:layout_marginHorizontal="4dp"
 	android:layout_marginVertical="4dp"
-	app:cardBackgroundColor="@color/white"
-	app:cardCornerRadius="22dp" app:cardElevation="2dp"
-	app:strokeWidth="1dp" app:strokeColor="@color/chip_unselected_stroke">
+	app:cardBackgroundColor="@color/white" app:cardCornerRadius="22dp"
+	app:cardElevation="2dp" app:strokeWidth="1dp"
+	app:strokeColor="@color/chip_unselected_stroke">
 
 	<LinearLayout android:layout_width="match_parent"
 		android:layout_height="wrap_content" android:gravity="center_vertical"
 		android:orientation="horizontal" android:padding="12dp">
 
 		<com.google.android.material.card.MaterialCardView
-			android:id="@+id/icon_bg_card"
-			android:layout_width="wrap_content"
+			android:id="@+id/icon_bg_card" android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			app:cardBackgroundColor="@color/white" app:cardCornerRadius="16dp"
 			app:cardElevation="0dp" app:strokeWidth="0dp">
 
 			<ImageView android:id="@+id/iv_family_icon"
 				android:layout_width="48dp" android:layout_height="48dp"
-				android:padding="10dp"
-				android:scaleType="centerInside" tools:src="@drawable/ic_app" />
+				android:padding="10dp" android:scaleType="centerInside"
+				tools:src="@drawable/ic_app" />
 
 		</com.google.android.material.card.MaterialCardView>
 
-		<LinearLayout
-			android:layout_width="0dp"
+		<LinearLayout android:layout_width="0dp"
 			android:layout_height="wrap_content"
-			android:layout_marginStart="16dp"
-			android:layout_weight="1"
+			android:layout_marginStart="16dp" android:layout_weight="1"
 			android:orientation="vertical">
 
 			<TextView android:id="@+id/family_name"
-				android:layout_width="match_parent" android:layout_height="wrap_content"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
 				android:textColor="@color/black"
 				android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
 				android:textStyle="bold" android:maxLength="30"
@@ -45,10 +43,8 @@
 				tools:text="Maulana Family" />
 
 			<androidx.compose.ui.platform.ComposeView
-				android:id="@+id/member_avatars"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp" />
+				android:id="@+id/member_avatars" android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:layout_marginTop="4dp" />
 
 		</LinearLayout>
 

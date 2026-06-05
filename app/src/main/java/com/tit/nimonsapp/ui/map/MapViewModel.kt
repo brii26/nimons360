@@ -73,9 +73,11 @@ class MapViewModel(
             errorMessageFallback = "Failed to load families",
             loader = { token -> familyRepository.getMyFamilies(token) },
             onSuccess = { families ->
-                val memberIds = families.flatMap { family ->
-                    family.members.mapNotNull { it.id }
-                }.toSet()
+                val memberIds =
+                    families
+                        .flatMap { family ->
+                            family.members.mapNotNull { it.id }
+                        }.toSet()
                 val idToFamily = mutableMapOf<Int, Int>()
                 families.forEach { family ->
                     family.members.forEach { member ->
@@ -86,23 +88,25 @@ class MapViewModel(
                 }
                 Log.d("NIMONS_WS", "family whitelist=$memberIds")
                 val cached = webSocketRepository.getCachedUsers()
-                val seeded = cached.entries
-                    .filter { (uid, p) -> uid in memberIds && p.latitude != 0.0 && p.longitude != 0.0 }
-                    .associate { (uid, p) ->
-                        uid to UserOnMap(
-                            userId = uid,
-                            fullName = p.fullName,
-                            email = p.email,
-                            latitude = p.latitude,
-                            longitude = p.longitude,
-                            rotation = p.rotation,
-                            batteryLevel = p.batteryLevel,
-                            isCharging = p.isCharging,
-                            internetStatus = p.internetStatus,
-                            lastUpdateTimestamp = System.currentTimeMillis(),
-                            profileImageUrl = null,
-                        )
-                    }
+                val seeded =
+                    cached.entries
+                        .filter { (uid, p) -> uid in memberIds && p.latitude != 0.0 && p.longitude != 0.0 }
+                        .associate { (uid, p) ->
+                            uid to
+                                UserOnMap(
+                                    userId = uid,
+                                    fullName = p.fullName,
+                                    email = p.email,
+                                    latitude = p.latitude,
+                                    longitude = p.longitude,
+                                    rotation = p.rotation,
+                                    batteryLevel = p.batteryLevel,
+                                    isCharging = p.isCharging,
+                                    internetStatus = p.internetStatus,
+                                    lastUpdateTimestamp = System.currentTimeMillis(),
+                                    profileImageUrl = null,
+                                )
+                        }
                 Log.d("NIMONS_WS", "seeded ${seeded.size} users from cache")
                 copy(myFamilyMemberIds = memberIds, userIdToFamilyId = idToFamily, otherUsers = seeded)
             },
@@ -303,17 +307,22 @@ class MapViewModel(
         updateState { copy(selectedMarkedLocationId = null) }
     }
 
-    fun sendQuickGreeting(familyId: Int, targetUserId: Int, message: String) {
+    fun sendQuickGreeting(
+        familyId: Int,
+        targetUserId: Int,
+        message: String,
+    ) {
         executeAuthenticatedAction(
             errorMessageFallback = "Failed to send",
             action = { token ->
                 com.tit.nimonsapp.data.network.Api.notification.sendGreetingNotification(
                     authorization = "Bearer $token",
-                    request = SendGreetingNotificationRequestDto(
-                        familyId = familyId,
-                        targetUserId = targetUserId,
-                        message = message,
-                    ),
+                    request =
+                        SendGreetingNotificationRequestDto(
+                            familyId = familyId,
+                            targetUserId = targetUserId,
+                            message = message,
+                        ),
                 )
             },
             onSuccess = { copy(quickGreetingSent = true) },

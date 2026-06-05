@@ -22,20 +22,20 @@ class SplashFragment : Fragment() {
         ComposeView(requireContext()).apply {
             setContent {
                 nimonsTheme {
-                splashScreen(
-                    onSplashFinished = {
-                        lifecycleScope.launch {
-                            val hasSession = SessionRepository(requireContext()).hasToken()
-                            val action =
-                                if (hasSession) {
-                                    R.id.action_splashFragment_to_homeFragment
-                                } else {
-                                    R.id.action_splashFragment_to_loginFragment
-                                }
-                            findNavController().navigate(action)
-                        }
-                    },
-                )
+                    splashScreen(
+                        onSplashFinished = {
+                            lifecycleScope.launch {
+                                val hasSession = SessionRepository(requireContext()).hasToken()
+                                val action =
+                                    if (hasSession) {
+                                        R.id.action_splashFragment_to_homeFragment
+                                    } else {
+                                        R.id.action_splashFragment_to_loginFragment
+                                    }
+                                findNavController().navigate(action)
+                            }
+                        },
+                    )
                 }
             }
         }

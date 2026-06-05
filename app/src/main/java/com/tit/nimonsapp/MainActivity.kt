@@ -1,5 +1,6 @@
 package com.tit.nimonsapp
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -15,14 +16,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
-import android.content.Intent
 import com.tit.nimonsapp.data.network.Api
-import com.tit.nimonsapp.service.LocationForegroundService
 import com.tit.nimonsapp.data.network.NetworkMonitor
 import com.tit.nimonsapp.data.network.WebSocketManager
 import com.tit.nimonsapp.data.network.WebSocketRepository
 import com.tit.nimonsapp.data.repository.SessionRepository
 import com.tit.nimonsapp.databinding.ActivityMainBinding
+import com.tit.nimonsapp.service.LocationForegroundService
 import com.tit.nimonsapp.ui.common.NetworkDisconnectedDialogFragment
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -131,6 +131,7 @@ class MainActivity : AppCompatActivity() {
             when {
                 isBottomNav && wasBottomNav -> {
                 }
+
                 isBottomNav && !wasBottomNav -> {
                     controller.currentBackStackEntry?.lifecycle?.addObserver(
                         androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -141,6 +142,7 @@ class MainActivity : AppCompatActivity() {
                         },
                     )
                 }
+
                 else -> {
                     binding.bottomNav.visibility = View.GONE
                     binding.bottomNavDivider.visibility = View.GONE
@@ -186,15 +188,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-	private fun startLocationService() {
-		val intent = Intent(this, LocationForegroundService::class.java)
-		startForegroundService(intent)
-	}
+    private fun startLocationService() {
+        val intent = Intent(this, LocationForegroundService::class.java)
+        startForegroundService(intent)
+    }
 
-	private fun stopLocationService() {
-		val intent = Intent(this, LocationForegroundService::class.java)
-		stopService(intent)
-	}
+    private fun stopLocationService() {
+        val intent = Intent(this, LocationForegroundService::class.java)
+        stopService(intent)
+    }
 
     override fun onDestroy() {
         super.onDestroy()

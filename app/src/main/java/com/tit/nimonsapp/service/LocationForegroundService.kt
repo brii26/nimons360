@@ -6,8 +6,8 @@ import android.app.Service
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.tit.nimonsapp.R
 import com.tit.nimonsapp.MainActivity
+import com.tit.nimonsapp.R
 import com.tit.nimonsapp.data.repository.LocationRepository
 import com.tit.nimonsapp.data.repository.SessionRepository
 import kotlinx.coroutines.CoroutineScope
@@ -85,17 +85,18 @@ class LocationForegroundService : Service() {
     }
 
     private fun sendPresence(location: com.tit.nimonsapp.data.repository.DeviceLocation) {
-        val payload = JSONObject().apply {
-            put("name", sessionRepository.getCachedFullName() ?: "")
-            put("latitude", location.latitude)
-            put("longitude", location.longitude)
-            put("rotation", location.rotation)
-            put("batteryLevel", location.batteryLevel)
-            put("isCharging", location.isCharging)
-            put("internetStatus", if (location.internetStatus == "wifi") "wifi" else "mobile")
-            put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
-            put("metadata", JSONObject())
-        }
+        val payload =
+            JSONObject().apply {
+                put("name", sessionRepository.getCachedFullName() ?: "")
+                put("latitude", location.latitude)
+                put("longitude", location.longitude)
+                put("rotation", location.rotation)
+                put("batteryLevel", location.batteryLevel)
+                put("isCharging", location.isCharging)
+                put("internetStatus", if (location.internetStatus == "wifi") "wifi" else "mobile")
+                put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
+                put("metadata", JSONObject())
+            }
         MainActivity.webSocketRepository.sendLocationUpdate(payload)
     }
 

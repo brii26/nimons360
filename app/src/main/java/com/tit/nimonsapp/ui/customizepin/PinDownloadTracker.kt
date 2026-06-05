@@ -17,13 +17,18 @@ object PinDownloadTracker {
         _downloadedIds.value = saved
     }
 
-    fun markDownloaded(context: Context, pinId: String) {
+    fun markDownloaded(
+        context: Context,
+        pinId: String,
+    ) {
         val updated = _downloadedIds.value + pinId
         _downloadedIds.value = updated
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putStringSet("downloaded", updated).apply()
+        context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putStringSet("downloaded", updated)
+            .apply()
     }
 
-    fun isDownloaded(pinId: String): Boolean =
-        pinId in _downloadedIds.value || pinId == "avatar"
+    fun isDownloaded(pinId: String): Boolean = pinId in _downloadedIds.value || pinId == "avatar"
 }
