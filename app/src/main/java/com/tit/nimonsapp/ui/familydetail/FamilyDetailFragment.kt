@@ -81,6 +81,18 @@ import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.network.MaskedFamilyMemberDto
 import com.tit.nimonsapp.ui.common.iconImage
 import com.tit.nimonsapp.ui.notification.BroadcastMessageBottomSheetFragment
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.content.FileProvider
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
 import com.tit.nimonsapp.ui.theme.nimonsTheme
 
 class FamilyDetailFragment : Fragment() {
@@ -126,6 +138,8 @@ fun familyDetailScreen(
     val context = LocalContext.current
     var showJoinDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
+    var showShareChoiceModal by remember { mutableStateOf(false) }
+    var showQrBottomSheet by remember { mutableStateOf(false) }
     var hasProcessedInvite by androidx.compose.runtime.saveable
         .rememberSaveable { mutableStateOf(false) }
 
@@ -429,14 +443,8 @@ fun familyDetailScreen(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .clickable {
-                                                shareFamilyLink(
-                                                    context,
-                                                    familyId,
-                                                    family.familyCode,
-                                                    family.name,
-                                                )
-                                            }.padding(horizontal = 16.dp, vertical = 14.dp),
+                                            .clickable { showShareChoiceModal = true }
+                                            .padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(
@@ -582,6 +590,34 @@ fun familyDetailScreen(
                 showLeaveDialog = false
             },
             onDismiss = { showLeaveDialog = false },
+        )
+    }
+
+    if (showShareChoiceModal && uiState.familyDetail != null) {
+        shareChoiceModal(
+            onShareLink = {
+                showShareChoiceModal = false
+                shareFamilyLink(
+                    context,
+                    familyId,
+                    uiState.familyDetail?.familyCode,
+                    uiState.familyDetail?.name ?: "",
+                )
+            },
+            onShareQr = {
+                showShareChoiceModal = false
+                showQrBottomSheet = true
+            },
+            onDismiss = { showShareChoiceModal = false },
+        )
+    }
+
+    if (showQrBottomSheet && uiState.familyDetail != null) {
+        qrBottomSheet(
+            familyId = familyId,
+            familyCode = uiState.familyDetail!!.familyCode,
+            familyName = uiState.familyDetail!!.name,
+            onDismiss = { showQrBottomSheet = false },
         )
     }
 }
@@ -964,4 +1000,186 @@ private fun shareFamilyLink(
             putExtra(Intent.EXTRA_TEXT, text)
         }
     context.startActivity(Intent.createChooser(intent, "Share Family Link"))
+}
+
+private fun generateQrBitmap(
+    content: String,
+    size: Int = 512,
+): Bitmap {
+    val bitMatrix = MultiFormatWriter().encode(content, BarcodeFormat.QR_CODE, size, size)
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    for (x in 0 until size) {
+        for (y in 0 until size) {
+            bitmap.setPixel(x, y, if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+        }
+    }
+    return bitmap
+}
+
+private fun shareQrAsImage(
+    context: Context,
+    bitmap: Bitmap,
+    familyName: String,
+) {
+    val fileName = "qr_${familyName.replace(" ", "_").take(20)}.png"
+    val file = java.io.File(context.cacheDir, fileName)
+    java.io.FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    val intent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    context.startActivity(Intent.createChooser(intent, "Share QR Code"))
+}
+
+@Composable
+fun shareChoiceModal(
+    onShareLink: () -> Unit,
+    onShareQr: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+        ) {
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(
+                    text = "Share Family",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                )
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.5f))
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onShareLink() }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(36.dp)
+                                .background(Color(0xFFE3F2FD), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Default.Link, null, tint = Color(0xFF2196F3), modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Share as Link", fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                        Text("Send a deep link via any app", fontSize = 12.sp, color = Color.Gray)
+                    }
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 64.dp),
+                    color = Color.LightGray.copy(alpha = 0.5f),
+                )
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onShareQr() }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(36.dp)
+                                .background(Color(0xFFE8F5E9), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Default.QrCode2, null, tint = Color(0xFF4CAF50), modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Share via QR Code", fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                        Text("Let others scan to join instantly", fontSize = 12.sp, color = Color.Gray)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun qrBottomSheet(
+    familyId: Int,
+    familyCode: String?,
+    familyName: String,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val deepLink = "nimons360://family/$familyId?code=${familyCode ?: ""}"
+    val qrBitmap = remember(deepLink) { generateQrBitmap(deepLink) }
+
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, windowInsets = WindowInsets(0)) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 40.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("Family QR Code", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Spacer(Modifier.height(20.dp))
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(4.dp),
+            ) {
+                Image(
+                    bitmap = qrBitmap.asImageBitmap(),
+                    contentDescription = "QR Code for $familyName",
+                    contentScale = ContentScale.Fit,
+                    modifier =
+                        Modifier
+                            .size(220.dp)
+                            .padding(16.dp),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = familyName,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+            )
+            if (familyCode != null) {
+                Text(
+                    text = familyCode,
+                    fontSize = 13.sp,
+                    color = Color(0xFF4CAF50),
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 2.sp,
+                )
+            }
+            Spacer(Modifier.height(24.dp))
+            Button(
+                onClick = { shareQrAsImage(context, qrBitmap, familyName) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+            ) {
+                Icon(Icons.Default.Share, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Share as Image", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            }
+        }
+    }
 }

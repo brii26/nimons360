@@ -29,6 +29,7 @@ class PinPickerAdapter(
         val tvLabel: TextView = view.findViewById(R.id.tv_pin_label)
         val ivCheck: ImageView = view.findViewById(R.id.iv_check_badge)
         val ivDownload: ImageView = view.findViewById(R.id.iv_download)
+        val vScrim: View = view.findViewById(R.id.v_download_scrim)
     }
 
     fun updateAvatar(state: UserAvatarState) {
@@ -74,6 +75,7 @@ class PinPickerAdapter(
                 holder.ivPin.visibility = View.GONE
                 holder.avAvatar.visibility = View.VISIBLE
                 holder.ivDownload.visibility = View.GONE
+                holder.vScrim.visibility = View.GONE
                 holder.avAvatar.setIcon(
                     R.drawable.ic_pine_tree,
                     ContextCompat.getColor(ctx, R.color.nimons_green),
@@ -84,6 +86,8 @@ class PinPickerAdapter(
                 holder.ivPin.visibility = View.VISIBLE
                 holder.avAvatar.visibility = View.GONE
                 holder.ivDownload.visibility = View.GONE
+                holder.vScrim.visibility = View.GONE
+                holder.ivPin.colorFilter = null
                 holder.ivPin.load(option.url) {
                     placeholder(R.drawable.ic_marked_location_pin)
                     error(R.drawable.ic_marked_location_pin)
@@ -91,9 +95,16 @@ class PinPickerAdapter(
             }
 
             else -> {
-                holder.ivPin.visibility = View.GONE
+                holder.ivPin.visibility = View.VISIBLE
                 holder.avAvatar.visibility = View.GONE
+                holder.vScrim.visibility = View.VISIBLE
                 holder.ivDownload.visibility = View.VISIBLE
+                val cm = android.graphics.ColorMatrix().also { it.setSaturation(0f) }
+                holder.ivPin.colorFilter = android.graphics.ColorMatrixColorFilter(cm)
+                holder.ivPin.load(option.url) {
+                    placeholder(R.drawable.ic_marked_location_pin)
+                    error(R.drawable.ic_marked_location_pin)
+                }
             }
         }
     }
@@ -126,7 +137,7 @@ class PinPickerAdapter(
                 onSelect(option)
             }
         } else {
-            holder.card.alpha = 0.5f
+            holder.card.alpha = 1f
             holder.card.strokeColor = ContextCompat.getColor(ctx, R.color.chip_unselected_stroke)
             holder.card.strokeWidth = ctx.resources.getDimensionPixelSize(R.dimen.pin_card_stroke_default)
             holder.card.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.white))
