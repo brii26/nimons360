@@ -94,6 +94,5 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
     implementation(libs.zxing.core)
-    implementation(libs.vico.compose.m3)
     implementation(libs.jetbrains.kotlinx.coroutines.play.services)
 }

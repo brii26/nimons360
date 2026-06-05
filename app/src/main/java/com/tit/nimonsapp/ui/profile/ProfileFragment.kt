@@ -225,6 +225,10 @@ class ProfileFragment : Fragment() {
             viewModel.toggleNotifications(isChecked)
         }
 
+        requireBinding().analyticsButton.setOnClickListener {
+            findNavController().navigate(R.id.action_profileFragment_to_analyticsFragment)
+        }
+
         requireBinding().backHomeButton.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_homeFragment)
         }

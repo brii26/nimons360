@@ -306,7 +306,6 @@ class DatabaseHelper(
         db.delete(LocationPhoto.TABLE, "${LocationPhoto.ID} = ?", arrayOf(id.toString()))
         return filePath
     }
-}
 
     // ==============================
     // LocationHistory
