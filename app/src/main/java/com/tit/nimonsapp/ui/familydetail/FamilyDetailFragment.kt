@@ -81,7 +81,7 @@ import com.tit.nimonsapp.data.network.Api
 import com.tit.nimonsapp.data.network.MaskedFamilyMemberDto
 import com.tit.nimonsapp.ui.common.iconImage
 import com.tit.nimonsapp.ui.notification.BroadcastMessageBottomSheetFragment
-import com.tit.nimonsapp.ui.theme.NimonsTheme
+import com.tit.nimonsapp.ui.theme.nimonsTheme
 
 class FamilyDetailFragment : Fragment() {
     override fun onCreateView(
@@ -94,7 +94,7 @@ class FamilyDetailFragment : Fragment() {
 
         return ComposeView(requireContext()).apply {
             setContent {
-                NimonsTheme {
+                nimonsTheme {
                     familyDetailScreen(
                         familyId = familyId,
                         inviteCode = inviteCode,
