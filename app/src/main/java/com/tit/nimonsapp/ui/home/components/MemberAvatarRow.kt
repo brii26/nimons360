@@ -3,6 +3,7 @@ package com.tit.nimonsapp.ui.home.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,8 +16,8 @@ fun memberAvatarRow(
     labels: List<String>,
     maxVisible: Int = 4,
 ) {
-    val overflowBg = Color(0xFFE8F5E9)
-    val overflowText = Color(0xFF4CAF50)
+    val overflowBg = MaterialTheme.colorScheme.primaryContainer 
+    val overflowText = MaterialTheme.colorScheme.onPrimaryContainer
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         val visible = labels.take(maxVisible)
@@ -44,12 +45,12 @@ fun memberAvatarRow(
 
 internal val avatarColors =
     listOf(
-        Color(0xFF0097A7), // avatar_1
-        Color(0xFFD83A34),
-        Color(0xFF43A047),
-        Color(0xFFF57C00),
-        Color(0xFFE65100),
-        Color(0xFFC2185B),
+        Color(0xFF006064),
+        Color(0xFFB71C1C),
+        Color(0xFF1B5E20),
+        Color(0xFFA63A13),
+        Color(0xFFBF360C),
+        Color(0xFF880E4F),
     )
 
 internal fun initialsFromName(name: String): String =
