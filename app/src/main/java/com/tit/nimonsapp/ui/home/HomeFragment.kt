@@ -10,7 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.fragment.findNavController
 import com.tit.nimonsapp.R
-import com.tit.nimonsapp.ui.theme.NimonsTheme
+import com.tit.nimonsapp.ui.theme.nimonsTheme
 
 class HomeFragment : Fragment() {
     private val viewModel: HomeViewModel by viewModels()
@@ -22,7 +22,7 @@ class HomeFragment : Fragment() {
     ): android.view.View =
         ComposeView(requireContext()).apply {
             setContent {
-                NimonsTheme {
+                nimonsTheme {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
                 LaunchedEffect(Unit) { viewModel.loadHome() }

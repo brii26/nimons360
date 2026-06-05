@@ -200,7 +200,7 @@ class ProfileFragment : Fragment() {
 
         viewModel.loadProfile()
 
-        requireBinding().editAvatarButton.setOnClickListener {
+        requireBinding().profileAvatarContainer.setOnClickListener {
             showImagePicker()
         }
 

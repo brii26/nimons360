@@ -11,7 +11,7 @@ import com.tit.nimonsapp.R
 import com.tit.nimonsapp.databinding.ItemFamilyBinding
 import com.tit.nimonsapp.ui.home.components.initialsFromName
 import com.tit.nimonsapp.ui.home.components.memberAvatarRow
-import com.tit.nimonsapp.ui.theme.NimonsTheme
+import com.tit.nimonsapp.ui.theme.nimonsTheme
 import kotlin.math.abs
 
 class FamiliesAdapter(
@@ -44,7 +44,7 @@ class FamiliesAdapter(
         if (payloads.isEmpty()) {
             holder.bind(getItem(position))
         } else {
-            holder.bindPinState(getItem(position).isPinned)
+            holder.bindPinState(getItem(position))
         }
     }
 
@@ -53,10 +53,25 @@ class FamiliesAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: FamilyItem) {
             binding.familyName.text = item.family.name
-            val bgColors = listOf(
-                "#FFCDD2", "#FFF9C4", "#C8E6C9", "#BBDEFB",
-                "#E1BEE7", "#FFE0B2", "#B2EBF2", "#F8BBD0",
-            )
+            binding.root.contentDescription =
+                if ((binding.root.parent as? android.view.View)?.id ==
+                    R.id.pinned_recycler
+                ) {
+                    "${item.family.name}, in pinned section"
+                } else {
+                    "${item.family.name}, in all families section"
+                }
+            val bgColors =
+                listOf(
+                    "#FFCDD2",
+                    "#FFF9C4",
+                    "#2E7D32",
+                    "#BBDEFB",
+                    "#E1BEE7",
+                    "#FFE0B2",
+                    "#B2EBF2",
+                    "#F8BBD0",
+                )
             val hex = bgColors[abs(item.family.iconUrl.hashCode()) % bgColors.size]
             binding.iconBgCard.setCardBackgroundColor(Color.parseColor(hex))
             binding.ivFamilyIcon.load(item.family.iconUrl) {
@@ -64,11 +79,11 @@ class FamiliesAdapter(
                 placeholder(R.drawable.ic_app)
                 error(R.drawable.ic_app)
             }
-            bindPinState(item.isPinned)
+            bindPinState(item)
             binding.pinButton.setOnClickListener { onPinClick(item.family.id) }
             binding.root.setOnClickListener { onItemClick(item.family.id) }
             binding.memberAvatars.setContent {
-                NimonsTheme {
+                nimonsTheme {
                     if (item.memberNames.isNotEmpty()) {
                         memberAvatarRow(labels = item.memberNames.map { initialsFromName(it) })
                     }
@@ -76,10 +91,24 @@ class FamiliesAdapter(
             }
         }
 
-        fun bindPinState(isPinned: Boolean) {
+        fun bindPinState(item: FamilyItem) {
             binding.pinButton.setImageResource(
-                if (isPinned) R.drawable.ic_pin_filled else R.drawable.ic_pin_outline,
+                if (item.isPinned) R.drawable.ic_pin_filled else R.drawable.ic_pin_outline,
             )
+            binding.pinButton.contentDescription =
+                if (item.isPinned) {
+                    "Unpin shortcut for ${item.family.name}"
+                } else {
+                    "Pin shortcut for ${item.family.name}"
+                }
+            binding.pinButton.contentDescription =
+                if ((binding.root.parent as? android.view.View)?.id ==
+                    R.id.pinned_recycler
+                ) {
+                    "Unpin ${binding.familyName.text} from shortcuts"
+                } else {
+                    (if (item.isPinned) "Unpin ${binding.familyName.text}" else "Pin ${binding.familyName.text}")
+                }
         }
     }
 
