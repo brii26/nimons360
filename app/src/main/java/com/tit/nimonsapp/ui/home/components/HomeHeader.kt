@@ -33,6 +33,7 @@ fun homeHeader(
     onGoToProfile: () -> Unit,
     profileInitial: String,
     profileImageUrl: String? = null,
+    isCompact: Boolean = false,
 ) {
     Column(
         modifier =
@@ -44,14 +45,14 @@ fun homeHeader(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = if (isCompact) 4.dp else 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "Nimons360",
-                style = MaterialTheme.typography.headlineMedium,
-                fontSize = 24.sp,
+                style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                fontSize = if (isCompact) 18.sp else 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -60,7 +61,7 @@ fun homeHeader(
                 onClick = onGoToProfile,
                 shape = CircleShape,
                 color = if (profileImageUrl != null) Color.Transparent else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(if (isCompact) 32.dp else 40.dp),
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     if (profileImageUrl != null) {

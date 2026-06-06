@@ -56,7 +56,7 @@ fun discoverFamiliesCard(
 }
 
 @Composable
-private fun discoverFamilyRow(
+fun discoverFamilyRow(
     family: GetDiscoverFamiliesResponseDto,
     onFamilyClick: (Int) -> Unit,
     onJoinClick: (Int) -> Unit,

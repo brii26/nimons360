@@ -104,6 +104,19 @@ class MapFragment :
     private lateinit var cardWifi: TextView
     private lateinit var cardWifiIcon: ImageView
 
+    // Side panel views for landscape
+    private var userInfoPanelContainer: View? = null
+    private var panelDivider: View? = null
+    private var panelAvatar: AvatarView? = null
+    private var panelUserName: TextView? = null
+    private var panelUserEmail: TextView? = null
+    private var panelBatteryValue: TextView? = null
+    private var panelCharging: ImageView? = null
+    private var panelLocationValue: TextView? = null
+    private var panelWifiValue: TextView? = null
+    private var panelWifiIcon: ImageView? = null
+    private var panelBtnSendMessage: MaterialButton? = null
+
     private var locationCollectionJob: Job? = null
     private var offlineCleanupJob: Job? = null
     private var isMapStyleReady = false
@@ -165,7 +178,10 @@ class MapFragment :
 
         cachedPinUrl = CustomizePinViewModel.selectedPinUrl(requireContext())
 
-        val factory = MapViewModelFactory(requireActivity().application, MainActivity.webSocketRepository)
+        val factory = MapViewModelFactory(
+            requireActivity().application,
+            MainActivity.webSocketRepository
+        )
         viewModel = ViewModelProvider(this, factory)[MapViewModel::class.java]
 
         val cardView = view.findViewById<View>(R.id.map_user_card)
@@ -183,6 +199,21 @@ class MapFragment :
         cardWifi = cardView.findViewById(R.id.map_card_wifi)
         cardWifiIcon = cardView.findViewById(R.id.map_card_wifi_icon)
         btnQuickGreeting = cardView.findViewById(R.id.btn_quick_greeting)
+
+        // Initialize side panel views if they exist (landscape)
+        userInfoPanelContainer = view.findViewById(R.id.user_info_panel_container)
+        panelDivider = view.findViewById(R.id.panel_divider)
+        userInfoPanelContainer?.let { panel ->
+            panelAvatar = panel.findViewById(R.id.avatar)
+            panelUserName = panel.findViewById(R.id.tvUserName)
+            panelUserEmail = panel.findViewById(R.id.tvUserEmail)
+            panelBatteryValue = panel.findViewById(R.id.tvBatteryValue)
+            panelCharging = panel.findViewById(R.id.ivCharging)
+            panelLocationValue = panel.findViewById(R.id.tvLocationValue)
+            panelWifiValue = panel.findViewById(R.id.tvWifiValue)
+            panelWifiIcon = panel.findViewById(R.id.ivWifiIcon)
+            panelBtnSendMessage = panel.findViewById(R.id.btn_send_message)
+        }
 
         val hour =
             java.util.Calendar
@@ -411,8 +442,15 @@ class MapFragment :
 
                 val selectedUser = state.selectedUserId?.let { state.otherUsers[it] }
                 if (selectedUser != null) {
+                    if (userInfoPanelContainer != null) {
+                        bindOtherUserToPanel(selectedUser)
+                    } else {
+                        showUserInfoBottomSheet(selectedUser)
+                    }
                     bindOtherUserCard(selectedUser)
                 } else {
+                    userInfoPanelContainer?.visibility = View.GONE
+                    panelDivider?.visibility = View.GONE
                     bindUserCard(state)
                 }
 
@@ -910,6 +948,61 @@ class MapFragment :
                 else -> ContextCompat.getColor(requireContext(), R.color.section_label)
             },
         )
+    }
+
+    private fun showUserInfoBottomSheet(user: UserOnMap) {
+        val bottomSheet = com.tit.nimonsapp.ui.common.UserInfoBottomSheet(requireContext())
+        bottomSheet.setUser(user)
+        val familyId = viewModel.getFamilyIdForUser(user.userId)
+        if (familyId != null) {
+            bottomSheet.setSendMessageListener {
+                com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment
+                    .newInstance(familyId, user.userId)
+                    .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
+            }
+        }
+        bottomSheet.show()
+    }
+
+    private fun bindOtherUserToPanel(user: UserOnMap) {
+        userInfoPanelContainer?.visibility = View.VISIBLE
+        panelDivider?.visibility = View.VISIBLE
+
+        panelAvatar?.let { avatar ->
+            if (user.profileImageUrl != null) {
+                avatar.setImage { iv ->
+                    iv.load(Api.getFullUrl(user.profileImageUrl)) {
+                        transformations(CircleCropTransformation())
+                        error(R.drawable.ic_person)
+                    }
+                }
+            } else {
+                avatar.setLetter(user.fullName.take(1).uppercase(), getMarkerColor(user.userId))
+            }
+        }
+
+        panelUserName?.text = user.fullName
+        panelUserEmail?.text = user.email
+        panelBatteryValue?.text = "${user.batteryLevel}%"
+        panelCharging?.visibility = if (user.isCharging) View.VISIBLE else View.GONE
+        panelLocationValue?.text = String.format("%.3f, %.3f", user.latitude, user.longitude)
+        panelWifiValue?.text = if (user.internetStatus == "wifi") "WiFi" else "Mobile"
+        panelWifiIcon?.setColorFilter(
+            if (user.internetStatus == "wifi") ContextCompat.getColor(requireContext(), R.color.nimons_green)
+            else Color.parseColor("#FF9800")
+        )
+
+        val familyId = viewModel.getFamilyIdForUser(user.userId)
+        if (familyId != null) {
+            panelBtnSendMessage?.visibility = View.VISIBLE
+            panelBtnSendMessage?.setOnClickListener {
+                com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment
+                    .newInstance(familyId, user.userId)
+                    .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
+            }
+        } else {
+            panelBtnSendMessage?.visibility = View.GONE
+        }
     }
 
     private fun getMarkerColor(userId: Int): Int {

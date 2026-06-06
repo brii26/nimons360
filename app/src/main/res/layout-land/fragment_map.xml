@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<!-- Map View -->
+	<org.maplibre.android.maps.MapView
+		android:id="@+id/mapView" android:layout_width="0dp"
+		android:layout_height="match_parent" app:maplibre_cameraZoom="12.0"
+		app:maplibre_renderTextureMode="true"
+		app:layout_constraintStart_toEndOf="@id/side_panel"
+		app:layout_constraintEnd_toEndOf="parent" />
+
+	<!-- Side Panel -->
+	<ScrollView
+		android:id="@+id/side_panel"
+		android:layout_width="320dp"
+		android:layout_height="match_parent"
+		android:background="@color/white"
+		android:elevation="8dp"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:padding="16dp">
+
+			<!-- Search Bar -->
+			<include layout="@layout/view_map_search_bar"
+				android:id="@+id/map_search_bar" android:layout_width="match_parent"
+				android:layout_height="wrap_content" />
+
+			<!-- Member search dropdown -->
+			<com.google.android.material.card.MaterialCardView
+				android:id="@+id/member_search_dropdown"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:visibility="gone" app:cardCornerRadius="12dp"
+				app:cardElevation="4dp">
+
+				<androidx.recyclerview.widget.RecyclerView
+					android:id="@+id/rv_member_search"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:nestedScrollingEnabled="false" android:maxHeight="200dp" />
+
+			</com.google.android.material.card.MaterialCardView>
+
+			<View android:layout_width="match_parent" android:layout_height="16dp" />
+
+			<!-- User card -->
+			<include layout="@layout/view_map_user_card"
+				android:id="@+id/map_user_card" android:layout_width="match_parent"
+				android:layout_height="wrap_content" />
+
+			<View android:id="@+id/panel_divider" android:layout_width="match_parent"
+				android:layout_height="1dp" android:layout_marginTop="16dp"
+				android:background="@color/section_label" android:alpha="0.2"
+				android:visibility="gone" />
+
+			<!-- Detailed Info Panel (Replacing BottomSheet in Land) -->
+			<FrameLayout
+				android:id="@+id/user_info_panel_container"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:visibility="gone">
+				<include layout="@layout/view_user_info_bottom_sheet" />
+			</FrameLayout>
+
+		</LinearLayout>
+	</ScrollView>
+
+	<!-- FABs on the right -->
+	<LinearLayout
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:layout_margin="16dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent">
+
+		<com.google.android.material.floatingactionbutton.FloatingActionButton
+			android:id="@+id/btn_instagram" android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+			android:contentDescription="Share to Instagram"
+			android:src="@drawable/ic_instagram"
+			app:backgroundTint="@color/white" app:fabCustomSize="40dp"
+			app:maxImageSize="20dp" app:elevation="6dp"
+			app:tint="@color/section_label" />
+
+		<com.google.android.material.floatingactionbutton.FloatingActionButton
+			android:id="@+id/fab_recenter" android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="Recenter"
+			android:src="@drawable/ic_gps_recenter"
+			app:backgroundTint="@color/white" app:fabCustomSize="40dp"
+			app:maxImageSize="20dp" app:elevation="6dp" />
+
+	</LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
