@@ -49,6 +49,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -74,6 +75,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -219,7 +222,7 @@ fun familyDetailScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFF4CAF50))
+                                .background(MaterialTheme.colorScheme.onPrimaryContainer)
                                 .padding(24.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -233,6 +236,10 @@ fun familyDetailScreen(
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier =
+                                        Modifier.clearAndSetSemantics {
+                                            contentDescription = "Family profile header for ${family.name}"
+                                        },
                                 )
                                 Text(
                                     text = "${family.members.size} members · Created ${family.createdAt.take(10)}",
@@ -286,7 +293,7 @@ fun familyDetailScreen(
                                     text = "FAMILY CODE",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF4CAF50),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -298,7 +305,7 @@ fun familyDetailScreen(
                                         text = family.familyCode ?: "-----",
                                         fontSize = 28.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF4CAF50),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         letterSpacing = 4.sp,
                                     )
                                     IconButton(
@@ -315,7 +322,7 @@ fun familyDetailScreen(
                                         },
                                         modifier =
                                             Modifier
-                                                .background(Color(0xFF4CAF50), CircleShape)
+                                                .background(MaterialTheme.colorScheme.onPrimaryContainer, CircleShape)
                                                 .size(40.dp),
                                     ) {
                                         Icon(
@@ -330,7 +337,7 @@ fun familyDetailScreen(
                                 Text(
                                     text = "Share this code so others can join your family",
                                     fontSize = 12.sp,
-                                    color = Color.Gray,
+                                    color = Color.Black,
                                 )
                             }
                         }
@@ -343,7 +350,7 @@ fun familyDetailScreen(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Gray,
+                        color = Color.Black,
                     )
                 }
 
@@ -525,7 +532,10 @@ fun familyDetailScreen(
                                         .fillMaxWidth()
                                         .height(56.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
                             ) {
                                 Text("Join Family", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
@@ -533,7 +543,7 @@ fun familyDetailScreen(
                             Text(
                                 text = "You'll need the family code to join",
                                 fontSize = 12.sp,
-                                color = Color.Gray,
+                                color = Color.Black,
                             )
                         }
                     }
@@ -901,14 +911,23 @@ fun memberItem(
                                 .transformations(CircleCropTransformation())
                                 .crossfade(true)
                                 .build(),
-                        contentDescription = "Profile Photo",
-                        modifier = Modifier.fillMaxSize(),
+                        contentDescription = null, // Set to null because the modifier below handles semantics explicitly
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .clearAndSetSemantics {
+                                    contentDescription = "Profile photo for ${member.fullName}"
+                                },
                     )
                 } else {
                     Text(
                         text = member.fullName.take(1).uppercase(),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
+                        modifier =
+                            Modifier.clearAndSetSemantics {
+                                contentDescription = "Avatar placeholder for ${member.fullName}"
+                            },
                     )
                 }
             }
@@ -947,7 +966,7 @@ fun memberItem(
                 Text(
                     text = member.email,
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = Color.Black,
                 )
             }
         }
