@@ -167,7 +167,7 @@ class LocationRepository(
                 batteryReceiver = null
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("LocationRepository", "Failed to stop location updates", e)
         }
     }
 

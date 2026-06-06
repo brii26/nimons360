@@ -143,8 +143,8 @@ class ProfileFragment : Fragment() {
                     viewModel.uploadProfilePhoto(bytes, "profile_photo.jpg")
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
-                Toast.makeText(requireContext(), "Failed to process image: ${e.message}", Toast.LENGTH_SHORT).show()
+                android.util.Log.e("ProfileFragment", "Failed to process image", e)
+                Toast.makeText(requireContext(), "Failed to process image", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -187,8 +187,8 @@ class ProfileFragment : Fragment() {
                 )
             takePictureLauncher.launch(tempImageUri!!)
         } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(requireContext(), "Failed to open camera: ${e.message}", Toast.LENGTH_SHORT).show()
+            android.util.Log.e("ProfileFragment", "Failed to open camera", e)
+            Toast.makeText(requireContext(), "Failed to open camera", Toast.LENGTH_SHORT).show()
         }
     }
 
