@@ -58,6 +58,13 @@ class ProfileViewModel(
             return
         }
 
+        if (fullName.trim().length > 100) {
+            updateState {
+                withMeta(meta.copy(errorMessage = "Full name must be 100 characters or less"))
+            }
+            return
+        }
+
         executeAuthenticatedAction(
             errorMessageFallback = "Failed to update profile",
             onStart = {
