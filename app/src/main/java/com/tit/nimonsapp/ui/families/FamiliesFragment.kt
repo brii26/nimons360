@@ -63,11 +63,13 @@ class FamiliesFragment : Fragment() {
             FamiliesAdapter(
                 onPinClick = { id -> viewModel.togglePinned(id) },
                 onItemClick = { id -> navigateToDetail(id) },
+                isPinnedSection = true,
             )
         allFamiliesAdapter =
             FamiliesAdapter(
                 onPinClick = { id -> viewModel.togglePinned(id) },
                 onItemClick = { id -> navigateToDetail(id) },
+                isPinnedSection = false,
             )
 
         binding.pinnedRecycler.apply {

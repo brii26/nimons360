@@ -17,6 +17,7 @@ import kotlin.math.abs
 class FamiliesAdapter(
     private val onPinClick: (Int) -> Unit,
     private val onItemClick: (Int) -> Unit,
+    val isPinnedSection: Boolean,
 ) : ListAdapter<FamilyItem, FamiliesAdapter.ViewHolder>(DiffCallback) {
     init {
         setHasStableIds(true)
@@ -53,24 +54,23 @@ class FamiliesAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: FamilyItem) {
             binding.familyName.text = item.family.name
+            val parentView = binding.root.parent as? android.view.View
             binding.root.contentDescription =
-                if ((binding.root.parent as? android.view.View)?.id ==
-                    R.id.pinned_recycler
-                ) {
-                    "${item.family.name}, in pinned section"
+                if (isPinnedSection) {
+                    "Family #$bindingAdapterPosition ${item.family.name}, in pinned section"
                 } else {
-                    "${item.family.name}, in all families section"
+                    "Family #$bindingAdapterPosition ${item.family.name}, in all families section"
                 }
             val bgColors =
                 listOf(
-                    "#FFCDD2",
-                    "#FFF9C4",
+                    "#E53935",
+                    "#823F04",
                     "#2E7D32",
-                    "#BBDEFB",
-                    "#E1BEE7",
-                    "#FFE0B2",
-                    "#B2EBF2",
-                    "#F8BBD0",
+                    "#1565C0",
+                    "#6A1B9A",
+                    "#E65100",
+                    "#00838F",
+                    "#C2185B",
                 )
             val hex = bgColors[abs(item.family.iconUrl.hashCode()) % bgColors.size]
             binding.iconBgCard.setCardBackgroundColor(Color.parseColor(hex))
@@ -85,29 +85,37 @@ class FamiliesAdapter(
             binding.memberAvatars.setContent {
                 nimonsTheme {
                     if (item.memberNames.isNotEmpty()) {
-                        memberAvatarRow(labels = item.memberNames.map { initialsFromName(it) })
+                        memberAvatarRow(
+                            familyName = item.family.name,
+                            labels =
+                                item.memberNames.map {
+                                    initialsFromName(it)
+                                },
+                            isPinnedSection = isPinnedSection,
+                        )
                     }
                 }
             }
         }
 
         fun bindPinState(item: FamilyItem) {
+            val parentView = binding.root.parent as? android.view.View
             binding.pinButton.setImageResource(
                 if (item.isPinned) R.drawable.ic_pin_filled else R.drawable.ic_pin_outline,
             )
             binding.pinButton.contentDescription =
-                if (item.isPinned) {
-                    "Unpin shortcut for ${item.family.name}"
+                if (isPinnedSection) {
+                    "Unpin Family #$bindingAdapterPosition ${item.family.name} from shortcuts, pinned section"
                 } else {
-                    "Pin shortcut for ${item.family.name}"
-                }
-            binding.pinButton.contentDescription =
-                if ((binding.root.parent as? android.view.View)?.id ==
-                    R.id.pinned_recycler
-                ) {
-                    "Unpin ${binding.familyName.text} from shortcuts"
-                } else {
-                    (if (item.isPinned) "Unpin ${binding.familyName.text}" else "Pin ${binding.familyName.text}")
+                    (
+                        if (item.isPinned) {
+                            "Unpin Family #$bindingAdapterPosition ${
+                                item.family.name
+                            } from shortcuts, all family section"
+                        } else {
+                            "Family #$bindingAdapterPosition Pin ${item.family.name} to shortcuts"
+                        }
+                    )
                 }
         }
     }

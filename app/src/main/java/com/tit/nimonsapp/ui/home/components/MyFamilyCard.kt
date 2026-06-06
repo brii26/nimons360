@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -29,7 +31,11 @@ fun myFamilyCard(
     val shape = RoundedCornerShape(20.dp)
     Card(
         onClick = onClick,
-        modifier = Modifier.width(176.dp).aspectRatio(0.82f).shadow(elevation = 3.dp, shape = shape),
+        modifier =
+            Modifier.width(176.dp).aspectRatio(0.82f).shadow(elevation = 3.dp, shape = shape).semantics {
+                contentDescription =
+                    "Family dashboard card for ${family.name}, contains ${family.members.size} members"
+            },
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -55,7 +61,7 @@ fun myFamilyCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            memberAvatarRow(labels = family.members.map { initialsFromName(it.fullName) })
+            memberAvatarRow(familyName = family.name, labels = family.members.map { initialsFromName(it.fullName) })
         }
     }
 }
