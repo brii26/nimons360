@@ -30,11 +30,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,12 +46,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -154,7 +154,13 @@ private fun heroCard(thisMonthKm: Double) {
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1565C0)),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text("THIS MONTH", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+            Text(
+                "THIS MONTH",
+                color = Color.White.copy(alpha = 0.75f),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+            )
             Spacer(Modifier.height(4.dp))
             Text("%.1f km".format(thisMonthKm), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
             Text("You've walked %.1f km this month".format(thisMonthKm), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
@@ -202,10 +208,11 @@ private fun dailyDistanceChart(dailyDistances: List<Pair<Int, Double>>) {
     val zone = ZoneId.systemDefault()
     val today = remember { LocalDate.now(zone).dayOfMonth }
     val lastDay = remember { YearMonth.now(zone).lengthOfMonth() }
-    val monthLabel = remember {
-        val ym = YearMonth.now(zone)
-        ym.month.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault()) + " " + ym.year
-    }
+    val monthLabel =
+        remember {
+            val ym = YearMonth.now(zone)
+            ym.month.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault()) + " " + ym.year
+        }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -237,10 +244,11 @@ private fun dailyDistanceChart(dailyDistances: List<Pair<Int, Double>>) {
                         ) {
                             if (frac > 0f) {
                                 Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .fillMaxHeight(frac)
-                                        .background(barColor, RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .fillMaxHeight(frac)
+                                            .background(barColor, RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)),
                                 )
                             }
                         }
@@ -290,7 +298,12 @@ private fun recentLocationsSection(
     ) {
         Text("Recent Locations", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (!showAll && locations.size > 5) {
-            TextButton(onClick = onSeeAll, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) {
+            TextButton(
+                onClick = onSeeAll,
+                contentPadding =
+                    androidx.compose.foundation.layout
+                        .PaddingValues(horizontal = 4.dp),
+            ) {
                 Text("See All", color = Color(0xFF1565C0), fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         }
