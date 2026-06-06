@@ -2,6 +2,7 @@ package com.tit.nimonsapp.data.network
 
 import android.content.Context
 import android.content.Intent
+import com.tit.nimonsapp.BuildConfig
 import com.tit.nimonsapp.MainActivity
 import com.tit.nimonsapp.data.repository.SessionRepository
 import kotlinx.coroutines.runBlocking
@@ -155,7 +156,7 @@ object Api {
 
     private val loggingInterceptor =
         HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
         }
 
     private val okHttpClient by lazy {
