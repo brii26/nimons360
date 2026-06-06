@@ -389,7 +389,7 @@ fun familyDetailScreen(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Gray,
+                            color = Color.Black,
                         )
                     }
                     item {
