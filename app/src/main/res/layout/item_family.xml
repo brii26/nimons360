@@ -49,10 +49,12 @@
 		</LinearLayout>
 
 		<ImageButton android:id="@+id/pin_button"
-			android:layout_width="40dp" android:layout_height="40dp"
+			android:layout_width="48dp" android:layout_height="48dp"
+			android:layout_marginEnd="-4dp"
 			android:background="?attr/selectableItemBackgroundBorderless"
-			android:contentDescription="Pin Family" android:padding="8dp"
-			android:scaleType="fitCenter" app:tint="@color/pin_active"
+			android:contentDescription="Toggle pin family" android:padding="10dp"
+			android:scaleType="fitCenter"
+			app:tint="@color/nimons_on_green_container"
 			tools:src="@drawable/ic_pin_filled" />
 
 	</LinearLayout>

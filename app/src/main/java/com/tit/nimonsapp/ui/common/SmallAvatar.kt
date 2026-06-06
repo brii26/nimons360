@@ -22,11 +22,13 @@ fun smallAvatar(
     color: Color,
     overlapIndex: Int,
     textColor: Color = Color.White,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier =
             Modifier
-                .offset { IntOffset(x = -overlapIndex * 12, y = 0) }
+                .offset { IntOffset(x = -overlapIndex * 8, y = 0) }
+                .then(modifier)
                 .size(28.dp)
                 .clip(CircleShape)
                 .background(color),

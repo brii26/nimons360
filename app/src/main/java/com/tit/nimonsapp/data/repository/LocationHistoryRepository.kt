@@ -39,8 +39,19 @@ class LocationHistoryRepository(
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
         val yearMonth = YearMonth.now(zone)
-        val monthStart = yearMonth.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val monthEnd = yearMonth.atEndOfMonth().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val monthStart =
+            yearMonth
+                .atDay(1)
+                .atStartOfDay(zone)
+                .toInstant()
+                .toEpochMilli()
+        val monthEnd =
+            yearMonth
+                .atEndOfMonth()
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant()
+                .toEpochMilli()
 
         val monthPoints = db.getLocationHistoryInRange(monthStart, monthEnd)
         val thisMonthKm = sumDistances(monthPoints)
@@ -48,12 +59,24 @@ class LocationHistoryRepository(
         val activeDays = db.getActiveDaysCount()
         val dailyAvgKm = if (activeDays > 0) totalKm / activeDays else 0.0
 
-        val dailyDistances = (1..yearMonth.lengthOfMonth()).map { day ->
-            val dayStart = yearMonth.atDay(day).atStartOfDay(zone).toInstant().toEpochMilli()
-            val dayEnd = yearMonth.atDay(day).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-            val dayPoints = monthPoints.filter { it.recordedAt >= dayStart && it.recordedAt < dayEnd }
-            day to sumDistances(dayPoints)
-        }
+        val dailyDistances =
+            (1..yearMonth.lengthOfMonth()).map { day ->
+                val dayStart =
+                    yearMonth
+                        .atDay(day)
+                        .atStartOfDay(zone)
+                        .toInstant()
+                        .toEpochMilli()
+                val dayEnd =
+                    yearMonth
+                        .atDay(day)
+                        .plusDays(1)
+                        .atStartOfDay(zone)
+                        .toInstant()
+                        .toEpochMilli()
+                val dayPoints = monthPoints.filter { it.recordedAt >= dayStart && it.recordedAt < dayEnd }
+                day to sumDistances(dayPoints)
+            }
 
         return AnalyticsSummary(
             thisMonthKm = thisMonthKm,

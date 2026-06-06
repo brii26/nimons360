@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription // <-- ADDED
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +66,7 @@ private fun discoverFamilyRow(
             Modifier
                 .fillMaxWidth()
                 .clickable { onFamilyClick(family.id) }
+                .semantics { contentDescription = "Discover family card for ${family.name}, contains ${family.members.size} members" }
                 .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -83,10 +84,7 @@ private fun discoverFamilyRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(4.dp))
-            memberAvatarRow(
-                labels = family.members.map { initialsFromName(it.fullName) },
-                maxVisible = 3,
-            )
+            memberAvatarRow(familyName = family.name, labels = family.members.map { initialsFromName(it.fullName) }, maxVisible = 3)
         }
 
         Spacer(modifier = Modifier.width(10.dp))
