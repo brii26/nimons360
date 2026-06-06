@@ -63,14 +63,6 @@ class LocationForegroundService : Service() {
         locationRepository.startLocationUpdates()
 
         serviceScope.launch {
-            locationRepository.currentLocation.collect { location ->
-                if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
-                    sendPresence(location)
-                }
-            }
-        }
-
-        serviceScope.launch {
             while (true) {
                 delay(1000)
                 val location = locationRepository.currentLocation.value
