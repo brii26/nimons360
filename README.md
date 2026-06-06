@@ -24,12 +24,12 @@
 
 ## About
 
-nimons360 is a real-time family location tracking Android app. Users create or join family groups via invite codes and track every member's live GPS position on a MapLibre map. Battery level, network type, and compass bearing are broadcast over WebSocket. Members can send push notifications, customize their map pin, and search for members directly on the map.
+nimons360 is a real-time family location tracking Android app. Users create or join family groups via invite codes or QR code and track every member's live GPS position on a MapLibre map. Battery level, network type, and compass bearing are broadcast over WebSocket. Members can send push notifications, customize their map pin, view location analytics, and search for members directly on the map.
 
 <div align="center">
   <img src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Android_robot.svg" width="48" alt="Android" />
   <br/>
-  <sub>Minimum SDK: API 26 (Android 8.0) &nbsp;|&nbsp; Target SDK: API 35</sub>
+  <sub>Minimum SDK: Android 11 (API Level 30) &nbsp;|&nbsp; Target SDK: Android 15 (API Level 35) &nbsp;|&nbsp; Compile SDK: Android 15 (API Level 35)</sub>
 </div>
 
 ---
@@ -45,6 +45,10 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 - **Member Map Search** - Type a name in the map search bar to filter members. Selecting a result flies the camera to their location.
 
 - **Family Group Management** - Create a family with an auto-generated invite code. Search, filter by All / My Families, and pin frequently visited families locally via SQLite.
+
+- **Share Family via QR Code** - Generate a QR code from the family detail page that encodes a deep link. Scanning it opens the app and joins the family directly. The QR image can be shared to other apps.
+
+- **Location Analytics** - View total distance traveled, this month's distance, daily average, and active days derived from location history stored in SQLite. Export the full history as a CSV file.
 
 - **Custom Map Pin** - Pick and download a custom pin style from a grid picker. The selected pin is applied to your map marker with color tinting.
 
@@ -73,6 +77,7 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 | Location | FusedLocationProviderClient (Play Services) |
 | Networking | Retrofit 2.11.0 + OkHttp 5.3.0 |
 | Push notifications | Firebase BOM 33.7.0 (Firebase Cloud Messaging) |
+| QR code | ZXing Core 3.5.3 |
 | Coroutines | kotlinx.coroutines 1.8.1 |
 
 ---
@@ -81,17 +86,17 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 
 <div align="center">
 
-| Login | Home | Families | Family Detail |
+| Login | Home | Map | Profile |
 |:---:|:---:|:---:|:---:|
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Map](docs/screenshots/map.png) | ![Profile](docs/screenshots/profile.png) |
 
-| Map | Map Member Card | Member Search | Customize Pin |
+| Families | Family Detail | QR Code | Analytics |
 |:---:|:---:|:---:|:---:|
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| ![Families](docs/screenshots/families_screenshot.png) | ![Family Detail](docs/screenshots/family_detail.png) | ![QR Code](docs/screenshots/qr_code.png) | ![Analytics](docs/screenshots/analytics.png) |
 
-| Create Family | Family Icon Picker | Send Notification | Profile |
+| Create Family | Customize Pin | Member Search | Send Notification |
 |:---:|:---:|:---:|:---:|
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| ![Create Family](docs/screenshots/create_family.png) | ![Customize Pin](docs/screenshots/customize_pin.png) | ![Member Search](docs/screenshots/member_search.png) | ![Send Notification](docs/screenshots/send_notification.png) |
 
 </div>
 
@@ -99,7 +104,7 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 
 ## Setup and Run
 
-> **Prerequisites:** Android Studio Hedgehog or later &nbsp;|&nbsp; JDK 11+ &nbsp;|&nbsp; Android SDK 26+
+> **Prerequisites:** Android Studio Hedgehog or later &nbsp;|&nbsp; JDK 11+ &nbsp;|&nbsp; Android SDK 30+
 
 ### Clone the repository
 
@@ -113,7 +118,7 @@ cd ms1-k03-tit
 1. Open **Android Studio**
 2. Select **Open**, navigate to the cloned folder
 3. Wait for Gradle sync to complete
-4. Connect an Android device (API 26+) or start an emulator
+4. Connect an Android device (API 30+) or start an emulator
 5. Click **Run** or press `Shift + F10`
 
 ### CLI (Linux / macOS)
@@ -419,10 +424,10 @@ nimons360/
 
 | NIM | Name | Contributions |
 |:---:|:---|:---|
-| 13523126 | Brian Ricardo Tamin | [TODO] |
-| 13523142 | Nathanael Rachmat | [TODO] |
-| 13523148 | Andrew Tedjapratama | [TODO] |
-| 13523154 | Theo Kurniady | [TODO] |
+| 13523126 | Brian Ricardo Tamin | - Map extended <br/> - Customizable pin icon <br/> - OWASP security analysis |
+| 13523142 | Nathanael Rachmat | - Push notifications <br/> - Accessibility testing <br/> - Error handling |
+| 13523148 | Andrew Tedjapratama | - Share family via QR code <br/> - Analytics <br/> - OpenAPI |
+| 13523154 | Theo Kurniady | - Upload profile photo <br/> - Responsive UI <br/> - Share story to Instagram |
 
 </div>
 
