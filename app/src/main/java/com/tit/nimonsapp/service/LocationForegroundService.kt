@@ -44,7 +44,12 @@ class LocationForegroundService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
-        startForeground(NOTIFICATION_ID, buildNotification())
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        } catch (e: SecurityException) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         if (isRunning) return START_STICKY
 
