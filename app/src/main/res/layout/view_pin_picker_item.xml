@@ -30,11 +30,21 @@
 					android:visibility="gone" app:avatarShape="circle"
 					app:avatarText="?" />
 
+				<View android:id="@+id/v_download_scrim"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:background="#99000000"
+					android:visibility="gone" />
+
 				<ImageView android:id="@+id/iv_download"
-					android:layout_width="32dp" android:layout_height="32dp"
-					android:layout_gravity="center" android:src="@drawable/ic_download"
+					android:layout_width="28dp" android:layout_height="28dp"
+					android:layout_gravity="center"
+					android:src="@drawable/ic_download"
+					android:background="@drawable/bg_download_circle"
+					android:padding="5dp"
 					android:scaleType="centerInside" android:visibility="gone"
-					android:contentDescription="Download pin" />
+					android:contentDescription="Download pin"
+					android:tint="@android:color/white" />
 
 			</FrameLayout>
 

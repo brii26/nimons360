@@ -10,6 +10,7 @@ import com.tit.nimonsapp.MainActivity
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.data.repository.LocationRepository
 import com.tit.nimonsapp.data.repository.SessionRepository
+import com.tit.nimonsapp.model.DatabaseHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -70,6 +71,19 @@ class LocationForegroundService : Service() {
                 val location = locationRepository.currentLocation.value
                 if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
                     sendPresence(location)
+                }
+            }
+        }
+
+        serviceScope.launch {
+            val db = DatabaseHelper.getInstance(applicationContext)
+            while (true) {
+                delay(60_000)
+                val location = locationRepository.currentLocation.value
+                if (sessionRepository.isLocationSharingEnabled() &&
+                    location.latitude != 0.0 && location.longitude != 0.0
+                ) {
+                    db.insertLocationHistory(location.latitude, location.longitude, System.currentTimeMillis())
                 }
             }
         }
