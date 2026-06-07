@@ -278,6 +278,11 @@ class MapFragment :
         map.uiSettings.isLogoEnabled = false
         map.uiSettings.isAttributionEnabled = false
 
+        mapView.contentDescription = "Interactive Map showing user locations and marked places."
+        mapView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        mapView.isFocusable = true
+        mapView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+
         map.setStyle(
             Style.Builder().fromUri("https://tiles.basemaps.cartocdn.com/gl/voyager-gl-style/style.json"),
         ) {
@@ -381,6 +386,8 @@ class MapFragment :
                         setMarkerData(initial)
                     }
                     setMarkerRotation(location.rotation.toFloat())
+                    contentDescription = "My Current Location"
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 }
 
             currentUserMarker =
@@ -734,23 +741,25 @@ class MapFragment :
                 marker.setLatLng(position)
                 if (user.profileImageUrl != null) {
                     markerView.setMarkerImage(user.profileImageUrl)
+                    markerView.contentDescription = user.fullName
                 } else {
-                    markerView.setMarkerData(
-                        user.fullName.take(1).uppercase(),
-                        getMarkerColor(userId),
-                    )
+                    val initial = user.fullName.take(1).uppercase()
+                    markerView.setMarkerData(initial, getMarkerColor(userId))
+                    markerView.contentDescription = "${user.fullName}, Marker $initial"
                 }
+                markerView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             } else {
                 val markerView =
                     MapMarkerView(requireContext(), MapMarkerView.MarkerType.OTHER_USER).apply {
                         if (user.profileImageUrl != null) {
                             setMarkerImage(user.profileImageUrl)
+                            contentDescription = user.fullName
                         } else {
-                            setMarkerData(
-                                user.fullName.take(1).uppercase(),
-                                getMarkerColor(userId),
-                            )
+                            val initial = user.fullName.take(1).uppercase()
+                            setMarkerData(initial, getMarkerColor(userId))
+                            contentDescription = "${user.fullName}, Marker $initial"
                         }
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                     }
 
                 val marker =
@@ -800,7 +809,13 @@ class MapFragment :
                             .from(requireContext())
                             .inflate(R.layout.view_map_marker_avatar_pin, null)
                             .apply {
-                                layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
+                                layoutParams =
+                                    ViewGroup.LayoutParams(
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                    )
+                                minimumWidth = pinW.toInt()
+                                minimumHeight = pinH.toInt()
                                 isClickable = true
                                 isFocusable = true
                             }.also { v ->
@@ -815,7 +830,13 @@ class MapFragment :
                             .from(requireContext())
                             .inflate(R.layout.view_map_marker_marked_location, null)
                             .apply {
-                                layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
+                                layoutParams =
+                                    ViewGroup.LayoutParams(
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                    )
+                                minimumWidth = pinW.toInt()
+                                minimumHeight = pinH.toInt()
                             }.also { v ->
                                 val iv = v.findViewById<ImageView>(R.id.iv_pin)
                                 if (cachedPinUrl != null) {
@@ -828,7 +849,9 @@ class MapFragment :
                                 }
                             }
                     }
-
+		
+                markerView.contentDescription = "Marked Location Pin"
+                markerView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
                 marker.setOnPositionUpdateListener { point ->
                     android.graphics.PointF(point.x - pinW / 2f, point.y - pinH)
@@ -875,8 +898,8 @@ class MapFragment :
             }
         cardWifiIcon.setColorFilter(
             when (user.internetStatus) {
-                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)
-                "mobile" -> Color.parseColor("#FF9800")
+                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container)
+                "mobile" -> Color.parseColor("#B25900")
                 else -> ContextCompat.getColor(requireContext(), R.color.section_label)
             },
         )
@@ -944,8 +967,8 @@ class MapFragment :
             }
         cardWifiIcon.setColorFilter(
             when (location.internetStatus) {
-                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)
-                "mobile" -> Color.parseColor("#FF9800")
+                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container)
+                "mobile" -> Color.parseColor("#B25900")
                 else -> ContextCompat.getColor(requireContext(), R.color.section_label)
             },
         )
@@ -992,9 +1015,9 @@ class MapFragment :
         panelWifiValue?.text = if (user.internetStatus == "wifi") "WiFi" else "Mobile"
         panelWifiIcon?.setColorFilter(
             if (user.internetStatus == "wifi") {
-                ContextCompat.getColor(requireContext(), R.color.nimons_green)
+                ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container)
             } else {
-                Color.parseColor("#FF9800")
+                Color.parseColor("#B25900")
             },
         )
 
