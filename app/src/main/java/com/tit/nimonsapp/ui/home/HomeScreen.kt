@@ -62,6 +62,7 @@ fun homeScreen(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val avatarSize = if (isLandscape) 56.dp else 40.dp
 
     LaunchedEffect(state.meta.errorMessage) {
         state.meta.errorMessage?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
@@ -74,11 +75,12 @@ fun homeScreen(
         )
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        homeHeader(
+	homeHeader(
             onGoToProfile = onGoToProfile,
             profileInitial = state.me?.fullName?.firstProfileInitial() ?: "?",
             profileImageUrl = state.me?.profileImageUrl,
             isCompact = isLandscape,
+	    avatarSize = avatarSize,
         )
 
         Box(modifier = Modifier.weight(1f).pullRefresh(pullRefreshState)) {

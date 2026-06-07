@@ -27,6 +27,7 @@ import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.data.network.Api
+import androidx.compose.ui.unit.Dp
 
 @Composable
 fun homeHeader(
@@ -34,6 +35,7 @@ fun homeHeader(
     profileInitial: String,
     profileImageUrl: String? = null,
     isCompact: Boolean = false,
+    avatarSize: Dp = 40.dp,
 ) {
     Column(
         modifier =
@@ -61,7 +63,7 @@ fun homeHeader(
                 onClick = onGoToProfile,
                 shape = CircleShape,
                 color = if (profileImageUrl != null) Color.Transparent else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(if (isCompact) 32.dp else 40.dp),
+                modifier = Modifier.size(avatarSize),
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     if (profileImageUrl != null) {
