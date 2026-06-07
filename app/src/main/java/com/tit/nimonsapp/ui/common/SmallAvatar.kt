@@ -27,7 +27,7 @@ fun smallAvatar(
     Box(
         modifier =
             Modifier
-                .offset { IntOffset(x = -overlapIndex * 8, y = 0) }
+                .offset { IntOffset(x = -overlapIndex * 2, y = 0) }
                 .then(modifier)
                 .size(28.dp)
                 .clip(CircleShape)

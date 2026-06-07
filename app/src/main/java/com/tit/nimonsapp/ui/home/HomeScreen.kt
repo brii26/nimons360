@@ -75,12 +75,12 @@ fun homeScreen(
         )
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-	homeHeader(
+        homeHeader(
             onGoToProfile = onGoToProfile,
             profileInitial = state.me?.fullName?.firstProfileInitial() ?: "?",
             profileImageUrl = state.me?.profileImageUrl,
             isCompact = isLandscape,
-	    avatarSize = avatarSize,
+            avatarSize = avatarSize,
         )
 
         Box(modifier = Modifier.weight(1f).pullRefresh(pullRefreshState)) {

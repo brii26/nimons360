@@ -120,6 +120,7 @@ class MapFragment :
     private var locationCollectionJob: Job? = null
     private var offlineCleanupJob: Job? = null
     private var isMapStyleReady = false
+    private var activeBottomSheet: com.tit.nimonsapp.ui.common.UserInfoBottomSheet? = null
 
     private val requestPermissionLauncher =
         registerForActivityResult(
@@ -453,13 +454,15 @@ class MapFragment :
                     if (userInfoPanelContainer != null) {
                         bindOtherUserToPanel(selectedUser)
                     } else {
-                        showUserInfoBottomSheet(selectedUser)
+                        // showUserInfoBottomSheet(selectedUser)
                     }
                     bindOtherUserCard(selectedUser)
                 } else {
                     userInfoPanelContainer?.visibility = View.GONE
                     panelDivider?.visibility = View.GONE
                     bindUserCard(state)
+                    // activeBottomSheet?.dismiss()
+                    // activeBottomSheet = null
                 }
 
                 state.selectedMarkedLocationId?.let { locationId ->
@@ -741,11 +744,13 @@ class MapFragment :
                 marker.setLatLng(position)
                 if (user.profileImageUrl != null) {
                     markerView.setMarkerImage(user.profileImageUrl)
-                    markerView.contentDescription = user.fullName
+                    // LINE FIXED HERE: Unique accessibility tag on position state updates
+                    markerView.contentDescription = "Location of ${user.fullName}"
                 } else {
                     val initial = user.fullName.take(1).uppercase()
                     markerView.setMarkerData(initial, getMarkerColor(userId))
-                    markerView.contentDescription = "${user.fullName}, Marker $initial"
+                    // LINE FIXED HERE: Unique accessibility tag on position state updates
+                    markerView.contentDescription = "Location of ${user.fullName}"
                 }
                 markerView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             } else {
@@ -753,11 +758,13 @@ class MapFragment :
                     MapMarkerView(requireContext(), MapMarkerView.MarkerType.OTHER_USER).apply {
                         if (user.profileImageUrl != null) {
                             setMarkerImage(user.profileImageUrl)
-                            contentDescription = user.fullName
+                            // LINE FIXED HERE: Unique label applied during marker creation
+                            contentDescription = "Location of ${user.fullName}"
                         } else {
                             val initial = user.fullName.take(1).uppercase()
                             setMarkerData(initial, getMarkerColor(userId))
-                            contentDescription = "${user.fullName}, Marker $initial"
+                            // LINE FIXED HERE: Unique label applied during marker creation
+                            contentDescription = "Location of ${user.fullName}"
                         }
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                     }
@@ -997,6 +1004,20 @@ class MapFragment :
     }
 
     private fun showUserInfoBottomSheet(user: UserOnMap) {
+        // 1. Check if the bottom sheet is already showing for the SAME user
+        // (This prevents the WebSocket location updates from creating duplicates)
+        if (activeBottomSheet?.isShowing == true && viewModel.uiState.value.selectedUserId == user.userId) {
+            activeBottomSheet?.setUser(user)
+            return
+        }
+
+        // 2. If a completely DIFFERENT user is clicked, dismiss the old sheet first
+        if (activeBottomSheet?.isShowing == true) {
+            activeBottomSheet?.dismiss()
+            activeBottomSheet = null
+        }
+
+        // 3. Create a clean bottom sheet instance for the newly selected user
         val bottomSheet =
             com.tit.nimonsapp.ui.common
                 .UserInfoBottomSheet(requireContext())
@@ -1004,6 +1025,7 @@ class MapFragment :
 
         bottomSheet.setOnDismissAction {
             viewModel.selectUser(null)
+            activeBottomSheet = null
         }
 
         val familyId = viewModel.getFamilyIdForUser(user.userId)
@@ -1014,6 +1036,8 @@ class MapFragment :
                     .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
             }
         }
+
+        activeBottomSheet = bottomSheet
         bottomSheet.show()
     }
 

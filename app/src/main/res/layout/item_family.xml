@@ -38,9 +38,8 @@
 				android:layout_height="wrap_content"
 				android:textColor="@color/black"
 				android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-				android:textStyle="bold" android:maxLength="30"
-				android:ellipsize="end" android:singleLine="true"
-				tools:text="Maulana Family" />
+				android:textStyle="bold" android:ellipsize="end"
+				android:maxLines="2" tools:text="Maulana Family" />
 
 			<androidx.compose.ui.platform.ComposeView
 				android:id="@+id/member_avatars" android:layout_width="wrap_content"

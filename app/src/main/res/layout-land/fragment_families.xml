@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<androidx.constraintlayout.widget.ConstraintLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
@@ -9,69 +9,84 @@
 	tools:context="com.tit.nimonsapp.ui.families.FamiliesFragment">
 
 	<com.google.android.material.appbar.AppBarLayout
-		android:layout_width="300dp" android:layout_height="match_parent"
-		android:background="@color/white" app:elevation="4dp">
+		android:id="@+id/left_sidebar" android:layout_width="0dp"
+		android:layout_height="0dp" android:background="@color/white"
+		app:elevation="4dp" app:layout_constraintWidth_percent="0.35"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent">
 
-		<LinearLayout android:layout_width="match_parent"
-			android:layout_height="match_parent" android:orientation="vertical"
-			android:paddingHorizontal="16dp" android:paddingTop="16dp"
-			android:background="@color/white" android:paddingBottom="8dp">
+		<androidx.core.widget.NestedScrollView
+			android:layout_width="match_parent"
+			android:layout_height="match_parent" android:fillViewport="true">
 
-			<TextView android:layout_width="match_parent"
-				android:layout_height="wrap_content" android:text="Families"
-				android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
-				android:textColor="@color/black" android:textStyle="bold" />
+			<LinearLayout android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:orientation="vertical"
+				android:paddingHorizontal="16dp" android:paddingTop="16dp"
+				android:background="@color/white" android:paddingBottom="8dp">
 
-			<com.google.android.material.textfield.TextInputLayout
-				android:id="@+id/search_layout"
-				style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content" android:layout_marginTop="12dp"
-				app:boxBackgroundColor="@color/search_bar_bg"
-				app:boxCornerRadiusBottomEnd="24dp"
-				app:boxCornerRadiusBottomStart="24dp"
-				app:boxCornerRadiusTopEnd="24dp" app:boxCornerRadiusTopStart="24dp"
-				app:boxStrokeWidth="0dp" app:boxStrokeWidthFocused="0dp"
-				app:hintEnabled="false" app:startIconDrawable="@drawable/ic_search">
+				<TextView android:layout_width="match_parent"
+					android:layout_height="wrap_content" android:text="Families"
+					android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+					android:contentDescription="Families Header"
+					android:textColor="@color/black" android:textStyle="bold" />
 
-				<com.google.android.material.textfield.TextInputEditText
-					android:id="@+id/search_input" android:layout_width="match_parent"
-					android:layout_height="wrap_content" android:hint="Search..."
-					android:inputType="text" android:paddingVertical="8dp"
-					android:textSize="14sp" />
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/search_layout"
+					style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="12dp"
+					app:boxBackgroundColor="@color/search_bar_bg"
+					app:boxCornerRadiusBottomEnd="24dp"
+					app:boxCornerRadiusBottomStart="24dp"
+					app:boxCornerRadiusTopEnd="24dp" app:boxCornerRadiusTopStart="24dp"
+					app:boxStrokeWidth="0dp" app:boxStrokeWidthFocused="0dp"
+					app:hintEnabled="false" app:startIconDrawable="@drawable/ic_search">
 
-			</com.google.android.material.textfield.TextInputLayout>
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/search_input" android:layout_width="match_parent"
+						android:layout_height="wrap_content" android:hint="Search..."
+						android:inputType="text" android:paddingVertical="8dp"
+						android:textSize="14sp" android:textColor="@color/black"
+						android:textColorHint="#616161" />
 
-			<com.google.android.material.chip.ChipGroup
-				android:id="@+id/filter_chip_group"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content" android:layout_marginTop="8dp"
-				app:selectionRequired="true" app:singleSelection="true">
+				</com.google.android.material.textfield.TextInputLayout>
 
-				<com.google.android.material.chip.Chip
-					android:id="@+id/chip_all"
-					style="@style/Widget.Material3.Chip.Filter"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content" android:checked="true"
-					android:text="All" android:textSize="12sp" />
+				<com.google.android.material.chip.ChipGroup
+					android:id="@+id/filter_chip_group"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content" android:layout_marginTop="8dp"
+					app:singleLine="false" app:selectionRequired="true"
+					app:singleSelection="true">
 
-				<com.google.android.material.chip.Chip
-					android:id="@+id/chip_my_families"
-					style="@style/Widget.Material3.Chip.Filter"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content" android:text="My Families"
-					android:textSize="12sp" />
+					<com.google.android.material.chip.Chip
+						android:id="@+id/chip_all"
+						style="@style/Widget.Material3.Chip.Filter"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content" android:checked="true"
+						android:text="All" android:textSize="12sp" />
 
-			</com.google.android.material.chip.ChipGroup>
+					<com.google.android.material.chip.Chip
+						android:id="@+id/chip_my_families"
+						style="@style/Widget.Material3.Chip.Filter"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content" android:text="My Families"
+						android:textSize="12sp" />
 
-		</LinearLayout>
+				</com.google.android.material.chip.ChipGroup>
+
+			</LinearLayout>
+		</androidx.core.widget.NestedScrollView>
 	</com.google.android.material.appbar.AppBarLayout>
 
 	<androidx.core.widget.NestedScrollView
-		android:id="@+id/nested_scroll_view"
-		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:layout_marginStart="300dp">
+		android:id="@+id/nested_scroll_view" android:layout_width="0dp"
+		android:layout_height="0dp"
+		app:layout_constraintStart_toEndOf="@id/left_sidebar"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent">
 
 		<LinearLayout android:layout_width="match_parent"
 			android:layout_height="wrap_content" android:orientation="vertical"
@@ -131,9 +146,10 @@
 
 	<com.google.android.material.floatingactionbutton.FloatingActionButton
 		android:id="@+id/fab_add_family" android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_gravity="bottom|end" android:layout_margin="16dp"
-		app:fabCustomSize="42dp" app:maxImageSize="18dp"
-		app:srcCompat="@drawable/ic_add" />
+		android:layout_height="wrap_content" android:layout_margin="16dp"
+		android:contentDescription="Add New Family" app:fabCustomSize="42dp"
+		app:maxImageSize="18dp" app:srcCompat="@drawable/ic_add"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

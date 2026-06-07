@@ -21,7 +21,7 @@
 			<com.tit.nimonsapp.ui.common.AvatarView
 				android:id="@+id/map_card_avatar" android:layout_width="48dp"
 				android:layout_height="48dp" app:avatarShape="circle"
-				app:avatarText="?" />
+				app:avatarText="?" app:autoSizeTextType="none" />
 
 			<LinearLayout android:layout_width="0dp"
 				android:layout_height="wrap_content" android:layout_weight="1"
@@ -195,7 +195,7 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content" android:layout_marginTop="12dp"
 			android:paddingStart="12dp" android:paddingEnd="12dp"
-			android:paddingTop="10dp" android:paddingBottom="10dp"
+			android:paddingTop="16dp" android:paddingBottom="16dp"
 			android:background="@drawable/bg_chip_green" android:gravity="center"
 			android:text="Send Good Morning" android:textSize="13sp"
 			android:textStyle="bold"
@@ -210,7 +210,7 @@
 			android:layout_height="wrap_content" android:layout_marginTop="8dp"
 			android:paddingTop="10dp" android:paddingBottom="10dp"
 			android:text="Send Message" android:visibility="gone"
-			app:backgroundTint="@color/nimons_green"
+			app:backgroundTint="@color/nimons_on_green_container"
 			android:textColor="@color/white" />
 
 	</LinearLayout>
