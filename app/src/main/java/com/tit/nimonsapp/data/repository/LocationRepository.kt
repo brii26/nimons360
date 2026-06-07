@@ -113,7 +113,7 @@ class LocationRepository(
                     }
                 }
             }
-        
+
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(batteryReceiver, batteryIntentFilter, Context.RECEIVER_NOT_EXPORTED)
         } else {

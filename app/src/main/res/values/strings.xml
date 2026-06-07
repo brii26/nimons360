@@ -13,4 +13,7 @@
 	<string name="splash_app_name_prefix">Nimons</string>
 	<string name="splash_app_name_suffix">360</string>
 	<string name="splash_pin_content_description">Map pin</string>
+
+	<string name="search_icon_description">Search</string>
+	<string name="search_hint">Search location or member…</string>
 </resources>

@@ -52,11 +52,17 @@ class MainActivity : AppCompatActivity() {
 
         fun initializeRepository(context: Context) {
             if (!::webSocketRepository.isInitialized) {
-                val client = OkHttpClient.Builder()
-                    .pingInterval(30, TimeUnit.SECONDS)
-                    .build()
-                val webSocketManager = com.tit.nimonsapp.data.network.WebSocketManager(client)
-                webSocketRepository = com.tit.nimonsapp.data.network.WebSocketRepository(webSocketManager)
+                val client =
+                    OkHttpClient
+                        .Builder()
+                        .pingInterval(30, TimeUnit.SECONDS)
+                        .build()
+                val webSocketManager =
+                    com.tit.nimonsapp.data.network
+                        .WebSocketManager(client)
+                webSocketRepository =
+                    com.tit.nimonsapp.data.network
+                        .WebSocketRepository(webSocketManager)
             }
         }
     }
@@ -204,7 +210,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun startLocationService() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED) return
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val intent = Intent(this, LocationForegroundService::class.java)
         startForegroundService(intent)
     }

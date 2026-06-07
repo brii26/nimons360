@@ -9,9 +9,8 @@
 	tools:context="com.tit.nimonsapp.ui.families.FamiliesFragment">
 
 	<com.google.android.material.appbar.AppBarLayout
-		android:layout_width="300dp"
-		android:layout_height="match_parent" android:background="@color/white"
-		app:elevation="4dp">
+		android:layout_width="300dp" android:layout_height="match_parent"
+		android:background="@color/white" app:elevation="4dp">
 
 		<LinearLayout android:layout_width="match_parent"
 			android:layout_height="match_parent" android:orientation="vertical"
@@ -37,9 +36,9 @@
 
 				<com.google.android.material.textfield.TextInputEditText
 					android:id="@+id/search_input" android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:hint="Search..." android:inputType="text"
-					android:paddingVertical="8dp" android:textSize="14sp" />
+					android:layout_height="wrap_content" android:hint="Search..."
+					android:inputType="text" android:paddingVertical="8dp"
+					android:textSize="14sp" />
 
 			</com.google.android.material.textfield.TextInputLayout>
 

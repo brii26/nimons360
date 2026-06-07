@@ -178,10 +178,11 @@ class MapFragment :
 
         cachedPinUrl = CustomizePinViewModel.selectedPinUrl(requireContext())
 
-        val factory = MapViewModelFactory(
-            requireActivity().application,
-            MainActivity.webSocketRepository
-        )
+        val factory =
+            MapViewModelFactory(
+                requireActivity().application,
+                MainActivity.webSocketRepository,
+            )
         viewModel = ViewModelProvider(this, factory)[MapViewModel::class.java]
 
         val cardView = view.findViewById<View>(R.id.map_user_card)
@@ -951,7 +952,9 @@ class MapFragment :
     }
 
     private fun showUserInfoBottomSheet(user: UserOnMap) {
-        val bottomSheet = com.tit.nimonsapp.ui.common.UserInfoBottomSheet(requireContext())
+        val bottomSheet =
+            com.tit.nimonsapp.ui.common
+                .UserInfoBottomSheet(requireContext())
         bottomSheet.setUser(user)
         val familyId = viewModel.getFamilyIdForUser(user.userId)
         if (familyId != null) {
@@ -988,8 +991,11 @@ class MapFragment :
         panelLocationValue?.text = String.format("%.3f, %.3f", user.latitude, user.longitude)
         panelWifiValue?.text = if (user.internetStatus == "wifi") "WiFi" else "Mobile"
         panelWifiIcon?.setColorFilter(
-            if (user.internetStatus == "wifi") ContextCompat.getColor(requireContext(), R.color.nimons_green)
-            else Color.parseColor("#FF9800")
+            if (user.internetStatus == "wifi") {
+                ContextCompat.getColor(requireContext(), R.color.nimons_green)
+            } else {
+                Color.parseColor("#FF9800")
+            },
         )
 
         val familyId = viewModel.getFamilyIdForUser(user.userId)

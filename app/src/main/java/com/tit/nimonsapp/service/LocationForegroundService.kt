@@ -35,7 +35,8 @@ class LocationForegroundService : Service() {
         super.onCreate()
 
         MainActivity.initializeRepository(this)
-        com.tit.nimonsapp.data.network.Api.initialize(this)
+        com.tit.nimonsapp.data.network.Api
+            .initialize(this)
         sessionRepository = SessionRepository(this)
         locationRepository = LocationRepository(this)
         locationRepository.initialize()
