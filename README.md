@@ -158,6 +158,66 @@ The table below shows:
       <td align="center"><img src="screenshot2/Profile1.jpeg" width="180"/></td>
       <td align="center"><img src="screenshot2/Profile2.jpeg" width="180"/></td>
     </tr>
+    <tr>
+      <td align="center"><b>Profile Sign Out</b></td>
+      <td align="center"><img src="screenshot/ProfileSignOut.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/ProfileSignOut1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/ProfileSignOut2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Families</b></td>
+      <td align="center"><img src="screenshot/Families.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Families1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Families2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Family Detail (Broadcast)</b></td>
+      <td align="center"><img src="screenshot/FamilyDetailBroadcast.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailBroadcast1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailBroadcast2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Family Detail (QR)</b></td>
+      <td align="center"><img src="screenshot/FamilyDetailQR.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailQR1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailQR2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Family Detail (Share)</b></td>
+      <td align="center"><img src="screenshot/FamilyDetailShare.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailShare1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailShare2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Family Leave</b></td>
+      <td align="center"><img src="screenshot/FamilyLeave.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyLeave1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyLeave2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Analytics</b></td>
+      <td align="center"><img src="screenshot/Analytics.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Analytics1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Analytics2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Analytics (Scrolled)</b></td>
+      <td align="center"><img src="screenshot/AnalyticsScrolled.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/AnalyticsScrolled1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/AnalyticsScrolled2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Customize Pin</b></td>
+      <td align="center"><img src="screenshot/CustomizePin.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/CustomizePin1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/CustomizePin2.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Pin Create</b></td>
+      <td align="center"><img src="screenshot/PinCreate.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/PinCreate1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/PinCreate2.png" width="180"/></td>
+    </tr>
   </tbody>
 </table>
 
