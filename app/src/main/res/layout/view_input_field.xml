@@ -42,7 +42,11 @@
 				app:layout_constraintTop_toTopOf="parent" />
 
 			<ImageView android:id="@+id/iv_right_icon"
-				style="@style/StyleRightAction" android:visibility="gone"
+				style="@style/StyleRightAction" android:layout_width="48dp"
+				android:layout_height="48dp" android:padding="12dp"
+				android:scaleType="centerInside"
+				android:background="?attr/selectableItemBackgroundBorderless"
+				android:visibility="gone" android:contentDescription="Show password"
 				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintTop_toTopOf="parent" />
