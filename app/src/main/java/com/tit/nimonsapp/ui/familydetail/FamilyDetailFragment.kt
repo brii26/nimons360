@@ -852,7 +852,7 @@ fun leaveFamilyDialog(
                         onClick = onDismiss,
                         modifier = Modifier.padding(end = 8.dp),
                     ) {
-                        Text("Cancel", color = Color.Gray, fontWeight = FontWeight.Bold)
+                        Text("Cancel", color = Color.Black, fontWeight = FontWeight.Bold)
                     }
 
                     Button(
