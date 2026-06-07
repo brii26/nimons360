@@ -65,6 +65,8 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Locale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 class AnalyticsFragment : Fragment() {
     override fun onCreateView(
@@ -138,7 +140,7 @@ fun analyticsScreen(
                 ) {
                     Icon(Icons.Default.Download, null, tint = Color(0xFF4CAF50), modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Export to CSV", color = Color(0xFF4CAF50), fontWeight = FontWeight.SemiBold)
+                    Text("Export to CSV", color = Color(0xFF256B29), fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -156,14 +158,14 @@ private fun heroCard(thisMonthKm: Double) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
                 "THIS MONTH",
-                color = Color.White.copy(alpha = 0.75f),
+                color = Color.White.copy(alpha = 1.0f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp,
             )
             Spacer(Modifier.height(4.dp))
             Text("%.1f km".format(thisMonthKm), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
-            Text("You've walked %.1f km this month".format(thisMonthKm), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+            Text("You've walked %.1f km this month".format(thisMonthKm), color = Color.White.copy(alpha = 1.0f), fontSize = 13.sp)
         }
     }
 }
@@ -175,9 +177,27 @@ private fun statsRow(
     activeDays: Int,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        statCard("Total km", "%.1f".format(totalKm), Icons.Default.LocationOn, Modifier.weight(1f))
-        statCard("Avg/day km", "%.1f".format(dailyAvgKm), Icons.Default.Speed, Modifier.weight(1f))
-        statCard("Active days", activeDays.toString(), Icons.Default.DateRange, Modifier.weight(1f))
+        statCard(
+            "Total km",
+            "%.1f".format(totalKm),
+            Icons.Default.LocationOn,
+            "Total distance: %.1f kilometers".format(totalKm),
+            Modifier.weight(1f),
+        )
+        statCard(
+            "Avg/day km",
+            "%.1f".format(dailyAvgKm),
+            Icons.Default.Speed,
+            "Average kilometers per day: %.1f".format(dailyAvgKm),
+            Modifier.weight(1f),
+        )
+        statCard(
+            "Active days",
+            activeDays.toString(),
+            Icons.Default.DateRange,
+            "Total active days: $activeDays",
+            Modifier.weight(1f),
+        )
     }
 }
 
@@ -186,6 +206,7 @@ private fun statCard(
     label: String,
     value: String,
     icon: ImageVector,
+    valueContentDescription: String? = null,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -196,8 +217,17 @@ private fun statCard(
         Column(modifier = Modifier.padding(14.dp)) {
             Icon(icon, contentDescription = null, tint = Color(0xFF1565C0), modifier = Modifier.size(16.dp))
             Spacer(Modifier.height(4.dp))
-            Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-            Text(label, fontSize = 11.sp, color = Color.Gray)
+            Text(
+                value,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = valueContentDescription ?: "$value $label"
+                    },
+                color = Color.Black,
+            )
+            Text(label, fontSize = 11.sp, color = Color.Black)
         }
     }
 }
@@ -276,7 +306,7 @@ private fun dailyDistanceChart(dailyDistances: List<Pair<Int, Double>>) {
                 }
             } else {
                 Box(Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
-                    Text("No distance data yet", color = Color.Gray, fontSize = 13.sp)
+                    Text("No distance data yet", color = Color.Black, fontSize = 13.sp)
                 }
             }
         }
@@ -332,9 +362,21 @@ private fun recentLocationsSection(
                             ),
                         )
                         Spacer(Modifier.width(12.dp))
+                        val coordinateValue = "%.4f, %.4f".format(loc.latitude, loc.longitude)
+
+                        val accessibilityLabel =
+                            if (index == 0) {
+                                "Most recent position at $coordinateValue"
+                            } else {
+                                "Historical position entry ${index + 1} at $coordinateValue"
+                            }
+
                         Text(
-                            "%.4f,  %.4f".format(loc.latitude, loc.longitude),
-                            modifier = Modifier.weight(1f),
+                            text = coordinateValue,
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .semantics { contentDescription = accessibilityLabel },
                             fontSize = 13.sp,
                             color = Color.Black,
                             fontFamily = FontFamily.Monospace,
@@ -342,7 +384,7 @@ private fun recentLocationsSection(
                         Text(
                             relativeTime(loc.recordedAt),
                             fontSize = 12.sp,
-                            color = Color.Gray,
+                            color = Color.Black,
                         )
                     }
                     if (index < displayed.lastIndex) {
