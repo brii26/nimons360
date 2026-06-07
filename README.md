@@ -218,28 +218,17 @@ The table below shows:
       <td align="center"><img src="screenshot2/PinCreate1.png" width="180"/></td>
       <td align="center"><img src="screenshot2/PinCreate2.png" width="180"/></td>
     </tr>
-  </tbody>
-</table>
-
-### Note: False Positive Suggestions
-
-The Map and Pin Detail screens were tested with the Accessibility Scanner. Note: already tried scanning, but these suggestions mostly may be False Positives.
-
-<table align="center">
-  <thead>
     <tr>
-      <th>Page</th>
-      <th>App Screen</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><b>Map</b></td>
+      <td align="center"><b>Map</b> <br/><sub>(remaining suggestions are false positives — MapLibre native layer)</sub></td>
       <td align="center"><img src="screenshot/Map1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Map1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Map2.png" width="180"/></td>
     </tr>
     <tr>
-      <td align="center"><b>Pin Detail</b></td>
+      <td align="center"><b>Pin Detail</b> <br/><sub>(remaining suggestions are false positives — MapLibre native layer)</sub></td>
       <td align="center"><img src="screenshot/PinDetail1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/PinDetail1.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/PinDetail2.png" width="180"/></td>
     </tr>
   </tbody>
 </table>
