@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/marker_shadow_root"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content" android:minWidth="48dp"
+	android:minHeight="48dp" android:clipChildren="false"
+	android:clipToPadding="false">
+
+	<View android:id="@+id/v_marker_shadow"
+		android:layout_width="64dp" android:layout_height="64dp"
+		android:layout_gravity="center"
+		android:background="@drawable/bg_circle_shadow" />
+
+	<FrameLayout android:id="@+id/pin_content_holder"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content" android:layout_gravity="center"
+		android:clipChildren="false" android:clipToPadding="false" />
+</FrameLayout>

@@ -28,6 +28,10 @@ class InputFieldView
             binding.etContent.setText(value)
         }
 
+        fun setRightActionContentDescription(description: String) {
+            binding.ivRightIcon.contentDescription = description
+        }
+
         init {
             val typedArray = context.theme.obtainStyledAttributes(attrs, R.styleable.InputField, 0, 0)
             try {

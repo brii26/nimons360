@@ -21,7 +21,7 @@
 			<com.tit.nimonsapp.ui.common.AvatarView
 				android:id="@+id/map_card_avatar" android:layout_width="48dp"
 				android:layout_height="48dp" app:avatarShape="circle"
-				app:avatarText="?" />
+				app:avatarText="?" app:autoSizeTextType="none" />
 
 			<LinearLayout android:layout_width="0dp"
 				android:layout_height="wrap_content" android:layout_weight="1"
@@ -32,14 +32,14 @@
 					android:layout_height="wrap_content" android:textSize="16sp"
 					android:textStyle="bold" android:textColor="@color/black"
 					android:maxLines="1" android:ellipsize="end"
-					tools:text="Matthew Ivan Widjaja" />
+					tools:text="Unidentified Name" />
 
 				<TextView android:id="@+id/map_card_email"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content" android:layout_marginTop="2dp"
 					android:textSize="13sp" android:textColor="@color/section_label"
 					android:maxLines="1" android:ellipsize="end"
-					tools:text="13523142@std.stei.itb.ac.id" />
+					tools:text="unidentified email" />
 
 			</LinearLayout>
 
@@ -48,10 +48,10 @@
 		<!-- Customize Pin row -->
 		<LinearLayout android:id="@+id/card_avatar_container"
 			android:layout_width="match_parent"
-			android:layout_height="wrap_content" android:orientation="horizontal"
-			android:gravity="center_vertical" android:layout_marginTop="12dp"
-			android:paddingStart="12dp" android:paddingEnd="12dp"
-			android:paddingTop="10dp" android:paddingBottom="10dp"
+			android:layout_height="wrap_content" android:minHeight="48dp"
+			android:orientation="horizontal" android:gravity="center_vertical"
+			android:layout_marginTop="12dp" android:paddingStart="12dp"
+			android:paddingEnd="12dp" android:paddingVertical="4dp"
 			android:background="@drawable/bg_chip_green" android:clickable="true"
 			android:focusable="true"
 			android:foreground="?attr/selectableItemBackground">
@@ -72,8 +72,9 @@
 
 		<!-- Stats row -->
 		<LinearLayout android:layout_width="match_parent"
-			android:layout_height="96dp" android:layout_marginTop="14dp"
-			android:orientation="horizontal" android:baselineAligned="false">
+			android:layout_height="wrap_content" android:minHeight="96dp"
+			android:layout_marginTop="14dp" android:orientation="horizontal"
+			android:baselineAligned="false">
 
 			<!-- Battery card -->
 			<com.google.android.material.card.MaterialCardView
@@ -88,7 +89,8 @@
 
 					<ImageView android:layout_width="22dp"
 						android:layout_height="22dp" android:src="@drawable/ic_battery"
-						android:contentDescription="@null" app:tint="@color/nimons_green" />
+						android:contentDescription="@null"
+						app:tint="@color/nimons_on_green_container" />
 
 					<LinearLayout android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
@@ -169,7 +171,7 @@
 					<ImageView android:id="@+id/map_card_wifi_icon"
 						android:layout_width="22dp" android:layout_height="22dp"
 						android:src="@drawable/ic_wifi" android:contentDescription="@null"
-						app:tint="@color/nimons_green" />
+						app:tint="@color/nimons_on_green_container" />
 
 					<TextView android:id="@+id/map_card_wifi"
 						android:layout_width="wrap_content"
@@ -193,7 +195,7 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content" android:layout_marginTop="12dp"
 			android:paddingStart="12dp" android:paddingEnd="12dp"
-			android:paddingTop="10dp" android:paddingBottom="10dp"
+			android:paddingTop="16dp" android:paddingBottom="16dp"
 			android:background="@drawable/bg_chip_green" android:gravity="center"
 			android:text="Send Good Morning" android:textSize="13sp"
 			android:textStyle="bold"
@@ -208,7 +210,7 @@
 			android:layout_height="wrap_content" android:layout_marginTop="8dp"
 			android:paddingTop="10dp" android:paddingBottom="10dp"
 			android:text="Send Message" android:visibility="gone"
-			app:backgroundTint="@color/nimons_green"
+			app:backgroundTint="@color/nimons_on_green_container"
 			android:textColor="@color/white" />
 
 	</LinearLayout>

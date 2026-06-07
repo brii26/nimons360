@@ -1,6 +1,7 @@
 package com.tit.nimonsapp
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -48,6 +49,22 @@ class MainActivity : AppCompatActivity() {
     companion object {
         lateinit var webSocketRepository: WebSocketRepository
             private set
+
+        fun initializeRepository(context: Context) {
+            if (!::webSocketRepository.isInitialized) {
+                val client =
+                    OkHttpClient
+                        .Builder()
+                        .pingInterval(30, TimeUnit.SECONDS)
+                        .build()
+                val webSocketManager =
+                    com.tit.nimonsapp.data.network
+                        .WebSocketManager(client)
+                webSocketRepository =
+                    com.tit.nimonsapp.data.network
+                        .WebSocketRepository(webSocketManager)
+            }
+        }
     }
 
     private val bottomNavDestinations =
@@ -99,17 +116,10 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
+        initializeRepository(this)
         Api.initialize(this)
         sessionRepository = SessionRepository(this)
         networkMonitor = NetworkMonitor(applicationContext)
-
-        val client =
-            OkHttpClient
-                .Builder()
-                .pingInterval(30, TimeUnit.SECONDS)
-                .build()
-        val webSocketManager = WebSocketManager(client)
-        webSocketRepository = WebSocketRepository(webSocketManager)
 
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -125,7 +135,7 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navController = navHostFragment.navController
 
-        binding.bottomNav.setupWithNavController(navController)
+        (binding.bottomNav as com.google.android.material.navigation.NavigationBarView).setupWithNavController(navController)
 
         navController.addOnDestinationChangedListener { controller, destination, _ ->
             val isBottomNav = destination.id in bottomNavDestinations
@@ -163,6 +173,13 @@ class MainActivity : AppCompatActivity() {
         observeSessionForWebSocket()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (sessionRepository.hasToken() && sessionRepository.isLocationSharingEnabled()) {
+            startLocationService()
+        }
+    }
+
     private fun observeSessionForWebSocket() {
         lifecycleScope.launch {
             sessionRepository.tokenFlow.collectLatest { token ->
@@ -193,7 +210,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun startLocationService() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED) return
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val intent = Intent(this, LocationForegroundService::class.java)
         startForegroundService(intent)
     }

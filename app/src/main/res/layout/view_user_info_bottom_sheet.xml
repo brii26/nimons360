@@ -134,7 +134,7 @@
 		android:layout_height="wrap_content" android:layout_marginTop="14dp"
 		android:paddingTop="10dp" android:paddingBottom="10dp"
 		android:text="Send Message" android:visibility="gone"
-		app:backgroundTint="@color/nimons_green"
+		app:backgroundTint="@color/nimons_on_green_container"
 		android:textColor="@color/white" />
 
 </LinearLayout>

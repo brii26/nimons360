@@ -167,25 +167,17 @@
 			android:layout_height="wrap_content"
 			app:cardBackgroundColor="@color/white" app:cardCornerRadius="16dp"
 			app:cardElevation="2dp">
-			<LinearLayout android:layout_width="match_parent"
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/analytics_button"
+				style="@style/Widget.Material3.Button.TextButton"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:orientation="horizontal" android:padding="16dp"
-				android:gravity="center_vertical" android:id="@+id/analytics_button"
-				android:clickable="true" android:focusable="true"
-				android:background="?attr/selectableItemBackground"
-				android:contentDescription="View location analytics">
-				<ImageView android:layout_width="24dp"
-					android:layout_height="24dp" android:src="@drawable/ic_analytics"
-					app:tint="?attr/colorOnSurfaceVariant" />
-				<TextView android:layout_width="0dp"
-					android:layout_height="wrap_content" android:layout_weight="1"
-					android:layout_marginStart="16dp" android:text="View Analytics"
-					android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
-				<ImageView android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="?attr/colorOnSurfaceVariant" />
-			</LinearLayout>
+				android:gravity="center_vertical|start" android:padding="16dp"
+				android:text="View Analytics"
+				android:textColor="?attr/colorOnSurface" android:textSize="16sp"
+				app:icon="@drawable/ic_analytics" app:iconGravity="textStart"
+				app:iconPadding="16dp" app:iconSize="24dp"
+				app:iconTint="?attr/colorOnSurfaceVariant" />
 		</com.google.android.material.card.MaterialCardView>
 
 		<!-- Back to home button -->

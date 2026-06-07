@@ -215,11 +215,11 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
 
         val size = (80 * resources.displayMetrics.density).toInt()
         val margin = (8 * resources.displayMetrics.density).toInt()
-        val btnSize = (22 * resources.displayMetrics.density).toInt()
+        val btnSize = (48 * resources.displayMetrics.density).toInt()
 
-        existingPhotos.forEach { photo ->
+        existingPhotos.forEachIndexed { index, photo ->
             container.addView(
-                buildPhotoItem(Uri.parse(photo.filePath), size, margin, btnSize) {
+                buildPhotoItem(Uri.parse(photo.filePath), size, margin, btnSize, index + 1) {
                     photo.id?.let { id -> deletePhotoIds.add(id) }
                     existingPhotos.remove(photo)
                     renderPhotos()
@@ -227,9 +227,10 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
             )
         }
 
-        selectedPhotoUris.forEach { uri ->
+        val existingCount = existingPhotos.size
+        selectedPhotoUris.forEachIndexed { index, uri ->
             container.addView(
-                buildPhotoItem(uri, size, margin, btnSize) {
+                buildPhotoItem(uri, size, margin, btnSize, existingCount + index + 1) {
                     selectedPhotoUris.remove(uri)
                     renderPhotos()
                 },
@@ -242,10 +243,14 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
         size: Int,
         margin: Int,
         btnSize: Int,
+        itemIndex: Int, // Added index parameter
         onRemove: () -> Unit,
     ): FrameLayout =
         FrameLayout(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = margin }
+            contentDescription = "Photo item $itemIndex" // Unique item container label
+            clipChildren = false
+            clipToPadding = false
 
             addView(
                 ImageView(requireContext()).apply {
@@ -255,6 +260,7 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
                             FrameLayout.LayoutParams.MATCH_PARENT,
                         )
                     scaleType = ImageView.ScaleType.CENTER_CROP
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     setImageURI(uri)
                 },
             )
@@ -264,8 +270,16 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
                     layoutParams =
                         FrameLayout.LayoutParams(btnSize, btnSize).apply {
                             gravity = android.view.Gravity.TOP or android.view.Gravity.END
+                            topMargin = (resources.displayMetrics.density).toInt()
+                            rightMargin = (resources.displayMetrics.density).toInt()
                         }
                     setImageResource(R.drawable.ic_remove_circle)
+
+                    // LINE FIX: Dynamic description string solves the scanner duplicate warning
+                    contentDescription = "Remove photo $itemIndex"
+
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                     setOnClickListener { onRemove() }
                 },
             )

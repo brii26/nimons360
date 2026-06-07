@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools" android:id="@+id/main"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent" tools:context=".MainActivity">
+
+	<com.google.android.material.navigationrail.NavigationRailView
+		android:id="@+id/bottom_nav" android:layout_width="wrap_content"
+		android:layout_height="match_parent" android:visibility="gone"
+		app:menu="@menu/bottom_nav_menu" app:labelVisibilityMode="unlabeled"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent" />
+
+	<View android:id="@+id/bottom_nav_divider"
+		android:layout_width="1dp" android:layout_height="match_parent"
+		android:background="#BDBDBD" android:visibility="gone"
+		app:layout_constraintStart_toEndOf="@id/bottom_nav"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent" />
+
+	<androidx.fragment.app.FragmentContainerView
+		android:id="@+id/nav_host_fragment"
+		android:name="androidx.navigation.fragment.NavHostFragment"
+		android:layout_width="0dp" android:layout_height="match_parent"
+		app:defaultNavHost="true" app:navGraph="@navigation/navigation_graphs"
+		app:layout_constraintStart_toEndOf="@id/bottom_nav_divider"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

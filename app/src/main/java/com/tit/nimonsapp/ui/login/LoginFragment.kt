@@ -88,6 +88,7 @@ class LoginFragment : Fragment() {
         requireBinding().loginButton.setOnClickListener { viewModel.login() }
 
         var isPasswordVisible = false
+        // In LoginFragment.kt -> setOnRightActionClick block
         requireBinding().passwordInput.setOnRightActionClick {
             isPasswordVisible = !isPasswordVisible
 
@@ -103,9 +104,11 @@ class LoginFragment : Fragment() {
             if (isPasswordVisible) {
                 requireBinding().passwordInput.setRightActionText("Hide")
                 requireBinding().passwordInput.setRightActionIcon(R.drawable.ic_hide)
+                requireBinding().passwordInput.setRightActionContentDescription("Hide password")
             } else {
                 requireBinding().passwordInput.setRightActionText("Show")
                 requireBinding().passwordInput.setRightActionIcon(R.drawable.ic_show)
+                requireBinding().passwordInput.setRightActionContentDescription("Show password")
             }
         }
 

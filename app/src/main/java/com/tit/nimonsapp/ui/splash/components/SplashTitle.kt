@@ -31,7 +31,7 @@ fun splashTitle(
     modifier: Modifier = Modifier,
 ) {
     val primaryColor = colorResource(R.color.splash_text_primary)
-    val accentColor = colorResource(R.color.splash_text_accent)
+    val accentColor = colorResource(R.color.nimons_on_green_container)
     val underlineColor = colorResource(R.color.splash_pin)
 
     Column(

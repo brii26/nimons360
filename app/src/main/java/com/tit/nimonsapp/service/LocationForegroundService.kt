@@ -34,6 +34,9 @@ class LocationForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
 
+        MainActivity.initializeRepository(this)
+        com.tit.nimonsapp.data.network.Api
+            .initialize(this)
         sessionRepository = SessionRepository(this)
         locationRepository = LocationRepository(this)
         locationRepository.initialize()
@@ -108,6 +111,7 @@ class LocationForegroundService : Service() {
                 put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
                 put("metadata", JSONObject())
             }
+        MainActivity.initializeRepository(this)
         MainActivity.webSocketRepository.sendLocationUpdate(payload)
     }
 

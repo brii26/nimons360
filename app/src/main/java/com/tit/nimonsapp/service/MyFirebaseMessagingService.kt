@@ -19,6 +19,11 @@ import kotlinx.coroutines.launch
 class MyFirebaseMessagingService : FirebaseMessagingService() {
     private val sessionRepository by lazy { SessionRepository(this) }
 
+    override fun onCreate() {
+        super.onCreate()
+        Api.initialize(this)
+    }
+
     companion object {
         private const val CHANNEL_ID = "nimons_messages_channel"
         private const val CHANNEL_NAME = "Messages"

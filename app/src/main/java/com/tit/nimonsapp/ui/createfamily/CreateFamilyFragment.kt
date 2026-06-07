@@ -70,6 +70,15 @@ class CreateFamilyFragment : Fragment() {
 
         requireBinding().etFamilyName.addTextChangedListener { text ->
             viewModel.onNameChanged(text?.toString() ?: "")
+
+            requireBinding()
+                .nameLayout
+                .findViewById<android.widget.TextView>(
+                    com.google.android.material.R.id.textinput_counter,
+                )?.apply {
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                    contentDescription = "${text?.length ?: 0}/40 characters entered"
+                }
         }
     }
 
@@ -84,24 +93,26 @@ class CreateFamilyFragment : Fragment() {
 
                     val bgColors =
                         listOf(
-                            "#FFCDD2",
-                            "#FFF9C4",
-                            "#C8E6C9",
-                            "#BBDEFB",
-                            "#E1BEE7",
-                            "#FFE0B2",
-                            "#B2EBF2",
-                            "#F8BBD0",
+                            "#E53935",
+                            "#823F04",
+                            "#2E7D32",
+                            "#1565C0",
+                            "#6A1B9A",
+                            "#E65100",
+                            "#00838F",
+                            "#C2185B",
                         )
                     val hex = bgColors[abs(state.iconUrl.hashCode()) % bgColors.size]
                     requireBinding().previewIconCard.setCardBackgroundColor(Color.parseColor(hex))
+
+                    iconPickerAdapter.setSelected(state.iconUrl)
 
                     requireBinding().btnCreate.isEnabled =
                         state.name.isNotBlank() && !state.meta.isLoading
 
                     requireBinding().btnCreate.setTextColor(
                         if (requireBinding().btnCreate.isEnabled) {
-                            resources.getColor(R.color.nimons_green, null)
+                            resources.getColor(R.color.nimons_on_green_container, null)
                         } else {
                             resources.getColor(R.color.section_label, null)
                         },

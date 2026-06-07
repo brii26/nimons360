@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent" android:fillViewport="true">
+
+	<LinearLayout android:layout_width="match_parent"
+		android:layout_height="wrap_content" android:orientation="horizontal"
+		android:padding="24dp" android:baselineAligned="false">
+
+		<!-- Left Column: Profile Card -->
+		<LinearLayout android:layout_width="0dp"
+			android:layout_height="wrap_content" android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:text="Profile"
+				android:textSize="24sp" android:textStyle="bold"
+				android:layout_marginBottom="24dp" />
+
+			<com.google.android.material.card.MaterialCardView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				app:cardBackgroundColor="@color/white" app:cardCornerRadius="16dp"
+				app:cardElevation="2dp">
+
+				<LinearLayout android:layout_width="match_parent"
+					android:layout_height="wrap_content" android:orientation="vertical"
+					android:gravity="center_horizontal" android:padding="24dp">
+
+					<FrameLayout android:layout_width="88dp"
+						android:layout_height="88dp">
+
+						<FrameLayout
+							android:id="@+id/profile_avatar_container"
+							android:layout_width="88dp" android:layout_height="88dp"
+							android:clickable="true" android:focusable="true"
+							android:background="?attr/selectableItemBackgroundBorderless"
+							android:contentDescription="Edit profile photo">
+
+							<com.tit.nimonsapp.ui.common.AvatarView
+								android:id="@+id/profile_avatar" android:layout_width="88dp"
+								android:layout_height="88dp" app:avatarShape="circle"
+								app:avatarText="?" />
+
+							<ImageButton android:id="@+id/edit_avatar_badge"
+								android:layout_width="28dp" android:layout_height="28dp"
+								android:layout_gravity="bottom|end"
+								android:layout_marginEnd="-3dp"
+								android:background="@drawable/bg_avatar_edit_badge"
+								android:src="@drawable/ic_edit" android:scaleType="centerInside"
+								android:padding="5dp" android:clickable="false"
+								android:focusable="false" android:importantForAccessibility="no" />
+						</FrameLayout>
+					</FrameLayout>
+
+					<TextView android:id="@+id/profile_name"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="16dp" android:textSize="20sp"
+						android:textStyle="bold" android:textColor="?attr/colorOnSurface"
+						android:gravity="center" tools:text="Matthew Ivan Widjaja" />
+
+					<TextView android:id="@+id/profile_email"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="4dp" android:textSize="14sp"
+						android:textColor="?attr/colorOnSurfaceVariant"
+						tools:text="13523142@std.stei.itb.ac.id" />
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/edit_name_button"
+						style="@style/Widget.Material3.Button.TextButton"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp" android:text="Edit Name"
+						app:icon="@drawable/ic_edit"
+						android:textColor="@color/nimons_on_green_container"
+						app:iconTint="@color/nimons_on_green_container" />
+
+				</LinearLayout>
+			</com.google.android.material.card.MaterialCardView>
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/logout_button" style="@style/Button.Destructive"
+				android:layout_marginTop="24dp" android:text="Sign Out" />
+
+		</LinearLayout>
+
+		<!-- gap -->
+		<View android:layout_width="24dp" android:layout_height="0dp" />
+
+		<!-- Right Column: Settings & Analytics -->
+		<LinearLayout android:layout_width="0dp"
+			android:layout_height="wrap_content" android:layout_weight="1.2"
+			android:orientation="vertical">
+
+			<TextView android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:text="Privacy"
+				android:textSize="14sp" android:textStyle="bold"
+				android:textColor="@color/section_label"
+				android:layout_marginBottom="8dp" />
+
+			<com.google.android.material.card.MaterialCardView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				app:cardBackgroundColor="@color/white" app:cardCornerRadius="16dp"
+				app:cardElevation="2dp">
+
+				<LinearLayout android:layout_width="match_parent"
+					android:layout_height="wrap_content" android:orientation="vertical">
+
+					<LinearLayout android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="horizontal" android:gravity="center_vertical"
+						android:padding="16dp">
+						<ImageView android:layout_width="24dp"
+							android:layout_height="24dp" android:src="@drawable/ic_location"
+							app:tint="?attr/colorOnSurfaceVariant" />
+						<TextView android:layout_width="0dp"
+							android:layout_height="wrap_content" android:layout_weight="1"
+							android:layout_marginStart="16dp"
+							android:text="Share My Location" android:textSize="16sp"
+							android:textColor="?attr/colorOnSurface" />
+						<com.google.android.material.materialswitch.MaterialSwitch
+							android:id="@+id/location_sharing_switch"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:contentDescription="Toggle location sharing status" />
+					</LinearLayout>
+
+					<View android:layout_width="match_parent"
+						android:layout_height="1dp" android:layout_marginStart="16dp"
+						android:layout_marginEnd="16dp"
+						android:background="?attr/colorOutlineVariant" />
+
+					<LinearLayout android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="horizontal" android:gravity="center_vertical"
+						android:padding="16dp">
+						<ImageView android:layout_width="24dp"
+							android:layout_height="24dp" android:src="@drawable/ic_notif"
+							app:tint="?attr/colorOnSurfaceVariant" />
+						<TextView android:layout_width="0dp"
+							android:layout_height="wrap_content" android:layout_weight="1"
+							android:layout_marginStart="16dp"
+							android:text="Push Notifications" android:textSize="16sp"
+							android:textColor="?attr/colorOnSurface" />
+						<com.google.android.material.materialswitch.MaterialSwitch
+							android:id="@+id/notifications_switch"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:contentDescription="Toggle push notifications status" />
+					</LinearLayout>
+				</LinearLayout>
+			</com.google.android.material.card.MaterialCardView>
+
+			<TextView android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:text="Analytics"
+				android:textSize="14sp" android:textStyle="bold"
+				android:textColor="@color/section_label"
+				android:layout_marginTop="24dp" android:layout_marginBottom="8dp" />
+
+			<com.google.android.material.card.MaterialCardView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				app:cardBackgroundColor="@color/white" app:cardCornerRadius="16dp"
+				app:cardElevation="2dp">
+				<LinearLayout android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="horizontal" android:padding="16dp"
+					android:gravity="center_vertical"
+					android:id="@+id/analytics_button" android:clickable="true"
+					android:focusable="true"
+					android:background="?attr/selectableItemBackground">
+					<ImageView android:layout_width="24dp"
+						android:layout_height="24dp" android:src="@drawable/ic_analytics"
+						app:tint="?attr/colorOnSurfaceVariant" />
+					<TextView android:layout_width="0dp"
+						android:layout_height="wrap_content" android:layout_weight="1"
+						android:layout_marginStart="16dp" android:text="View Analytics"
+						android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+					<ImageView android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:src="@drawable/ic_chevron_right"
+						app:tint="?attr/colorOnSurfaceVariant" />
+				</LinearLayout>
+			</com.google.android.material.card.MaterialCardView>
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/back_home_button" style="@style/Button.Filled"
+				android:layout_marginTop="32dp" android:text="Back to Home"
+				app:backgroundTint="@color/nimons_green_container"
+				android:textColor="@color/nimons_on_green_container" />
+
+			<TextView android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="16dp"
+				android:gravity="center" android:textSize="12sp"
+				android:textColor="@color/section_label" android:text="© Nimons360" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

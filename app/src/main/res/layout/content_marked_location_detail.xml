@@ -24,10 +24,20 @@
 			android:paddingTop="4dp" android:paddingBottom="4dp"
 			android:layout_marginBottom="16dp">
 
-			<ImageView android:id="@+id/iv_detail_chip_pin"
-				android:layout_width="10dp" android:layout_height="13dp"
-				android:src="@drawable/ic_marked_location_pin"
-				android:scaleType="fitCenter" android:layout_marginEnd="5dp" />
+			<FrameLayout android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:layout_marginEnd="5dp">
+				<View android:id="@+id/v_icon_shadow"
+					android:layout_width="25dp" android:layout_height="15dp"
+					android:layout_gravity="center"
+					android:background="@drawable/bg_circle_shadow" />
+
+				<ImageView android:id="@+id/iv_detail_chip_pin"
+					android:layout_width="10dp" android:layout_height="13dp"
+					android:layout_gravity="center"
+					android:src="@drawable/ic_marked_location_pin"
+					android:scaleType="fitCenter" />
+
+			</FrameLayout>
 
 			<TextView android:id="@+id/tv_detail_latlng"
 				android:layout_width="wrap_content"
@@ -44,8 +54,10 @@
 			android:textColor="@color/section_label" android:letterSpacing="0.08"
 			android:layout_marginBottom="6dp" android:visibility="gone" />
 
+		<!-- android:contentDescription="Gallery attached to this place" -->
 		<HorizontalScrollView
 			android:id="@+id/scroll_detail_photos"
+			android:importantForAccessibility="no"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_marginBottom="14dp" android:visibility="gone">
@@ -77,7 +89,7 @@
 			android:paddingTop="15dp" android:paddingBottom="15dp"
 			android:layout_marginBottom="4dp" android:text="Open in Google Maps"
 			android:textAllCaps="false" android:textSize="14sp"
-			app:backgroundTint="@color/nimons_green"
+			app:backgroundTint="@color/nimons_on_green_container"
 			android:textColor="@color/white" />
 
 		<!-- Edit + Delete buttons -->
@@ -103,8 +115,8 @@
 				android:layout_weight="1" android:paddingTop="15dp"
 				android:paddingBottom="15dp" android:text="Delete"
 				android:textAllCaps="false" android:textSize="14sp"
-				android:textColor="#E53935" app:cornerRadius="17dp"
-				app:strokeColor="#E53935" app:strokeWidth="1dp" />
+				android:textColor="#75120F" app:cornerRadius="17dp"
+				app:strokeColor="#75120F" app:strokeWidth="1dp" />
 
 		</LinearLayout>
 

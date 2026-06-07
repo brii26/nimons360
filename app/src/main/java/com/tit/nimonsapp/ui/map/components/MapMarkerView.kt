@@ -74,7 +74,7 @@ class MapMarkerView
                     error(R.drawable.ic_person)
                 }
             }
-            tintPin(ContextCompat.getColor(context, R.color.nimons_green))
+            tintPin(ContextCompat.getColor(context, R.color.nimons_on_green_container))
         }
 
         private fun tintPin(color: Int) {

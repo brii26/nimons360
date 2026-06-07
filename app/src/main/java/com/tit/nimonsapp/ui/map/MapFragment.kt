@@ -104,9 +104,23 @@ class MapFragment :
     private lateinit var cardWifi: TextView
     private lateinit var cardWifiIcon: ImageView
 
+    // Side panel views for landscape
+    private var userInfoPanelContainer: View? = null
+    private var panelDivider: View? = null
+    private var panelAvatar: AvatarView? = null
+    private var panelUserName: TextView? = null
+    private var panelUserEmail: TextView? = null
+    private var panelBatteryValue: TextView? = null
+    private var panelCharging: ImageView? = null
+    private var panelLocationValue: TextView? = null
+    private var panelWifiValue: TextView? = null
+    private var panelWifiIcon: ImageView? = null
+    private var panelBtnSendMessage: MaterialButton? = null
+
     private var locationCollectionJob: Job? = null
     private var offlineCleanupJob: Job? = null
     private var isMapStyleReady = false
+    private var activeBottomSheet: com.tit.nimonsapp.ui.common.UserInfoBottomSheet? = null
 
     private val requestPermissionLauncher =
         registerForActivityResult(
@@ -165,7 +179,11 @@ class MapFragment :
 
         cachedPinUrl = CustomizePinViewModel.selectedPinUrl(requireContext())
 
-        val factory = MapViewModelFactory(requireActivity().application, MainActivity.webSocketRepository)
+        val factory =
+            MapViewModelFactory(
+                requireActivity().application,
+                MainActivity.webSocketRepository,
+            )
         viewModel = ViewModelProvider(this, factory)[MapViewModel::class.java]
 
         val cardView = view.findViewById<View>(R.id.map_user_card)
@@ -183,6 +201,21 @@ class MapFragment :
         cardWifi = cardView.findViewById(R.id.map_card_wifi)
         cardWifiIcon = cardView.findViewById(R.id.map_card_wifi_icon)
         btnQuickGreeting = cardView.findViewById(R.id.btn_quick_greeting)
+
+        // Initialize side panel views if they exist (landscape)
+        userInfoPanelContainer = view.findViewById(R.id.user_info_panel_container)
+        panelDivider = view.findViewById(R.id.panel_divider)
+        userInfoPanelContainer?.let { panel ->
+            panelAvatar = panel.findViewById(R.id.avatar)
+            panelUserName = panel.findViewById(R.id.tvUserName)
+            panelUserEmail = panel.findViewById(R.id.tvUserEmail)
+            panelBatteryValue = panel.findViewById(R.id.tvBatteryValue)
+            panelCharging = panel.findViewById(R.id.ivCharging)
+            panelLocationValue = panel.findViewById(R.id.tvLocationValue)
+            panelWifiValue = panel.findViewById(R.id.tvWifiValue)
+            panelWifiIcon = panel.findViewById(R.id.ivWifiIcon)
+            panelBtnSendMessage = panel.findViewById(R.id.btn_send_message)
+        }
 
         val hour =
             java.util.Calendar
@@ -245,6 +278,11 @@ class MapFragment :
         mapLibreMap = map
         map.uiSettings.isLogoEnabled = false
         map.uiSettings.isAttributionEnabled = false
+
+        mapView.contentDescription = "Interactive Map showing user locations and marked places."
+        mapView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        mapView.isFocusable = true
+        mapView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
 
         map.setStyle(
             Style.Builder().fromUri("https://tiles.basemaps.cartocdn.com/gl/voyager-gl-style/style.json"),
@@ -349,6 +387,8 @@ class MapFragment :
                         setMarkerData(initial)
                     }
                     setMarkerRotation(location.rotation.toFloat())
+                    contentDescription = "My Current Location"
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 }
 
             currentUserMarker =
@@ -411,9 +451,18 @@ class MapFragment :
 
                 val selectedUser = state.selectedUserId?.let { state.otherUsers[it] }
                 if (selectedUser != null) {
+                    if (userInfoPanelContainer != null) {
+                        bindOtherUserToPanel(selectedUser)
+                    } else {
+                        // showUserInfoBottomSheet(selectedUser)
+                    }
                     bindOtherUserCard(selectedUser)
                 } else {
+                    userInfoPanelContainer?.visibility = View.GONE
+                    panelDivider?.visibility = View.GONE
                     bindUserCard(state)
+                    // activeBottomSheet?.dismiss()
+                    // activeBottomSheet = null
                 }
 
                 state.selectedMarkedLocationId?.let { locationId ->
@@ -695,23 +744,29 @@ class MapFragment :
                 marker.setLatLng(position)
                 if (user.profileImageUrl != null) {
                     markerView.setMarkerImage(user.profileImageUrl)
+                    // LINE FIXED HERE: Unique accessibility tag on position state updates
+                    markerView.contentDescription = "Location of ${user.fullName}"
                 } else {
-                    markerView.setMarkerData(
-                        user.fullName.take(1).uppercase(),
-                        getMarkerColor(userId),
-                    )
+                    val initial = user.fullName.take(1).uppercase()
+                    markerView.setMarkerData(initial, getMarkerColor(userId))
+                    // LINE FIXED HERE: Unique accessibility tag on position state updates
+                    markerView.contentDescription = "Location of ${user.fullName}"
                 }
+                markerView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             } else {
                 val markerView =
                     MapMarkerView(requireContext(), MapMarkerView.MarkerType.OTHER_USER).apply {
                         if (user.profileImageUrl != null) {
                             setMarkerImage(user.profileImageUrl)
+                            // LINE FIXED HERE: Unique label applied during marker creation
+                            contentDescription = "Location of ${user.fullName}"
                         } else {
-                            setMarkerData(
-                                user.fullName.take(1).uppercase(),
-                                getMarkerColor(userId),
-                            )
+                            val initial = user.fullName.take(1).uppercase()
+                            setMarkerData(initial, getMarkerColor(userId))
+                            // LINE FIXED HERE: Unique label applied during marker creation
+                            contentDescription = "Location of ${user.fullName}"
                         }
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                     }
 
                 val marker =
@@ -753,7 +808,8 @@ class MapFragment :
                 val density = resources.displayMetrics.density
                 val pinW: Float
                 val pinH: Float
-                val markerView: View =
+
+                val innerMarkerView: View =
                     if (selectedPinId == "avatar") {
                         pinW = 52 * density
                         pinH = 60 * density
@@ -767,37 +823,72 @@ class MapFragment :
                             }.also { v ->
                                 v
                                     .findViewById<AvatarView>(R.id.marker_avatar)
-                                    .setIcon(R.drawable.ic_pine_tree, ContextCompat.getColor(requireContext(), R.color.nimons_green))
+                                    .setIcon(
+                                        R.drawable.ic_pine_tree,
+                                        ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container),
+                                    )
                             }
                     } else {
                         pinW = 28 * density
                         pinH = 36 * density
+                        val minTouchTarget = (48 * density).toInt()
+                        val targetW = maxOf(minTouchTarget, pinW.toInt())
+                        val targetH = maxOf(minTouchTarget, pinH.toInt())
+
                         LayoutInflater
                             .from(requireContext())
                             .inflate(R.layout.view_map_marker_marked_location, null)
-                            .apply {
-                                layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
-                            }.also { v ->
-                                val iv = v.findViewById<ImageView>(R.id.iv_pin)
-                                if (cachedPinUrl != null) {
-                                    iv.load(cachedPinUrl) {
-                                        placeholder(R.drawable.ic_marked_location_pin)
-                                        error(R.drawable.ic_marked_location_pin)
+                            .apply { layoutParams = ViewGroup.LayoutParams(targetW, targetH) }
+                            .also { v ->
+                                v.findViewById<ImageView>(R.id.iv_pin)?.let { iv ->
+                                    val isWebUrl =
+                                        !cachedPinUrl.isNullOrBlank() &&
+                                            (
+                                                cachedPinUrl!!.startsWith("http://") ||
+                                                    cachedPinUrl!!.startsWith("https://")
+                                            )
+                                    if (isWebUrl) {
+                                        iv.load(cachedPinUrl) {
+                                            placeholder(R.drawable.ic_marked_location_pin)
+                                            error(R.drawable.ic_marked_location_pin)
+                                        }
+                                    } else {
+                                        iv.setImageResource(R.drawable.ic_marked_location_pin)
                                     }
-                                } else {
-                                    iv.setImageResource(R.drawable.ic_marked_location_pin)
                                 }
                             }
                     }
 
-                val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
-                marker.setOnPositionUpdateListener { point ->
-                    android.graphics.PointF(point.x - pinW / 2f, point.y - pinH)
-                }
+                val shadowContainer =
+                    (LayoutInflater.from(requireContext()).inflate(R.layout.view_map_marker_shadow_container, null) as FrameLayout).apply {
+                        val finalSize = maxOf((48 * density).toInt(), (pinW * 1.5f).toInt())
+                        layoutParams = ViewGroup.LayoutParams(finalSize, finalSize)
+                    }
+
+                shadowContainer.findViewById<View>(R.id.v_marker_shadow).layoutParams =
+                    FrameLayout.LayoutParams((pinW * 1.5f).toInt(), (pinW * 1.5f).toInt()).apply { gravity = android.view.Gravity.CENTER }
+
+                shadowContainer
+                    .findViewById<FrameLayout>(R.id.pin_content_holder)
+                    .apply {
+                        layoutParams =
+                            FrameLayout.LayoutParams(pinW.toInt(), pinH.toInt()).apply { gravity = android.view.Gravity.CENTER }
+                    }.addView(innerMarkerView)
+
+                shadowContainer.contentDescription = "Marked Location Pin"
+                shadowContainer.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+
+                val marker =
+                    MarkerView(LatLng(location.latitude, location.longitude), shadowContainer).apply {
+                        setOnPositionUpdateListener { point ->
+                            val finalSize = maxOf((48 * density).toInt(), (pinW * 1.5f).toInt())
+                            android.graphics.PointF(point.x - finalSize / 2f, point.y - (finalSize / 2f + pinH / 2f))
+                        }
+                    }
                 markerViewManager.addMarker(marker)
                 markedLocationMarkers[id] = marker
 
-                markerView.setOnClickListener {
+                shadowContainer.setOnClickListener {
                     viewModel.selectMarkedLocation(id)
                 }
             }
@@ -836,8 +927,8 @@ class MapFragment :
             }
         cardWifiIcon.setColorFilter(
             when (user.internetStatus) {
-                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)
-                "mobile" -> Color.parseColor("#FF9800")
+                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container)
+                "mobile" -> Color.parseColor("#B25900")
                 else -> ContextCompat.getColor(requireContext(), R.color.section_label)
             },
         )
@@ -905,11 +996,93 @@ class MapFragment :
             }
         cardWifiIcon.setColorFilter(
             when (location.internetStatus) {
-                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_green)
-                "mobile" -> Color.parseColor("#FF9800")
+                "wifi" -> ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container)
+                "mobile" -> Color.parseColor("#B25900")
                 else -> ContextCompat.getColor(requireContext(), R.color.section_label)
             },
         )
+    }
+
+    private fun showUserInfoBottomSheet(user: UserOnMap) {
+        // 1. Check if the bottom sheet is already showing for the SAME user
+        // (This prevents the WebSocket location updates from creating duplicates)
+        if (activeBottomSheet?.isShowing == true && viewModel.uiState.value.selectedUserId == user.userId) {
+            activeBottomSheet?.setUser(user)
+            return
+        }
+
+        // 2. If a completely DIFFERENT user is clicked, dismiss the old sheet first
+        if (activeBottomSheet?.isShowing == true) {
+            activeBottomSheet?.dismiss()
+            activeBottomSheet = null
+        }
+
+        // 3. Create a clean bottom sheet instance for the newly selected user
+        val bottomSheet =
+            com.tit.nimonsapp.ui.common
+                .UserInfoBottomSheet(requireContext())
+        bottomSheet.setUser(user)
+
+        bottomSheet.setOnDismissAction {
+            viewModel.selectUser(null)
+            activeBottomSheet = null
+        }
+
+        val familyId = viewModel.getFamilyIdForUser(user.userId)
+        if (familyId != null) {
+            bottomSheet.setSendMessageListener {
+                com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment
+                    .newInstance(familyId, user.userId)
+                    .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
+            }
+        }
+
+        activeBottomSheet = bottomSheet
+        bottomSheet.show()
+    }
+
+    private fun bindOtherUserToPanel(user: UserOnMap) {
+        userInfoPanelContainer?.visibility = View.VISIBLE
+        panelDivider?.visibility = View.VISIBLE
+
+        panelAvatar?.let { avatar ->
+            if (user.profileImageUrl != null) {
+                avatar.setImage { iv ->
+                    iv.load(Api.getFullUrl(user.profileImageUrl)) {
+                        transformations(CircleCropTransformation())
+                        error(R.drawable.ic_person)
+                    }
+                }
+            } else {
+                avatar.setLetter(user.fullName.take(1).uppercase(), getMarkerColor(user.userId))
+            }
+        }
+
+        panelUserName?.text = user.fullName
+        panelUserEmail?.text = user.email
+        panelBatteryValue?.text = "${user.batteryLevel}%"
+        panelCharging?.visibility = if (user.isCharging) View.VISIBLE else View.GONE
+        panelLocationValue?.text = String.format("%.3f, %.3f", user.latitude, user.longitude)
+        panelWifiValue?.text = if (user.internetStatus == "wifi") "WiFi" else "Mobile"
+        panelWifiIcon?.setColorFilter(
+            if (user.internetStatus == "wifi") {
+                ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container)
+            } else {
+                Color.parseColor("#B25900")
+            },
+        )
+
+        val familyId = viewModel.getFamilyIdForUser(user.userId)
+        if (familyId != null) {
+            panelBtnSendMessage?.visibility = View.VISIBLE
+            panelBtnSendMessage?.setOnClickListener {
+                com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment
+                    .newInstance(familyId, user.userId)
+                    .show(childFragmentManager, com.tit.nimonsapp.ui.notification.SendNotificationBottomSheetFragment.TAG)
+            }
+        } else {
+            panelBtnSendMessage?.visibility = View.GONE
+        }
     }
 
     private fun getMarkerColor(userId: Int): Int {
