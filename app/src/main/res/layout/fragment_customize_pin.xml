@@ -13,12 +13,15 @@
 
 		<com.google.android.material.appbar.MaterialToolbar
 			android:id="@+id/toolbar" android:layout_width="match_parent"
-			android:layout_height="?attr/actionBarSize"
-			app:contentInsetStart="0dp" app:contentInsetEnd="0dp">
+			android:layout_height="wrap_content"
+			android:minHeight="?attr/actionBarSize" app:contentInsetStart="0dp"
+			app:contentInsetEnd="0dp">
 
 			<TextView android:id="@+id/btn_back"
 				android:layout_width="wrap_content"
-				android:layout_height="match_parent" android:layout_gravity="start"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start|center_vertical"
+				android:minHeight="48dp" android:minWidth="48dp"
 				android:gravity="center" android:paddingHorizontal="16dp"
 				android:text="Cancel" android:textColor="@color/section_label"
 				android:textSize="16sp" />
@@ -50,6 +53,7 @@
 				android:layout_marginBottom="10dp" />
 
 			<com.google.android.material.card.MaterialCardView
+				android:id="@+id/card_current_pin"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginStart="3dp" android:layout_marginEnd="3dp"
@@ -59,28 +63,49 @@
 
 				<LinearLayout android:layout_width="match_parent"
 					android:layout_height="wrap_content" android:orientation="vertical"
-					android:gravity="center" android:paddingTop="16dp"
-					android:paddingBottom="16dp" android:paddingStart="8dp"
-					android:paddingEnd="8dp">
+					android:importantForAccessibility="no" android:gravity="center"
+					android:padding="16dp" android:clipChildren="false"
+					android:clipToPadding="false">
 
-					<ImageView android:id="@+id/iv_current_pin"
-						android:layout_width="44dp" android:layout_height="56dp"
-						android:scaleType="fitCenter" android:contentDescription="@null" />
+					<FrameLayout android:layout_width="wrap_content"
+						android:layout_height="wrap_content" android:clipChildren="false"
+						android:clipToPadding="false">
 
-					<com.tit.nimonsapp.ui.common.AvatarView
-						android:id="@+id/av_current_pin_avatar"
-						android:layout_width="44dp" android:layout_height="44dp"
-						android:visibility="gone" app:avatarShape="circle"
-						app:avatarText="?" />
+						<View android:id="@+id/v_current_icon_shadow"
+							android:layout_width="75dp" android:layout_height="75dp"
+							android:layout_gravity="center"
+							android:background="@drawable/bg_circle_shadow" />
+
+						<FrameLayout android:layout_width="44dp"
+							android:layout_height="56dp" android:layout_gravity="center"
+							android:clipChildren="false" android:clipToPadding="false">
+
+							<ImageView android:id="@+id/iv_current_pin"
+								android:importantForAccessibility="no"
+								android:layout_width="match_parent"
+								android:layout_height="match_parent"
+								android:scaleType="fitCenter" />
+
+							<com.tit.nimonsapp.ui.common.AvatarView
+								android:id="@+id/av_current_pin_avatar"
+								android:importantForAccessibility="no"
+								android:layout_width="44dp" android:layout_height="44dp"
+								android:layout_gravity="center" android:visibility="gone"
+								app:avatarShape="circle" app:avatarText="?" />
+
+						</FrameLayout>
+					</FrameLayout>
 
 					<TextView android:id="@+id/tv_current_pin_name"
+						android:importantForAccessibility="no"
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:layout_marginTop="8dp" android:textSize="12sp"
 						android:textStyle="bold" android:textColor="@color/black"
 						android:gravity="center" />
 
-					<TextView android:layout_width="wrap_content"
+					<TextView android:importantForAccessibility="no"
+						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:layout_marginTop="4dp"
 						android:text="Appears on map for yourself" android:textSize="11sp"
@@ -108,8 +133,8 @@
 				android:layout_height="wrap_content" android:layout_marginTop="16dp"
 				android:paddingTop="15dp" android:paddingBottom="15dp"
 				android:text="Set Pin" android:textAllCaps="false"
-				android:textSize="15sp" android:alpha="0.5"
-				app:backgroundTint="@color/nimons_green" />
+				android:textSize="15sp"
+				app:backgroundTint="@color/nimons_on_green_container" />
 
 			<View android:layout_width="match_parent"
 				android:layout_height="24dp" />

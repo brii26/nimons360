@@ -801,7 +801,8 @@ class MapFragment :
                 val density = resources.displayMetrics.density
                 val pinW: Float
                 val pinH: Float
-                val markerView: View =
+
+                val innerMarkerView: View =
                     if (selectedPinId == "avatar") {
                         pinW = 52 * density
                         pinH = 60 * density
@@ -809,57 +810,78 @@ class MapFragment :
                             .from(requireContext())
                             .inflate(R.layout.view_map_marker_avatar_pin, null)
                             .apply {
-                                layoutParams =
-                                    ViewGroup.LayoutParams(
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                    )
-                                minimumWidth = pinW.toInt()
-                                minimumHeight = pinH.toInt()
+                                layoutParams = ViewGroup.LayoutParams(pinW.toInt(), pinH.toInt())
                                 isClickable = true
                                 isFocusable = true
                             }.also { v ->
                                 v
                                     .findViewById<AvatarView>(R.id.marker_avatar)
-                                    .setIcon(R.drawable.ic_pine_tree, ContextCompat.getColor(requireContext(), R.color.nimons_green))
+                                    .setIcon(
+                                        R.drawable.ic_pine_tree,
+                                        ContextCompat.getColor(requireContext(), R.color.nimons_on_green_container),
+                                    )
                             }
                     } else {
                         pinW = 28 * density
                         pinH = 36 * density
+                        val minTouchTarget = (48 * density).toInt()
+                        val targetW = maxOf(minTouchTarget, pinW.toInt())
+                        val targetH = maxOf(minTouchTarget, pinH.toInt())
+
                         LayoutInflater
                             .from(requireContext())
                             .inflate(R.layout.view_map_marker_marked_location, null)
-                            .apply {
-                                layoutParams =
-                                    ViewGroup.LayoutParams(
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                    )
-                                minimumWidth = pinW.toInt()
-                                minimumHeight = pinH.toInt()
-                            }.also { v ->
-                                val iv = v.findViewById<ImageView>(R.id.iv_pin)
-                                if (cachedPinUrl != null) {
-                                    iv.load(cachedPinUrl) {
-                                        placeholder(R.drawable.ic_marked_location_pin)
-                                        error(R.drawable.ic_marked_location_pin)
+                            .apply { layoutParams = ViewGroup.LayoutParams(targetW, targetH) }
+                            .also { v ->
+                                v.findViewById<ImageView>(R.id.iv_pin)?.let { iv ->
+                                    val isWebUrl =
+                                        !cachedPinUrl.isNullOrBlank() &&
+                                            (
+                                                cachedPinUrl!!.startsWith("http://") ||
+                                                    cachedPinUrl!!.startsWith("https://")
+                                            )
+                                    if (isWebUrl) {
+                                        iv.load(cachedPinUrl) {
+                                            placeholder(R.drawable.ic_marked_location_pin)
+                                            error(R.drawable.ic_marked_location_pin)
+                                        }
+                                    } else {
+                                        iv.setImageResource(R.drawable.ic_marked_location_pin)
                                     }
-                                } else {
-                                    iv.setImageResource(R.drawable.ic_marked_location_pin)
                                 }
                             }
                     }
-		
-                markerView.contentDescription = "Marked Location Pin"
-                markerView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                val marker = MarkerView(LatLng(location.latitude, location.longitude), markerView)
-                marker.setOnPositionUpdateListener { point ->
-                    android.graphics.PointF(point.x - pinW / 2f, point.y - pinH)
-                }
+
+                val shadowContainer =
+                    (LayoutInflater.from(requireContext()).inflate(R.layout.view_map_marker_shadow_container, null) as FrameLayout).apply {
+                        val finalSize = maxOf((48 * density).toInt(), (pinW * 1.5f).toInt())
+                        layoutParams = ViewGroup.LayoutParams(finalSize, finalSize)
+                    }
+
+                shadowContainer.findViewById<View>(R.id.v_marker_shadow).layoutParams =
+                    FrameLayout.LayoutParams((pinW * 1.5f).toInt(), (pinW * 1.5f).toInt()).apply { gravity = android.view.Gravity.CENTER }
+
+                shadowContainer
+                    .findViewById<FrameLayout>(R.id.pin_content_holder)
+                    .apply {
+                        layoutParams =
+                            FrameLayout.LayoutParams(pinW.toInt(), pinH.toInt()).apply { gravity = android.view.Gravity.CENTER }
+                    }.addView(innerMarkerView)
+
+                shadowContainer.contentDescription = "Marked Location Pin"
+                shadowContainer.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+
+                val marker =
+                    MarkerView(LatLng(location.latitude, location.longitude), shadowContainer).apply {
+                        setOnPositionUpdateListener { point ->
+                            val finalSize = maxOf((48 * density).toInt(), (pinW * 1.5f).toInt())
+                            android.graphics.PointF(point.x - finalSize / 2f, point.y - (finalSize / 2f + pinH / 2f))
+                        }
+                    }
                 markerViewManager.addMarker(marker)
                 markedLocationMarkers[id] = marker
 
-                markerView.setOnClickListener {
+                shadowContainer.setOnClickListener {
                     viewModel.selectMarkedLocation(id)
                 }
             }
@@ -979,6 +1001,11 @@ class MapFragment :
             com.tit.nimonsapp.ui.common
                 .UserInfoBottomSheet(requireContext())
         bottomSheet.setUser(user)
+
+        bottomSheet.setOnDismissAction {
+            viewModel.selectUser(null)
+        }
+
         val familyId = viewModel.getFamilyIdForUser(user.userId)
         if (familyId != null) {
             bottomSheet.setSendMessageListener {

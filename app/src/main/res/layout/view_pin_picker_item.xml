@@ -7,42 +7,58 @@
 	android:clickable="true" android:focusable="true"
 	app:cardBackgroundColor="@color/white" app:cardCornerRadius="14dp"
 	app:cardElevation="2dp" app:strokeColor="@color/chip_unselected_stroke"
-	app:strokeWidth="1dp">
+	app:strokeWidth="1dp" android:clipChildren="false"
+	android:clipToPadding="false">
 
 	<FrameLayout android:layout_width="match_parent"
-		android:layout_height="wrap_content" android:padding="12dp">
+		android:layout_height="wrap_content" android:padding="12dp"
+		android:clipChildren="false" android:clipToPadding="false">
 
 		<LinearLayout android:layout_width="match_parent"
 			android:layout_height="wrap_content" android:orientation="vertical"
-			android:gravity="center_horizontal">
+			android:gravity="center_horizontal" android:clipChildren="false"
+			android:clipToPadding="false">
 
-			<FrameLayout android:layout_width="44dp"
-				android:layout_height="56dp">
+			<FrameLayout android:layout_width="wrap_content"
+				android:layout_height="wrap_content" android:clipChildren="false"
+				android:clipToPadding="false">
 
-				<ImageView android:id="@+id/iv_pin_option"
-					android:layout_width="match_parent"
-					android:layout_height="match_parent" android:scaleType="fitCenter"
-					android:contentDescription="@null" />
+				<View android:id="@+id/v_icon_shadow"
+					android:layout_width="75dp" android:layout_height="75dp"
+					android:layout_gravity="center"
+					android:background="@drawable/bg_circle_shadow" />
 
-				<com.tit.nimonsapp.ui.common.AvatarView
-					android:id="@+id/av_pin_avatar" android:layout_width="44dp"
-					android:layout_height="44dp" android:layout_gravity="center"
-					android:visibility="gone" app:avatarShape="circle"
-					app:avatarText="?" />
+				<FrameLayout android:layout_width="44dp"
+					android:layout_height="56dp" android:layout_gravity="center"
+					android:clipChildren="false" android:clipToPadding="false">
 
-				<View android:id="@+id/v_download_scrim"
-					android:layout_width="match_parent"
-					android:layout_height="match_parent" android:background="#99000000"
-					android:visibility="gone" />
+					<ImageView android:id="@+id/iv_pin_option"
+						android:layout_width="match_parent"
+						android:layout_height="match_parent" android:scaleType="fitCenter"
+						android:contentDescription="@null" />
 
-				<ImageView android:id="@+id/iv_download"
-					android:layout_width="28dp" android:layout_height="28dp"
-					android:layout_gravity="center" android:src="@drawable/ic_download"
-					android:background="@drawable/bg_download_circle"
-					android:padding="5dp" android:scaleType="centerInside"
-					android:visibility="gone" android:contentDescription="Download pin"
-					android:tint="@android:color/white" />
+					<com.tit.nimonsapp.ui.common.AvatarView
+						android:id="@+id/av_pin_avatar" android:layout_width="44dp"
+						android:layout_height="44dp" android:layout_gravity="center"
+						android:visibility="gone" app:avatarShape="circle"
+						app:avatarText="?" />
 
+					<View android:id="@+id/v_download_scrim"
+						android:layout_width="match_parent"
+						android:layout_height="match_parent"
+						android:background="#99FFFFFF" android:visibility="gone" />
+
+					<ImageView android:id="@+id/iv_download"
+						android:layout_width="28dp" android:layout_height="28dp"
+						android:layout_gravity="center"
+						android:src="@drawable/ic_download"
+						android:background="@drawable/bg_download_circle"
+						android:padding="5dp" android:scaleType="centerInside"
+						android:visibility="gone"
+						android:contentDescription="Download pin"
+						android:tint="@android:color/white" />
+
+				</FrameLayout>
 			</FrameLayout>
 
 			<TextView android:id="@+id/tv_pin_label"

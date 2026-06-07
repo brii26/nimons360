@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import com.google.android.material.card.MaterialCardView
 import com.tit.nimonsapp.R
 import com.tit.nimonsapp.ui.common.AvatarView
 import kotlinx.coroutines.launch
@@ -44,13 +45,14 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
         PinDownloadTracker.init(requireContext())
 
         val ivCurrentPin = view.findViewById<ImageView>(R.id.iv_current_pin)
+        val cardCurrentPin = view.findViewById<MaterialCardView>(R.id.card_current_pin)
         val avCurrentAvatar = view.findViewById<AvatarView>(R.id.av_current_pin_avatar)
         val tvCurrentName = view.findViewById<TextView>(R.id.tv_current_pin_name)
         val rvPins = view.findViewById<RecyclerView>(R.id.rv_pin_picker)
         val btnSetPin = view.findViewById<View>(R.id.btn_set_pin)
         var hasSelected = false
 
-        btnSetPin.alpha = 0.5f
+        btnSetPin.alpha = 1f
         btnSetPin.setOnClickListener {
             if (hasSelected) findNavController().popBackStack()
         }
@@ -84,6 +86,7 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
                         ivCurrentPin,
                         avCurrentAvatar,
                         tvCurrentName,
+                        cardCurrentPin,
                         CustomizePinViewModel.PIN_OPTIONS[0],
                         state,
                     )
@@ -96,7 +99,7 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
                 val pin =
                     CustomizePinViewModel.PIN_OPTIONS.find { it.id == pinId }
                         ?: CustomizePinViewModel.PIN_OPTIONS[1]
-                renderCurrentPin(ivCurrentPin, avCurrentAvatar, tvCurrentName, pin, viewModel.avatar.value)
+                renderCurrentPin(ivCurrentPin, avCurrentAvatar, tvCurrentName, cardCurrentPin, pin, viewModel.avatar.value)
             }
         }
 
@@ -109,16 +112,21 @@ class CustomizePinFragment : Fragment(R.layout.fragment_customize_pin) {
         ivPin: ImageView,
         avAvatar: AvatarView,
         tvName: TextView,
+        cardView: MaterialCardView,
         pin: PinOption,
         avatarState: UserAvatarState,
     ) {
         tvName.text = pin.label
+        cardView.contentDescription = "${pin.label}. Appears on map for yourself."
+        val currentShadow = cardView.findViewById<View>(R.id.v_current_icon_shadow)
         if (pin.isAvatar) {
             ivPin.visibility = View.GONE
+            currentShadow?.visibility = View.GONE
             avAvatar.visibility = View.VISIBLE
-            avAvatar.setIcon(R.drawable.ic_pine_tree, requireContext().getColor(R.color.nimons_green))
+            avAvatar.setIcon(R.drawable.ic_pine_tree, requireContext().getColor(R.color.nimons_on_green_container))
         } else {
             ivPin.visibility = View.VISIBLE
+            currentShadow?.visibility = View.VISIBLE
             avAvatar.visibility = View.GONE
             if (pin.url != null) {
                 ivPin.load(pin.url) {

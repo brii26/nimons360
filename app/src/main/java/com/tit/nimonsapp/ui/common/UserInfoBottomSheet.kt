@@ -45,6 +45,10 @@ class UserInfoBottomSheet(
         setOnDismissListener { }
     }
 
+    fun setOnDismissAction(action: () -> Unit) {
+        setOnDismissListener { action() }
+    }
+
     fun setSendMessageListener(listener: (() -> Unit)?) {
         if (listener != null) {
             btnSendMessage.visibility = View.VISIBLE

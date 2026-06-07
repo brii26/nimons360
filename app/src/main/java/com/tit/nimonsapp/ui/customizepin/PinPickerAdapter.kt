@@ -78,7 +78,7 @@ class PinPickerAdapter(
                 holder.vScrim.visibility = View.GONE
                 holder.avAvatar.setIcon(
                     R.drawable.ic_pine_tree,
-                    ContextCompat.getColor(ctx, R.color.nimons_green),
+                    ContextCompat.getColor(ctx, R.color.nimons_on_green_container),
                 )
             }
 

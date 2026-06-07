@@ -81,10 +81,14 @@ class MarkedLocationDetailBottomSheetFragment : AppBottomSheetFragment(R.layout.
                 val size = (100 * resources.displayMetrics.density).toInt()
                 val margin = (8 * resources.displayMetrics.density).toInt()
                 photos.forEach { photo ->
+
+                    photosContainer.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+
                     val img =
                         ImageView(requireContext()).apply {
                             layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = margin }
                             scaleType = ImageView.ScaleType.CENTER_CROP
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                             setImageURI(Uri.parse(photo.filePath))
                         }
                     photosContainer.addView(img)

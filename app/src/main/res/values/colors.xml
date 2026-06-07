@@ -50,7 +50,7 @@
 	<color name="splash_text_accent">#4CAF50</color>
 
 	<!-- Input & Error -->
-	<color name="input_focused">#4CAF50</color>
+	<color name="input_focused">#2D4F2E</color>
 	<color name="input_error">#B91C1C</color>
 	<color name="error">#B00020</color>
 	<color name="circle_light_red">#FFF0F0</color>
