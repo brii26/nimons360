@@ -1096,7 +1096,7 @@ fun shareChoiceModal(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text("Share as Link", fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                        Text("Send a deep link via any app", fontSize = 12.sp, color = Color.Gray)
+                        Text("Send a deep link via any app", fontSize = 12.sp, color = Color.Black)
                     }
                 }
                 HorizontalDivider(
@@ -1123,7 +1123,7 @@ fun shareChoiceModal(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text("Share via QR Code", fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                        Text("Let others scan to join instantly", fontSize = 12.sp, color = Color.Gray)
+                        Text("Let others scan to join instantly", fontSize = 12.sp, color = Color.Black)
                     }
                 }
             }
@@ -1180,7 +1180,7 @@ fun qrBottomSheet(
                 Text(
                     text = familyCode,
                     fontSize = 13.sp,
-                    color = Color(0xFF4CAF50),
+                    color = Color(0xFF256B29),
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 2.sp,
                 )
@@ -1193,7 +1193,7 @@ fun qrBottomSheet(
                         .fillMaxWidth()
                         .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF256B29)),
             ) {
                 Icon(Icons.Default.Share, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
