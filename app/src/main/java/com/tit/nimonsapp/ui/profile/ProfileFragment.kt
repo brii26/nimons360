@@ -143,8 +143,8 @@ class ProfileFragment : Fragment() {
                     viewModel.uploadProfilePhoto(bytes, "profile_photo.jpg")
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
-                Toast.makeText(requireContext(), "Failed to process image: ${e.message}", Toast.LENGTH_SHORT).show()
+                android.util.Log.e("ProfileFragment", "Failed to process image", e)
+                Toast.makeText(requireContext(), "Failed to process image", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -175,19 +175,16 @@ class ProfileFragment : Fragment() {
 
     private fun openCamera() {
         try {
-            val tempFile = File(requireContext().cacheDir, "temp_profile_image.jpg")
+            // Using external cache dir as it's more compatible with camera apps
+            val tempFile = File(requireContext().externalCacheDir, "temp_profile_image.jpg")
             if (tempFile.exists()) tempFile.delete()
             tempFile.createNewFile()
 
-            tempImageUri =
-                FileProvider.getUriForFile(
-                    requireContext(),
-                    "${requireContext().packageName}.fileprovider",
-                    tempFile,
-                )
+            val authority = "${requireContext().packageName}.fileprovider"
+            tempImageUri = FileProvider.getUriForFile(requireContext(), authority, tempFile)
             takePictureLauncher.launch(tempImageUri!!)
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("ProfileFragment", "Failed to open camera", e)
             Toast.makeText(requireContext(), "Failed to open camera: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }

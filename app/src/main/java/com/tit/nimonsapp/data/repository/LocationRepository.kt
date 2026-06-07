@@ -113,7 +113,12 @@ class LocationRepository(
                     }
                 }
             }
-        context.registerReceiver(batteryReceiver, batteryIntentFilter)
+        
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(batteryReceiver, batteryIntentFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            context.registerReceiver(batteryReceiver, batteryIntentFilter)
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -167,7 +172,7 @@ class LocationRepository(
                 batteryReceiver = null
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("LocationRepository", "Failed to stop location updates", e)
         }
     }
 

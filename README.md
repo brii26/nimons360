@@ -24,12 +24,12 @@
 
 ## About
 
-nimons360 is a real-time family location tracking Android app. Users create or join family groups via invite codes and track every member's live GPS position on a MapLibre map. Battery level, network type, and compass bearing are broadcast over WebSocket. Members can send push notifications, customize their map pin, and search for members directly on the map.
+nimons360 is a real-time family location tracking Android app. Users create or join family groups via invite codes or QR code and track every member's live GPS position on a MapLibre map. Battery level, network type, and compass bearing are broadcast over WebSocket. Members can send push notifications, customize their map pin, view location analytics, and search for members directly on the map.
 
 <div align="center">
   <img src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Android_robot.svg" width="48" alt="Android" />
   <br/>
-  <sub>Minimum SDK: API 26 (Android 8.0) &nbsp;|&nbsp; Target SDK: API 35</sub>
+  <sub>Minimum SDK: Android 11 (API Level 30) &nbsp;|&nbsp; Target SDK: Android 15 (API Level 35) &nbsp;|&nbsp; Compile SDK: Android 15 (API Level 35)</sub>
 </div>
 
 ---
@@ -45,6 +45,10 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 - **Member Map Search** - Type a name in the map search bar to filter members. Selecting a result flies the camera to their location.
 
 - **Family Group Management** - Create a family with an auto-generated invite code. Search, filter by All / My Families, and pin frequently visited families locally via SQLite.
+
+- **Share Family via QR Code** - Generate a QR code from the family detail page that encodes a deep link. Scanning it opens the app and joins the family directly. The QR image can be shared to other apps.
+
+- **Location Analytics** - View total distance traveled, this month's distance, daily average, and active days derived from location history stored in SQLite. Export the full history as a CSV file.
 
 - **Custom Map Pin** - Pick and download a custom pin style from a grid picker. The selected pin is applied to your map marker with color tinting.
 
@@ -73,6 +77,7 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 | Location | FusedLocationProviderClient (Play Services) |
 | Networking | Retrofit 2.11.0 + OkHttp 5.3.0 |
 | Push notifications | Firebase BOM 33.7.0 (Firebase Cloud Messaging) |
+| QR code | ZXing Core 3.5.3 |
 | Coroutines | kotlinx.coroutines 1.8.1 |
 
 ---
@@ -81,17 +86,17 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 
 <div align="center">
 
-| Login | Home | Families | Family Detail |
+| Login | Home | Map | Profile |
 |:---:|:---:|:---:|:---:|
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Map](docs/screenshots/map.png) | ![Profile](docs/screenshots/profile.png) |
 
-| Map | Map Member Card | Member Search | Customize Pin |
+| Families | Family Detail | QR Code | Analytics |
 |:---:|:---:|:---:|:---:|
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| ![Families](docs/screenshots/families_screenshot.png) | ![Family Detail](docs/screenshots/family_detail.png) | ![QR Code](docs/screenshots/qr_code.png) | ![Analytics](docs/screenshots/analytics.png) |
 
-| Create Family | Family Icon Picker | Send Notification | Profile |
+| Create Family | Customize Pin | Member Search | Send Notification |
 |:---:|:---:|:---:|:---:|
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| ![Create Family](docs/screenshots/create_family.png) | ![Customize Pin](docs/screenshots/customize_pin.png) | ![Member Search](docs/screenshots/member_search.png) | ![Send Notification](docs/screenshots/send_notification.png) |
 
 </div>
 
@@ -99,7 +104,7 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 
 ## Setup and Run
 
-> **Prerequisites:** Android Studio Hedgehog or later &nbsp;|&nbsp; JDK 11+ &nbsp;|&nbsp; Android SDK 26+
+> **Prerequisites:** Android Studio Hedgehog or later &nbsp;|&nbsp; JDK 11+ &nbsp;|&nbsp; Android SDK 30+
 
 ### Clone the repository
 
@@ -113,7 +118,7 @@ cd ms1-k03-tit
 1. Open **Android Studio**
 2. Select **Open**, navigate to the cloned folder
 3. Wait for Gradle sync to complete
-4. Connect an Android device (API 26+) or start an emulator
+4. Connect an Android device (API 30+) or start an emulator
 5. Click **Run** or press `Shift + F10`
 
 ### CLI (Linux / macOS)
@@ -152,77 +157,203 @@ adb -s emulator-5556 install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## OWASP Mobile Security Analysis
 
-This section documents the security analysis and mitigations applied for OWASP Mobile Top 10 categories M4, M8, and M9.
+Security analysis and fixes for OWASP Mobile Top 10 categories M4, M8, and M9. All validation is done on the client side, assuming the server is untrusted and no attacker has direct API server access.
+
+---
 
 ### M4 - Insufficient Input/Output Validation
 
-**Vulnerability analysis:**
-User-supplied text fields are potential injection vectors if not validated before being sent to the backend or rendered in the UI.
+Without input validation, users can send blank values, oversized strings, or malformed data that could corrupt queries or UI state.
 
-**Locations identified:**
-- `SendNotificationBottomSheetFragment` and `BroadcastMessageBottomSheetFragment`: message input fields accept free-text input.
-- `CreateFamilyFragment`: family name input (max 40 characters enforced by `counterMaxLength`).
+---
 
-**Mitigations applied:**
-- Message input is validated client-side for blank content and a 500-character upper limit before the network call is made. An inline error is shown via `InputFieldView.setError()` without proceeding to the API.
-- Family name uses `android:maxLength="40"` on `TextInputEditText` and `app:counterMaxLength="40"` to enforce the limit at the view layer.
-- [TODO: document any server-side validation behavior observed, and any additional sanitization applied]
+#### 1. Login - Email Regex, Blank Check, and Rate Limiting
 
-**Evidence:**
+`LoginViewModel.kt` lines 21, 25-27, 44-85
 
-> [TODO: insert screenshot or code snippet showing validation in action]
+The email is trimmed and matched against a regex before being sent. Login attempts are rate-limited to 10 per 60 seconds. After the limit is hit, further attempts are blocked and a countdown timer is shown.
+
+```kotlin
+private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
+private val RATE_LIMIT_WINDOW_MS = 60_000L
+private val MAX_ATTEMPTS_PER_WINDOW = 10
+
+if (attemptCount >= MAX_ATTEMPTS_PER_WINDOW && now - lastAttemptTime < RATE_LIMIT_WINDOW_MS) {
+    updateState {
+        withMeta(meta.copy(errorMessage = "Too many login attempts. Please try again later."))
+    }
+    startCountdown(RATE_LIMIT_WINDOW_MS - (now - lastAttemptTime))
+    return
+}
+
+val email = uiState.value.email.trim()
+if (email.isBlank()) { return }
+if (!emailRegex.matches(email)) { return }
+if (password.isBlank()) { return }
+```
+
+---
+
+#### 2. Login - Safe Error Messages
+
+`LoginViewModel.kt` lines 107-121
+
+HTTP errors are mapped to safe user-facing messages. The raw status code and server response body are never shown to the user.
+
+```kotlin
+val errorMessage = when (throwable) {
+    is retrofit2.HttpException -> {
+        when (throwable.code()) {
+            401 -> "Email atau password salah"
+            409 -> "Sesi telah berakhir, silakan login ulang"
+            403 -> "Akses ditolak"
+            404 -> "Account not found"
+            500 -> "Server error. Please try again."
+            else -> throwable.message ?: "Login failed"
+        }
+    }
+    is java.net.UnknownHostException, is java.net.ConnectException -> "No internet connection"
+    is java.net.SocketTimeoutException -> "Connection timeout. Please try again."
+    else -> throwable.message ?: "Login failed"
+}
+```
+
+---
+
+#### 3. Create Family - Icon URL Whitelist
+
+`CreateFamilyViewModel.kt` lines 19-28, 70-75
+
+The icon URL is validated against a hardcoded whitelist of 8 allowed URLs before the API call. Any URL not on the list is rejected. This prevents arbitrary URLs from being submitted as a family icon.
+
+```kotlin
+private val ALLOWED_ICON_URLS = listOf(
+    "https://mad.labpro.hmif.dev/assets/family_icon_1.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_2.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_3.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_4.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_5.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_6.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_7.png",
+    "https://mad.labpro.hmif.dev/assets/family_icon_8.png",
+)
+
+if (iconUrl !in ALLOWED_ICON_URLS) { return }
+```
 
 ---
 
 ### M8 - Security Misconfiguration
 
-**Vulnerability analysis:**
-Misconfigured network security, exposed debug flags, or improperly scoped permissions can expose sensitive data or functionality.
+Misconfigured network settings or exposed debug output can leak sensitive data to unintended parties.
 
-**Locations identified:**
-- Firebase configuration file (`google-services.json`) is present in the repository. Production deployments should ensure API keys are scoped to the correct Android package and SHA certificate fingerprint in the Firebase console.
-- `android:debuggable` is not explicitly set in `AndroidManifest.xml`; the build system sets it `false` for release builds automatically.
-- `FileProvider` authority is constructed dynamically as `"${requireContext().packageName}.fileprovider"` in `ProfileFragment`, ensuring the authority always matches the actual application ID and cannot be hijacked by a differently-signed app.
+---
 
-**Mitigations applied:**
-- FileProvider authority fixed from a hardcoded string to the runtime package name, eliminating a mismatch that previously caused a `FileUriExposedException` on camera intent.
-- [TODO: document network security config (`res/xml/network_security_config.xml`) if present, or note that default cleartext is disabled on API 28+]
-- [TODO: confirm SHA certificate restriction is set in Firebase console for the production key]
+#### 1. Cleartext Traffic Blocked
 
-**Evidence:**
+`network_security_config.xml` lines 1-8, referenced in `AndroidManifest.xml` line 31
 
-> [TODO: insert screenshot or relevant config snippet]
+All network traffic is forced through HTTPS at the OS level. Only system CA certificates are trusted, which prevents MITM attacks using user-installed or custom certificates.
+
+```xml
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+```
+
+---
+
+#### 2. HTTP Logging Disabled in Release Build
+
+`Api.kt` lines 157-160
+
+`HttpLoggingInterceptor.Level.BODY` was always active, printing every request and response body including the Authorization header and auth token to logcat. The fix gates logging behind `BuildConfig.DEBUG` so nothing is logged in release builds.
+
+```kotlin
+private val loggingInterceptor =
+    HttpLoggingInterceptor().apply {
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+    }
+```
+
+---
+
+#### 3. Token Cleared on 401
+
+`Api.kt` lines 117-140
+
+When any non-login endpoint returns 401, `AuthInterceptor` immediately clears the stored token and restarts the app at the login screen. The user cannot stay authenticated with an invalid or expired token.
+
+```kotlin
+if (response.code == 401 && !isLoginEndpoint) {
+    val sessionRepository = SessionRepository(context)
+    runBlocking { sessionRepository.clearToken() }
+    val intent = Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+    }
+    context.startActivity(intent)
+}
+```
 
 ---
 
 ### M9 - Insecure Data Storage
 
-**Vulnerability analysis:**
-Storing sensitive data such as auth tokens or device identifiers in plaintext `SharedPreferences` or unencrypted SQLite tables makes them accessible to other apps on rooted devices.
+Storing auth tokens or user data in plaintext makes them readable by any app on a rooted device.
 
-**Locations identified:**
-- Auth bearer token, FCM device token, and notification preference flag are stored in `SessionRepository`.
-- Pinned family records are stored in SQLite via `DatabaseHelper`.
+---
 
-**Mitigations applied:**
-- `SessionRepository` uses `EncryptedSharedPreferences` (from `androidx.security:security-crypto`) with `AES256_SIV` key encryption and `AES256_GCM` value encryption backed by an `AES256_GCM` master key stored in the Android Keystore. Tokens are never written to plaintext storage.
-- SQLite pinned-family records contain only family IDs (non-sensitive identifiers) and do not store auth tokens or personally identifiable information.
-- [TODO: document any additional data-at-rest protections or note if SQLite encryption (SQLCipher) was considered]
+#### 1. Auth Token Stored with EncryptedSharedPreferences
 
-**Evidence:**
+`SessionRepository.kt` lines 27-41
+
+The auth token, FCM token, user email, display name, and profile image URL are all stored using `EncryptedSharedPreferences`. The master key uses AES256-GCM and is stored in the Android Keystore. Keys are encrypted with AES256-SIV and values with AES256-GCM. No sensitive value is ever written to plaintext storage.
 
 ```kotlin
-// SessionRepository.kt - encrypted preferences setup
-EncryptedSharedPreferences.create(
-    context,
-    SHARED_PREFS_NAME,
-    masterKey,
-    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-)
+private val masterKey: MasterKey by lazy {
+    MasterKey.Builder(context)
+        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+        .build()
+}
+
+private val encryptedSharedPreferences: SharedPreferences by lazy {
+    EncryptedSharedPreferences.create(
+        context,
+        SHARED_PREFS_NAME,
+        masterKey,
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    )
+}
 ```
 
-> [TODO: insert screenshot of Keystore or encrypted file evidence if available]
+---
+
+#### 2. All Data Excluded from Backup and Device Transfer
+
+`backup_rules.xml` lines 1-6, `data_extraction_rules.xml` lines 1-13, `AndroidManifest.xml` line 28
+
+SharedPreferences, SQLite databases, and all files are excluded from both cloud backup and device-to-device transfer. `android:allowBackup="false"` is also set in the manifest.
+
+```xml
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+```
 
 ---
 
@@ -232,57 +363,57 @@ EncryptedSharedPreferences.create(
 nimons360/
 ├── app/src/main/
 │   ├── java/com/tit/nimonsapp/
-│   │   ├── MainActivity.kt                        # Root activity, WebSocket lifecycle, nav host
+│   │   ├── MainActivity.kt
 │   │   ├── data/
 │   │   │   ├── network/
-│   │   │   │   ├── Api.kt                         # Retrofit + WebSocket service singletons
-│   │   │   │   └── Dto.kt                         # All request / response data classes
+│   │   │   │   ├── Api.kt
+│   │   │   │   └── Dto.kt
 │   │   │   └── repository/
-│   │   │       ├── AuthRepository.kt              # Login, register, token management
-│   │   │       ├── LocationRepository.kt          # GPS + presence WebSocket send
-│   │   │       ├── MarkedLocationRepository.kt    # SQLite pinned-family CRUD
-│   │   │       └── SessionRepository.kt           # EncryptedSharedPreferences: token, FCM, prefs
+│   │   │       ├── AuthRepository.kt
+│   │   │       ├── LocationRepository.kt
+│   │   │       ├── MarkedLocationRepository.kt
+│   │   │       └── SessionRepository.kt
 │   │   ├── model/
-│   │   │   ├── DatabaseHelper.kt                  # SQLiteOpenHelper, schema migrations
+│   │   │   ├── DatabaseHelper.kt
 │   │   │   ├── LocationPhoto.kt
 │   │   │   └── MarkedLocation.kt
 │   │   ├── service/
-│   │   │   ├── LocationForegroundService.kt       # Foreground service, FusedLocationProvider
-│   │   │   ├── MyFirebaseMessagingService.kt      # FCM token refresh + notification display
-│   │   │   └── PinDownloadService.kt              # Downloads + caches custom pin assets
+│   │   │   ├── LocationForegroundService.kt
+│   │   │   ├── MyFirebaseMessagingService.kt
+│   │   │   └── PinDownloadService.kt
 │   │   └── ui/
-│   │       ├── auth/                              # Login and register screens
-│   │       ├── home/                              # Compose home with lazy family cards
-│   │       │   └── components/                    # HomeHeader, MyFamilyCard, DiscoverFamiliesCard
-│   │       ├── families/                          # XML families list, search, chip filter
-│   │       ├── familydetail/                      # Compose family detail + broadcast notification
+│   │       ├── auth/
+│   │       ├── home/
+│   │       │   └── components/
+│   │       ├── families/
+│   │       ├── familydetail/
 │   │       ├── createfamily/
 │   │       │   ├── CreateFamilyFragment.kt
 │   │       │   ├── CreateFamilyViewModel.kt
-│   │       │   └── IconPickerAdapter.kt           # 4-col icon grid with MaterialCardView selection
+│   │       │   └── IconPickerAdapter.kt
 │   │       ├── customizepin/
 │   │       │   ├── CustomizePinFragment.kt
-│   │       │   ├── PinPickerAdapter.kt            # 3-col pin grid, download-state aware
-│   │       │   └── PinDownloadTracker.kt          # SharedFlow tracking downloaded pin IDs
+│   │       │   ├── PinPickerAdapter.kt
+│   │       │   └── PinDownloadTracker.kt
 │   │       ├── map/
-│   │       │   ├── MapFragment.kt                 # MapLibre map, presence, member search, FABs
+│   │       │   ├── MapFragment.kt
 │   │       │   └── components/
-│   │       │       └── MapMarkerView.kt           # Custom oval + triangle pin marker
+│   │       │       └── MapMarkerView.kt
 │   │       ├── notification/
-│   │       │   ├── SendNotificationBottomSheetFragment.kt   # Direct greeting to one member
-│   │       │   ├── BroadcastMessageBottomSheetFragment.kt  # Broadcast to full family
+│   │       │   ├── SendNotificationBottomSheetFragment.kt
+│   │       │   ├── BroadcastMessageBottomSheetFragment.kt
 │   │       │   └── SendNotificationViewModel.kt
-│   │       ├── profile/                           # Profile fragment, camera + gallery upload
-│   │       ├── splash/                            # Splash screen
-│   │       ├── common/                            # AvatarView, InputFieldView, ButtonView, BottomSheet
-│   │       └── theme/                             # NimonsTheme (Compose Material 3 green scheme)
+│   │       ├── profile/
+│   │       ├── splash/
+│   │       ├── common/
+│   │       └── theme/
 │   └── res/
-│       ├── layout/                                # XML layouts for all screens and components
-│       ├── values/                                # colors.xml, themes.xml, strings.xml, styles.xml
-│       ├── drawable/                              # Icons, shape drawables, pin backgrounds
-│       └── color/                                 # State list selectors (chip, text)
+│       ├── layout/
+│       ├── values/
+│       ├── drawable/
+│       └── color/
 └── docs/
-    └── screenshots/                               # App screenshots for README
+    └── screenshots/
 ```
 
 ---
@@ -293,10 +424,10 @@ nimons360/
 
 | NIM | Name | Contributions |
 |:---:|:---|:---|
-| 13523126 | Brian Ricardo Tamin | [TODO] |
-| 13523142 | Nathanael Rachmat | [TODO] |
-| 13523148 | Andrew Tedjapratama | [TODO] |
-| 13523154 | Theo Kurniady | [TODO] |
+| 13523126 | Brian Ricardo Tamin | - Map extended <br/> - Customizable pin icon <br/> - OWASP security analysis |
+| 13523142 | Nathanael Rachmat | - Push notifications <br/> - Accessibility testing <br/> - Error handling |
+| 13523148 | Andrew Tedjapratama | - Share family via QR code <br/> - Analytics <br/> - OpenAPI |
+| 13523154 | Theo Kurniady | - Upload profile photo <br/> - Responsive UI <br/> - Share story to Instagram |
 
 </div>
 

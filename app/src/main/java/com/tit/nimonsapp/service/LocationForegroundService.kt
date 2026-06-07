@@ -34,6 +34,8 @@ class LocationForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
 
+        MainActivity.initializeRepository(this)
+        com.tit.nimonsapp.data.network.Api.initialize(this)
         sessionRepository = SessionRepository(this)
         locationRepository = LocationRepository(this)
         locationRepository.initialize()
@@ -44,7 +46,12 @@ class LocationForegroundService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
-        startForeground(NOTIFICATION_ID, buildNotification())
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        } catch (e: SecurityException) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         if (isRunning) return START_STICKY
 
@@ -56,14 +63,6 @@ class LocationForegroundService : Service() {
 
         isRunning = true
         locationRepository.startLocationUpdates()
-
-        serviceScope.launch {
-            locationRepository.currentLocation.collect { location ->
-                if (sessionRepository.isLocationSharingEnabled() && location.latitude != 0.0 && location.longitude != 0.0) {
-                    sendPresence(location)
-                }
-            }
-        }
 
         serviceScope.launch {
             while (true) {
@@ -111,6 +110,7 @@ class LocationForegroundService : Service() {
                 put("profileImageUrl", sessionRepository.getCachedProfileImageUrl() ?: "")
                 put("metadata", JSONObject())
             }
+        MainActivity.initializeRepository(this)
         MainActivity.webSocketRepository.sendLocationUpdate(payload)
     }
 

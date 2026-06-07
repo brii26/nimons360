@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@color/nimons_bg"
+	tools:context="com.tit.nimonsapp.ui.families.FamiliesFragment">
+
+	<com.google.android.material.appbar.AppBarLayout
+		android:layout_width="300dp"
+		android:layout_height="match_parent" android:background="@color/white"
+		app:elevation="4dp">
+
+		<LinearLayout android:layout_width="match_parent"
+			android:layout_height="match_parent" android:orientation="vertical"
+			android:paddingHorizontal="16dp" android:paddingTop="16dp"
+			android:background="@color/white" android:paddingBottom="8dp">
+
+			<TextView android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:text="Families"
+				android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+				android:textColor="@color/black" android:textStyle="bold" />
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/search_layout"
+				style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="12dp"
+				app:boxBackgroundColor="@color/search_bar_bg"
+				app:boxCornerRadiusBottomEnd="24dp"
+				app:boxCornerRadiusBottomStart="24dp"
+				app:boxCornerRadiusTopEnd="24dp" app:boxCornerRadiusTopStart="24dp"
+				app:boxStrokeWidth="0dp" app:boxStrokeWidthFocused="0dp"
+				app:hintEnabled="false" app:startIconDrawable="@drawable/ic_search">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/search_input" android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:hint="Search..." android:inputType="text"
+					android:paddingVertical="8dp" android:textSize="14sp" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<com.google.android.material.chip.ChipGroup
+				android:id="@+id/filter_chip_group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="8dp"
+				app:selectionRequired="true" app:singleSelection="true">
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_all"
+					style="@style/Widget.Material3.Chip.Filter"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content" android:checked="true"
+					android:text="All" android:textSize="12sp" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chip_my_families"
+					style="@style/Widget.Material3.Chip.Filter"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content" android:text="My Families"
+					android:textSize="12sp" />
+
+			</com.google.android.material.chip.ChipGroup>
+
+		</LinearLayout>
+	</com.google.android.material.appbar.AppBarLayout>
+
+	<androidx.core.widget.NestedScrollView
+		android:id="@+id/nested_scroll_view"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:layout_marginStart="300dp">
+
+		<LinearLayout android:layout_width="match_parent"
+			android:layout_height="wrap_content" android:orientation="vertical"
+			android:paddingHorizontal="16dp" android:paddingBottom="80dp">
+
+			<TextView android:id="@+id/pinned_label"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="16dp"
+				android:text="PINNED"
+				android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+				android:textColor="@color/section_label" android:textStyle="bold" />
+
+			<androidx.recyclerview.widget.RecyclerView
+				android:id="@+id/pinned_recycler"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="8dp"
+				android:nestedScrollingEnabled="false" />
+
+			<ProgressBar android:id="@+id/loading_my_families"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_marginTop="16dp"
+				android:indeterminateTint="@color/nimons_green"
+				android:visibility="gone" />
+
+			<TextView android:id="@+id/all_families_label"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="16dp"
+				android:text="ALL FAMILIES"
+				android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+				android:textColor="@color/section_label" android:textStyle="bold" />
+
+			<androidx.recyclerview.widget.RecyclerView
+				android:id="@+id/all_families_recycler"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" android:layout_marginTop="8dp"
+				android:nestedScrollingEnabled="false" />
+
+			<ProgressBar android:id="@+id/loading_all_families"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_marginTop="16dp"
+				android:indeterminateTint="@color/nimons_green"
+				android:visibility="gone" />
+
+			<ProgressBar android:id="@+id/loading_footer"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_marginTop="12dp" android:layout_marginBottom="12dp"
+				android:visibility="gone" />
+
+		</LinearLayout>
+	</androidx.core.widget.NestedScrollView>
+
+	<com.google.android.material.floatingactionbutton.FloatingActionButton
+		android:id="@+id/fab_add_family" android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|end" android:layout_margin="16dp"
+		app:fabCustomSize="42dp" app:maxImageSize="18dp"
+		app:srcCompat="@drawable/ic_add" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -161,8 +161,16 @@ class MarkLocationBottomSheetFragment : AppBottomSheetFragment(R.layout.content_
                 ifName.setError("Name is required")
                 return@setOnClickListener
             }
+            if (name.length > 100) {
+                ifName.setError("Name must be 100 characters or fewer")
+                return@setOnClickListener
+            }
             ifName.setError(null)
             val description = etDescription.text?.toString()?.trim() ?: ""
+            if (description.length > 500) {
+                ifName.setError("Description must be 500 characters or fewer")
+                return@setOnClickListener
+            }
             if (locationId != null) {
                 viewModel.update(locationId, lat, lng, name, description, selectedPhotoUris.toList(), deletePhotoIds.toList())
             } else {
