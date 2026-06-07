@@ -64,21 +64,21 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 
 ## Tech Stack
 
-| Layer | Technology |
-|:---|:---|
-| Language | Kotlin |
-| UI | Jetpack Compose (BOM 2024.06.00) + XML Views (Material 3) |
-| Navigation | Jetpack Navigation Component |
-| State management | ViewModel + StateFlow |
-| Real-time comms | OkHttp 5.3.0 WebSocket |
-| Maps | MapLibre GL Native 13.0.2 + MarkerView plugin 3.0.2 |
-| Image loading | Coil 2.6.0 |
-| Local storage | SQLite (SQLiteOpenHelper) + EncryptedSharedPreferences |
-| Location | FusedLocationProviderClient (Play Services) |
-| Networking | Retrofit 2.11.0 + OkHttp 5.3.0 |
-| Push notifications | Firebase BOM 33.7.0 (Firebase Cloud Messaging) |
-| QR code | ZXing Core 3.5.3 |
-| Coroutines | kotlinx.coroutines 1.8.1 |
+| Layer              | Technology                                                |
+| :----------------- | :-------------------------------------------------------- |
+| Language           | Kotlin                                                    |
+| UI                 | Jetpack Compose (BOM 2024.06.00) + XML Views (Material 3) |
+| Navigation         | Jetpack Navigation Component                              |
+| State management   | ViewModel + StateFlow                                     |
+| Real-time comms    | OkHttp 5.3.0 WebSocket                                    |
+| Maps               | MapLibre GL Native 13.0.2 + MarkerView plugin 3.0.2       |
+| Image loading      | Coil 2.6.0                                                |
+| Local storage      | SQLite (SQLiteOpenHelper) + EncryptedSharedPreferences    |
+| Location           | FusedLocationProviderClient (Play Services)               |
+| Networking         | Retrofit 2.11.0 + OkHttp 5.3.0                            |
+| Push notifications | Firebase BOM 33.7.0 (Firebase Cloud Messaging)            |
+| QR code            | ZXing Core 3.5.3                                          |
+| Coroutines         | kotlinx.coroutines 1.8.1                                  |
 
 ---
 
@@ -86,19 +86,103 @@ nimons360 is a real-time family location tracking Android app. Users create or j
 
 <div align="center">
 
-| Login | Home | Map | Profile |
-|:---:|:---:|:---:|:---:|
+|                Login                 |                Home                |               Map                |                 Profile                  |
+| :----------------------------------: | :--------------------------------: | :------------------------------: | :--------------------------------------: |
 | ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Map](docs/screenshots/map.png) | ![Profile](docs/screenshots/profile.png) |
 
-| Families | Family Detail | QR Code | Analytics |
-|:---:|:---:|:---:|:---:|
+|                       Families                        |                    Family Detail                     |                 QR Code                  |                  Analytics                   |
+| :---------------------------------------------------: | :--------------------------------------------------: | :--------------------------------------: | :------------------------------------------: |
 | ![Families](docs/screenshots/families_screenshot.png) | ![Family Detail](docs/screenshots/family_detail.png) | ![QR Code](docs/screenshots/qr_code.png) | ![Analytics](docs/screenshots/analytics.png) |
 
-| Create Family | Customize Pin | Member Search | Send Notification |
-|:---:|:---:|:---:|:---:|
+|                    Create Family                     |                    Customize Pin                     |                    Member Search                     |                      Send Notification                       |
+| :--------------------------------------------------: | :--------------------------------------------------: | :--------------------------------------------------: | :----------------------------------------------------------: |
 | ![Create Family](docs/screenshots/create_family.png) | ![Customize Pin](docs/screenshots/customize_pin.png) | ![Member Search](docs/screenshots/member_search.png) | ![Send Notification](docs/screenshots/send_notification.png) |
 
 </div>
+
+---
+
+## Accessibility Analysis
+
+Analysis using the [Accessibility Scanner](https://play.google.com/store/apps/details?id=com.google.android.apps.accessibility.auditor)
+
+The table below shows:
+
+- the live app screen,
+- the scanner's annotated overlay highlighting problematic elements,
+- the list of suggestions before any fixes were applied.
+
+<table align="center">
+  <thead>
+    <tr>
+      <th>Page</th>
+      <th>App Screen</th>
+      <th>Accessibility Highlights</th>
+      <th>Suggestions (Before Fix)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>Login</b></td>
+      <td align="center"><img src="screenshot/LogIn.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Login1.jpeg" width="180"/></td>
+      <td align="center"><img src="screenshot2/Login2.jpeg" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Home</b></td>
+      <td align="center"><img src="screenshot/Home.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Home1.jpeg" width="180"/></td>
+      <td align="center"><img src="screenshot2/Home2.jpeg" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Create Family</b></td>
+      <td align="center"><img src="screenshot/CreateFamily.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/CreateFamily1.jpeg" width="180"/></td>
+      <td align="center"><img src="screenshot2/CreateFamily2.jpeg" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Family Detail</b></td>
+      <td align="center"><img src="screenshot/FamilyDetail.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetail1.jpeg" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetail2.jpeg" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Family Detail (Joined)</b></td>
+      <td align="center"><img src="screenshot/FamilyDetailJoined.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailJoined1.jpeg" width="180"/></td>
+      <td align="center"><img src="screenshot2/FamilyDetailJoined2.jpeg" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Profile</b></td>
+      <td align="center"><img src="screenshot/Profile.png" width="180"/></td>
+      <td align="center"><img src="screenshot2/Profile1.jpeg" width="180"/></td>
+      <td align="center"><img src="screenshot2/Profile2.jpeg" width="180"/></td>
+    </tr>
+  </tbody>
+</table>
+
+### Note: False Positive Suggestions
+
+The Map and Pin Detail screens were tested with the Accessibility Scanner. Note: already tried scanning, but these suggestions mostly may be False Positives.
+
+<table align="center">
+  <thead>
+    <tr>
+      <th>Page</th>
+      <th>App Screen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>Map</b></td>
+      <td align="center"><img src="screenshot/Map1.png" width="180"/></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Pin Detail</b></td>
+      <td align="center"><img src="screenshot/PinDetail1.png" width="180"/></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -422,12 +506,12 @@ nimons360/
 
 <div align="center">
 
-| NIM | Name | Contributions |
-|:---:|:---|:---|
-| 13523126 | Brian Ricardo Tamin | - Map extended <br/> - Customizable pin icon <br/> - OWASP security analysis |
-| 13523142 | Nathanael Rachmat | - Push notifications <br/> - Accessibility testing <br/> - Error handling |
-| 13523148 | Andrew Tedjapratama | - Share family via QR code <br/> - Analytics <br/> - OpenAPI |
-| 13523154 | Theo Kurniady | - Upload profile photo <br/> - Responsive UI <br/> - Share story to Instagram |
+|   NIM    | Name                | Contributions                                                                 |
+| :------: | :------------------ | :---------------------------------------------------------------------------- |
+| 13523126 | Brian Ricardo Tamin | - Map extended <br/> - Customizable pin icon <br/> - OWASP security analysis  |
+| 13523142 | Nathanael Rachmat   | - Push notifications <br/> - Accessibility testing <br/> - Error handling     |
+| 13523148 | Andrew Tedjapratama | - Share family via QR code <br/> - Analytics <br/> - OpenAPI                  |
+| 13523154 | Theo Kurniady       | - Upload profile photo <br/> - Responsive UI <br/> - Share story to Instagram |
 
 </div>
 
